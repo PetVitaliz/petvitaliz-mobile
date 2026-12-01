@@ -17,8 +17,9 @@ import {
   TextInput,
   Keyboard,
 } from 'react-native';
-import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme/privateTheme';
+import PlanBannerCarousel from '../../components/PlanBannerCarousel';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PetAvatar from '../../components/PetAvatar';
 import type { Pet } from './PrivatePetsFlowScreen';
@@ -33,6 +34,7 @@ import {
 } from '../../data/planCoverage';
 import { usePlanCatalog } from '../../data/planCatalog';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
+import { Icon, IconMC } from '../../components/AppIcon';
 
 // Dados de cobrança do plano contratado (para mostrar a renovação).
 type HomeSubscription = {
@@ -83,28 +85,12 @@ interface ServiceSlide {
 
 const { width } = Dimensions.get('window');
 
-const BANNER_WIDTH = width - 40;
-const BANNER_GAP = 16;
 const SERVICE_WIDTH = width * 0.7;
 const SERVICE_GAP = 12;
 
 const PRIMARY = '#183C98';
 const BACKGROUND = '#F6F8FC';
 const PALE_BLUE = '#E8EEFA';
-
-// Plano de cada banner, na mesma ordem da lista abaixo.
-const BANNER_PLAN_IDS: PlanId[] = ['bronze', 'prata', 'ouro', 'diamante'];
-const BANNER_FEATURE_LIMIT = 3;
-
-const formatBannerPrice = (value: number) =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-const BANNERS: ImageSourcePropType[] = [
-  require('../../assets/Plano-Bronze.png'),
-  require('../../assets/Plano-Prata.png'),
-  require('../../assets/Plano-Ouro.png'),
-  require('../../assets/Plano-Diamante.png'),
-];
 
 const SERVICES: ServiceSlide[] = [
   {
@@ -154,8 +140,48 @@ const SERVICES: ServiceSlide[] = [
   },
 ];
 
+type SearchItem = {
+  key: string;
+  title: string;
+  description: string;
+  keywords: string[];
+  action?: () => void;
+};
+
+const POPULAR_SEARCHES = ['consultas', 'pets', 'meu-plano', 'servicos'];
+const MAX_SEARCH_RESULTS = 6;
+
+function normalizeSearch(value: string): string {
+  return value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function rankSearch(items: SearchItem[], query: string): SearchItem[] {
+  const term = normalizeSearch(query);
+  const available = items.filter((item) => item.action);
+  if (!term) {
+    return POPULAR_SEARCHES.map((key) => available.find((item) => item.key === key)).filter(
+      (item): item is SearchItem => !!item,
+    );
+  }
+  const scored = available
+    .map((item) => {
+      const title = normalizeSearch(item.title);
+      const words = item.keywords.map(normalizeSearch);
+      let score = 0;
+      if (title.startsWith(term)) score = 4;
+      else if (title.includes(term)) score = 3;
+      else if (words.some((word) => word.startsWith(term) || (term.length >= 3 && term.includes(word)))) score = 2;
+      else if (normalizeSearch(item.description).includes(term)) score = 1;
+      return { item, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, MAX_SEARCH_RESULTS).map((entry) => entry.item);
+}
+
 export default function PrivateHomeScreen({
   onNavigateToHome,
+  onNavigateToExplore,
   onNavigateToPlans,
   onNavigateToBenefits,
   onNavigateToProfile,
@@ -195,16 +221,47 @@ export default function PrivateHomeScreen({
     return `${service.name} ${service.description}`.toLocaleLowerCase('pt-BR').includes(normalizedSearchQuery);
   });
 
-  const searchSuggestions = normalizedSearchQuery
-    ? SERVICES.filter((service) =>
-        `${service.name} ${service.description}`.toLocaleLowerCase('pt-BR').includes(normalizedSearchQuery),
-      ).slice(0, 5)
-    : []; 
+  const searchItems: SearchItem[] = [
+    { key: 'consultas', title: 'Consultas', description: 'Agende e acompanhe as consultas', keywords: ['consulta', 'agendar', 'agendamento', 'veterinario', 'vet', 'horario', 'marcar', 'cancelar'], action: onNavigateToConsultations },
+    { key: 'pets', title: 'Meus pets', description: 'Cadastre e edite seus pets', keywords: ['pet', 'cachorro', 'gato', 'animal', 'cadastrar', 'foto'], action: onNavigateToPets },
+    { key: 'meu-plano', title: 'Meu plano', description: 'Plano e cobertura de cada pet', keywords: ['plano', 'assinatura', 'cobertura', 'cancelar'], action: onNavigateToMyPlan ?? onNavigateToPlans },
+    { key: 'planos', title: 'Contratar plano', description: 'Compare os planos e contrate', keywords: ['plano', 'contratar', 'assinar', 'preco', 'valor', 'bronze', 'prata', 'ouro', 'diamante'], action: onNavigateToPlans },
+    { key: 'beneficios', title: 'Benefícios', description: 'Vantagens e descontos do seu plano', keywords: ['beneficio', 'desconto', 'vantagem', 'cota'], action: onNavigateToBenefits },
+    { key: 'servicos', title: 'Serviços', description: 'Banho e tosa, vacinas, exames e mais', keywords: ['servico', 'banho', 'tosa', 'vacina', 'exame', 'emergencia'], action: onNavigateToServices },
+    { key: 'explorar', title: 'Explorar', description: 'Dicas e novidades para o seu pet', keywords: ['explorar', 'dica', 'novidade', 'adocao', 'adotar'], action: onNavigateToExplore },
+    { key: 'perfil', title: 'Perfil', description: 'Sua conta e atalhos', keywords: ['perfil', 'conta', 'sair'], action: onNavigateToProfile },
+    { key: 'dados', title: 'Dados pessoais', description: 'Nome, telefone e data de nascimento', keywords: ['dados', 'nome', 'telefone', 'email', 'editar', 'cpf'], action: onNavigateToPersonalData },
+    { key: 'pagamento', title: 'Formas de pagamento', description: 'Cartões salvos', keywords: ['pagamento', 'cartao', 'credito', 'pix'], action: onNavigateToPaymentMethods },
+    { key: 'notificacoes', title: 'Notificações', description: 'Lembretes e avisos', keywords: ['notificacao', 'aviso', 'lembrete', 'alerta'], action: onNavigateToNotifications },
+    { key: 'seguranca', title: 'Segurança', description: 'Senha e acesso à conta', keywords: ['seguranca', 'senha', 'acesso'], action: onNavigateToSecurity },
+    { key: 'suporte', title: 'Ajuda e suporte', description: 'Dúvidas e contato com a PetVitaliz', keywords: ['ajuda', 'suporte', 'contato', 'duvida', 'faq', 'telefone'], action: onNavigateToSupport },
+    { key: 'termos', title: 'Termos e privacidade', description: 'Termos de uso e LGPD', keywords: ['termos', 'privacidade', 'lgpd'], action: onNavigateToTerms },
+    ...SERVICES.map((service) => ({
+      key: `servico-${service.id}`,
+      title: service.name,
+      description: service.description,
+      keywords: ['servico'],
+      action: onNavigateToServices,
+    })),
+  ];
+
+  const searchSuggestions = rankSearch(searchItems, searchQuery);
+
+  const closeSearch = () => {
+    setSearchVisible(false);
+    setSearchQuery('');
+    setServiceIndex(0);
+    servicesRef.current?.scrollTo({ x: 0, animated: false });
+  };
+
+  const openSearchResult = (item?: SearchItem) => {
+    if (!item?.action) return;
+    Keyboard.dismiss();
+    closeSearch();
+    item.action();
+  };
 
   // Carrossel de banners
-  const bannerRef = useRef<any>(null);
-  const [bannerIndex, setBannerIndex] = useState(0);
-  const totalBanners = BANNERS.length;
   usePlanCatalog();
 
   // Carrossel de serviços
@@ -219,24 +276,6 @@ export default function PrivateHomeScreen({
       action?.();
     }, 250);
   };
-
-  // Rotação automática dos banners
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBannerIndex((prev) => {
-        const next = (prev + 1) % totalBanners;
-
-        bannerRef.current?.scrollTo({
-          x: next * (BANNER_WIDTH + BANNER_GAP),
-          animated: true,
-        });
-
-        return next;
-      });
-    }, 4000);
-
-    return () => clearInterval(timer);
-  }, []);
 
   // Rotação automática dos serviços
   useEffect(() => {
@@ -269,12 +308,12 @@ export default function PrivateHomeScreen({
       onPress={() => handleMenuNavigation(action)}
     >
       <View style={styles.menuItemIcon}>
-        <Ionicons name={icon} size={20} color={PRIMARY} />
+        <Icon name={icon} size={20} color={PRIMARY} />
       </View>
 
       <Text style={styles.menuItemText}>{title}</Text>
 
-      <Ionicons
+      <Icon
         name="chevron-forward"
         size={18}
         color="#A0A9B8"
@@ -310,7 +349,7 @@ export default function PrivateHomeScreen({
 
         {searchVisible ? (
           <View style={styles.searchInputContainer}>
-            <Ionicons name="search-outline" size={19} color="#64748B" />
+            <Icon name="search-outline" size={19} color="#64748B" />
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
@@ -319,10 +358,11 @@ export default function PrivateHomeScreen({
                 setServiceIndex(0);
                 servicesRef.current?.scrollTo({ x: 0, animated: false });
               }}
-              placeholder="Buscar serviços..."
+              placeholder="Buscar páginas e serviços..."
               placeholderTextColor="#94A3B8"
               autoFocus
               returnKeyType="search"
+              onSubmitEditing={() => openSearchResult(searchSuggestions[0])}
               autoCapitalize="none"
             />
             {!!searchQuery && (
@@ -334,20 +374,15 @@ export default function PrivateHomeScreen({
                 }}
                 hitSlop={8}
               >
-                <Ionicons name="close-circle" size={18} color="#94A3B8" />
+                <Icon name="close-circle" size={18} color="#94A3B8" />
               </TouchableOpacity>
             )}
             <TouchableOpacity
-              onPress={() => {
-                setSearchVisible(false);
-                setSearchQuery('');
-                setServiceIndex(0);
-                servicesRef.current?.scrollTo({ x: 0, animated: false });
-              }}
+              onPress={closeSearch}
               hitSlop={8}
               style={styles.closeSearchButton}
             >
-              <Ionicons name="close" size={19} color="#475569" />
+              <Icon name="close" size={19} color="#475569" />
             </TouchableOpacity>
           </View>
         ) : (
@@ -367,7 +402,7 @@ export default function PrivateHomeScreen({
               activeOpacity={0.7}
               onPress={() => setSearchVisible(true)}
             >
-              <Ionicons name="search-outline" size={21} color="#0F172A" />
+              <Icon name="search-outline" size={21} color="#0F172A" />
             </TouchableOpacity>
           </>
         )}
@@ -377,7 +412,7 @@ export default function PrivateHomeScreen({
           activeOpacity={0.7}
           onPress={onNavigateToNotifications}
         >
-          <Ionicons
+          <Icon
             name="notifications-outline"
             size={22}
             color="#0F172A"
@@ -385,32 +420,31 @@ export default function PrivateHomeScreen({
           <View style={styles.notificationBadge} />
         </TouchableOpacity>
 
-        {searchVisible && normalizedSearchQuery.length > 0 && (
+        {searchVisible && (
           <View style={styles.searchSuggestionsContainer}>
+            {!normalizedSearchQuery && (
+              <Text style={styles.searchSuggestionsHeading}>Acessos rápidos</Text>
+            )}
             {searchSuggestions.length > 0 ? (
-              searchSuggestions.map((service) => (
+              searchSuggestions.map((item) => (
                 <TouchableOpacity
-                  key={service.id}
+                  key={item.key}
                   style={styles.searchSuggestionItem}
                   activeOpacity={0.7}
-                  onPress={() => {
-                    setSearchQuery(service.name);
-                    setServiceIndex(0);
-                    servicesRef.current?.scrollTo({ x: 0, animated: false });
-                    Keyboard.dismiss();
-                  }}
+                  onPress={() => openSearchResult(item)}
                 >
                   <View style={styles.searchSuggestionTextContainer}>
-                    <Text style={styles.searchSuggestionTitle}>{service.name}</Text>
+                    <Text style={styles.searchSuggestionTitle}>{item.title}</Text>
                     <Text style={styles.searchSuggestionDescription} numberOfLines={1}>
-                      {service.description}
+                      {item.description}
                     </Text>
                   </View>
+                  <Icon name="chevron-forward" size={16} color="#94A3B8" />
                 </TouchableOpacity>
               ))
             ) : (
               <View style={styles.noSuggestions}>
-                <Text style={styles.noSuggestionsText}>Nenhum serviço encontrado</Text>
+                <Text style={styles.noSuggestionsText}>Nada encontrado. Tente "consulta", "pet" ou "plano".</Text>
               </View>
             )}
           </View>
@@ -422,79 +456,9 @@ export default function PrivateHomeScreen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* BANNERS */}
+        {/* BANNERS (mesmo carrossel da home pública) */}
         <View style={styles.bannerWrapper}>
-          <ScrollView
-            ref={bannerRef}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.bannerContainer}
-            onMomentumScrollEnd={(e) => {
-              setBannerIndex(
-                Math.round(
-                  e.nativeEvent.contentOffset.x /
-                  (BANNER_WIDTH + BANNER_GAP)
-                )
-              );
-            }}
-          >
-            {BANNERS.map((banner, index) => {
-              const planId = BANNER_PLAN_IDS[index];
-              return (
-                <TouchableOpacity
-                  key={`banner-${index}`}
-                  activeOpacity={0.92}
-                  onPress={() => onOpenPlan?.(planId)}
-                  style={styles.bannerCard}
-                >
-                  <Image source={banner} style={styles.bannerImage} resizeMode="cover" />
-                  <View style={styles.bannerPanel}>
-                    <View style={styles.bannerTag}>
-                      <MaterialCommunityIcons name="crown" size={10} color={PRIMARY} />
-                      <Text style={styles.bannerTagText} numberOfLines={1}>
-                        {PLAN_NAMES[planId].toUpperCase()}
-                      </Text>
-                    </View>
-                    <View style={styles.bannerFeatures}>
-                      {PLAN_FEATURES[planId].slice(0, BANNER_FEATURE_LIMIT).map((feature) => (
-                        <View key={feature.text} style={styles.bannerFeatureRow}>
-                          <Feather name="check-circle" size={10} color="#FBC531" />
-                          <Text style={styles.bannerFeatureText} numberOfLines={1}>
-                            {feature.count ? `${feature.text} ${feature.count}` : feature.text}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                    <Text style={styles.bannerPrice} numberOfLines={1}>
-                      {formatBannerPrice(getMonthlyPrice(planId, 'monthly'))}
-                      <Text style={styles.bannerPriceUnit}> /mês</Text>
-                    </Text>
-                    <Text style={styles.bannerYearly} numberOfLines={1}>
-                      ou {formatBannerPrice(getMonthlyPrice(planId, 'yearly'))}/mês no anual
-                    </Text>
-                    <View style={styles.bannerButton}>
-                      <Text style={styles.bannerButtonText}>Assine agora</Text>
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-
-          <View style={styles.paginationDots}>
-            {[...Array(totalBanners)].map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.dot,
-                  bannerIndex === i
-                    ? styles.activeDot
-                    : styles.inactiveDot,
-                ]}
-              />
-            ))}
-          </View>
+          <PlanBannerCarousel onPressPlan={(planId) => onOpenPlan?.(planId)} />
         </View>
 
         {/* MEU PLANO */}
@@ -595,7 +559,7 @@ export default function PrivateHomeScreen({
                   {planId ? (
                     <>
                       <View style={styles.mpPlanRow}>
-                        <MaterialCommunityIcons name="crown-outline" size={19} color={T.warning} />
+                        <IconMC name="crown-outline" size={19} color={T.warning} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.mpPlanName}>{PLAN_NAMES[planId]}</Text>
                           <Text style={styles.mpPlanNote}>{renewal ? `Renova em ${renewal}` : 'Plano ativo'}</Text>
@@ -676,7 +640,7 @@ export default function PrivateHomeScreen({
                   <>
                     {!item.image && (
                       <View style={styles.serviceIconBig}>
-                        <Ionicons
+                        <Icon
                           name={item.icon}
                           size={56}
                           color={item.color}
@@ -751,7 +715,7 @@ export default function PrivateHomeScreen({
           onPress={onNavigateToSupport}
         >
           <View style={styles.supportIcon}>
-            <Ionicons
+            <Icon
               name="headset-outline"
               size={20}
               color={T.primary}
@@ -768,7 +732,7 @@ export default function PrivateHomeScreen({
             </Text>
           </View>
 
-          <Ionicons
+          <Icon
             name="chevron-forward"
             size={18}
             color="#FFFFFF"
@@ -782,7 +746,7 @@ export default function PrivateHomeScreen({
           onPress={onNavigateToSupport}
         >
           <View style={styles.ratingIcon}>
-            <Ionicons
+            <Icon
               name="star-outline"
               size={20}
               color="#E5A800"
@@ -801,7 +765,7 @@ export default function PrivateHomeScreen({
 
           <View style={styles.stars}>
             {[1, 2, 3, 4, 5].map((star) => (
-              <Ionicons
+              <Icon
                 key={star}
                 name="star-outline"
                 size={15}
@@ -810,7 +774,7 @@ export default function PrivateHomeScreen({
             ))}
           </View>
 
-          <Ionicons
+          <Icon
             name="chevron-forward"
             size={17}
             color="#94A3B8"
@@ -904,7 +868,7 @@ export default function PrivateHomeScreen({
                     onPress={() => handleMenuNavigation(item.onPress)}
                   >
                     <View style={styles.accShortcutIcon}>
-                      <MaterialCommunityIcons name={item.icon} size={19} color={T.primary} />
+                      <IconMC name={item.icon} size={19} color={T.primary} />
                     </View>
                     <Text style={styles.accShortcutTitle}>{item.title}</Text>
                     <Text style={styles.accShortcutNote}>{item.note}</Text>
@@ -1226,6 +1190,17 @@ const styles = StyleSheet.create({
     fontFamily: Platform.OS === 'ios' ? 'Avenir Next' : 'sans-serif',
   },
 
+  searchSuggestionsHeading: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+
   noSuggestions: {
     paddingHorizontal: 14,
     paddingVertical: 16,
@@ -1301,105 +1276,6 @@ const styles = StyleSheet.create({
   // BANNERS
   bannerWrapper: {
     marginTop: 8,
-  },
-
-  bannerContainer: {
-    paddingHorizontal: 20,
-    gap: BANNER_GAP,
-  },
-
-  bannerCard: {
-    width: BANNER_WIDTH,
-    height: 180,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-
-  bannerImage: {
-    width: BANNER_WIDTH,
-    height: 180,
-  },
-
-  bannerPanel: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: '55%',
-    backgroundColor: PRIMARY,
-    paddingVertical: 12,
-    paddingRight: 12,
-    paddingLeft: 6,
-    justifyContent: 'center',
-  },
-
-  bannerTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 3,
-    maxWidth: '100%',
-    backgroundColor: '#FBC531',
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-
-  bannerTagText: {
-    flexShrink: 1,
-    fontSize: 9,
-    fontWeight: '800',
-    color: PRIMARY,
-  },
-
-  bannerFeatures: {
-    marginTop: 8,
-    gap: 3,
-  },
-
-  bannerFeatureRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-
-  bannerFeatureText: {
-    flex: 1,
-    fontSize: 10,
-    color: '#FFFFFF',
-  },
-
-  bannerPrice: {
-    marginTop: 8,
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-
-  bannerPriceUnit: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#7FD3F7',
-  },
-
-  bannerYearly: {
-    fontSize: 8.5,
-    color: '#7FD3F7',
-  },
-
-  bannerButton: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    backgroundColor: '#FBC531',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-
-  bannerButtonText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: PRIMARY,
   },
 
   paginationDots: {
