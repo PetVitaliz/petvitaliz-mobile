@@ -64,7 +64,10 @@ type Tab = 'proximas' | 'historico';
 const C = theme.colors;
 const F = theme.fonts;
 
-const TIME_OPTIONS = ['08:00', '09:30', '11:00', '14:00', '15:30', '17:00'];
+const TIME_OPTIONS = Array.from({ length: 25 }, (_, index) => {
+  const minutes = 8 * 60 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+});
 
 const SERVICE_ICONS: Record<ServiceId, keyof typeof Feather.glyphMap> = {
   banho_tosa: 'scissors',
@@ -181,7 +184,7 @@ export default function PrivateConsultationsScreen({
   const dates = useMemo(() => {
     const list: string[] = [];
     const base = new Date();
-    for (let i = 1; i <= 14; i += 1) {
+    for (let i = 0; i <= 14; i += 1) {
       const date = new Date(base);
       date.setDate(base.getDate() + i);
       if (date.getDay() !== 0) list.push(toIso(date)); // sem domingos
@@ -220,8 +223,24 @@ export default function PrivateConsultationsScreen({
     };
   }, [selectedDate, bookingService]);
 
+  const isPastTime = (time: string) => {
+    if (selectedDate !== toIso(new Date())) {
+      return false;
+    }
+    const [hour, minute] = time.split(':').map(Number);
+    const when = new Date();
+    when.setHours(hour, minute, 0, 0);
+    return when.getTime() <= Date.now();
+  };
+
   const takenTimes = appointments
-    .filter((item) => item.date === selectedDate && item.status === 'scheduled' && item.id !== selectedAppointmentId)
+    .filter(
+      (item) =>
+        item.petId === selectedPet?.id &&
+        item.date === selectedDate &&
+        item.status === 'scheduled' &&
+        item.id !== selectedAppointmentId
+    )
     .map((item) => item.time);
 
   // Reagendar e cancelar só até 24h antes (N5).
@@ -728,7 +747,7 @@ export default function PrivateConsultationsScreen({
             ) : (
               <View style={styles.timeGrid}>
                 {TIME_OPTIONS.map((time) => {
-                  const taken = takenTimes.includes(time) || busyTimes.includes(time) || noProfessional || checkingTimes;
+                  const taken = isPastTime(time) || takenTimes.includes(time) || busyTimes.includes(time) || noProfessional || checkingTimes;
                   const active = selectedTime === time;
                   return (
                     <TouchableOpacity
@@ -1057,7 +1076,7 @@ const styles = StyleSheet.create({
   dateOptionTextActive: { color: '#FFFFFF' },
   timeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   timeOption: {
-    width: '31%',
+    width: '23%',
     alignItems: 'center',
     paddingVertical: 11,
     borderRadius: 12,

@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { errorMessage } from '../../utils/notify';
+import { cpfError } from '../../utils/cpf';
 import { Icon } from '../../components/AppIcon';
 
 interface RegisterScreenProps {
@@ -143,6 +144,12 @@ export default function RegisterScreen({
       return;
     }
 
+    const invalidCpf = cpfError(cpf);
+    if (invalidCpf) {
+      setGeneralError(invalidCpf);
+      return;
+    }
+
     const cleanEmail = email.trim().toLowerCase();
 
     if (registeredEmails.includes(cleanEmail)) {
@@ -159,10 +166,6 @@ export default function RegisterScreen({
       const nameParts = nome.trim().split(/\s+/);
       if (nameParts.length < 2 || nameParts.slice(1).join(' ').length < 3) {
         setGeneralError('Informe seu nome completo (nome e sobrenome).');
-        return;
-      }
-      if (cpf.replace(/\D/g, '').length !== 11) {
-        setGeneralError('Informe um CPF válido com 11 dígitos.');
         return;
       }
       if (celular.replace(/\D/g, '').length !== 11) {
@@ -295,7 +298,7 @@ export default function RegisterScreen({
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>CPF</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, cpf.length === 14 && cpfError(cpf) ? styles.inputError : null]}
               placeholder="000.000.000-00"
               placeholderTextColor="#AAB1BF"
               value={cpf}
@@ -303,6 +306,7 @@ export default function RegisterScreen({
               keyboardType="number-pad"
               maxLength={14}
             />
+            {cpf.length === 14 && !!cpfError(cpf) && <Text style={styles.errorText}>{cpfError(cpf)}</Text>}
           </View>
 
           {/* Data de nascimento */}
