@@ -820,6 +820,8 @@ export default function AppNavigator() {
             pets={userPets}
             initialPetId={contractPetId}
             initialPlanId={contractPlanId}
+            savedCards={savedCards}
+            onSaveCard={(card) => setSavedCards((cards) => [...cards, card])}
             onPurchaseComplete={(subscription) => {
               setPlanSubscription({
                 ...subscription,
