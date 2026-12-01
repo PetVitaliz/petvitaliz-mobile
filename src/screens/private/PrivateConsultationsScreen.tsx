@@ -13,6 +13,7 @@ import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PrivateHeader from '../../components/PrivateHeader';
 import PetAvatar from '../../components/PetAvatar';
 import SuccessCheck from '../../components/SuccessCheck';
+import ProntuarioModal from '../../components/ProntuarioModal';
 import { theme } from '../../theme/privateTheme';
 import { getAvailability } from '../../services/api';
 import { apiServiceFor } from '../../services/mappers';
@@ -123,6 +124,7 @@ export default function PrivateConsultationsScreen({
   const [tab, setTab] = useState<Tab>('proximas');
   const [selectedPetId, setSelectedPetId] = useState<string | null>(startPetId);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
+  const [prontuarioConsulta, setProntuarioConsulta] = useState<ConsultationAppointment | null>(null);
   const [bookingService, setBookingService] = useState<ServiceId>(initialServiceId ?? 'consulta');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -393,6 +395,19 @@ export default function PrivateConsultationsScreen({
             </Text>
           </View>
         </TouchableOpacity>
+
+        {inHistory && (
+          <View style={styles.cardActions}>
+            <TouchableOpacity
+              style={[styles.cardAction, styles.cardActionRow]}
+              onPress={() => setProntuarioConsulta(item)}
+              activeOpacity={0.7}
+            >
+              <Feather name="file-text" size={14} color={C.primary} />
+              <Text style={[styles.cardActionText, { color: C.primary }]}>Ver prontuário</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {status === 'scheduled' && (
           <View style={styles.cardActions}>
@@ -830,6 +845,27 @@ export default function PrivateConsultationsScreen({
         )}
       </ScrollView>
 
+      {/* Prontuário de uma consulta do histórico */}
+      {prontuarioConsulta && (() => {
+        const petDaConsulta = pets.find((p) => p.id === prontuarioConsulta.petId);
+        return (
+          <ProntuarioModal
+            visible
+            onClose={() => setProntuarioConsulta(null)}
+            consultaId={prontuarioConsulta.id}
+            pet={{
+              id: prontuarioConsulta.petId,
+              nome: prontuarioConsulta.petName,
+              especie: petDaConsulta?.species,
+              sexo: petDaConsulta?.gender,
+              idade: petDaConsulta?.age,
+              peso: petDaConsulta?.weight,
+              avatar: petDaConsulta?.avatar,
+            }}
+          />
+        );
+      })()}
+
       {(mode === 'list' || mode === 'details') && (
         <PrivateBottomNav
           currentRoute="PrivateProfile"
@@ -957,6 +993,7 @@ const styles = StyleSheet.create({
   cardAction: { flex: 1, alignItems: 'center', paddingVertical: 11 },
   cardActionDivider: { borderRightWidth: 1, borderRightColor: C.divider },
   cardActionText: { fontSize: 13, fontFamily: F.bold },
+  cardActionRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
 
   // Vazio
   emptyCard: { alignItems: 'center', paddingVertical: 24 },

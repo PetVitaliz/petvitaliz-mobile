@@ -24,6 +24,7 @@ import { theme } from '../../theme/privateTheme';
 import { PLAN_NAMES, PLAN_COVERAGE, SERVICES, getPlanId } from '../../data/planCoverage';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
 import { Icon, IconMC } from '../../components/AppIcon';
+import ProntuarioModal from '../../components/ProntuarioModal';
 
 export interface Pet {
   id: string;
@@ -232,6 +233,8 @@ export default function PrivatePetsFlowScreen({
   const pawWiggle = useRef(new Animated.Value(0)).current;
 
   const [isSpeciesModalVisible, setIsSpeciesModalVisible] = useState(false);
+  const [menuPetAberto, setMenuPetAberto] = useState(false); // ⋮ do perfil
+  const [prontuarioAberto, setProntuarioAberto] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
   // Mantém a tela sincronizada com a lista compartilhada.
@@ -537,6 +540,15 @@ export default function PrivatePetsFlowScreen({
           mode === 'list' ? (
             <TouchableOpacity onPress={startNewPet} activeOpacity={0.7}>
               <Feather name="plus" size={23} color={theme.colors.primary} />
+            </TouchableOpacity>
+          ) : mode === 'profile' && selectedPet ? (
+            <TouchableOpacity
+              onPress={() => setMenuPetAberto(true)}
+              activeOpacity={0.7}
+              style={styles.maisBotao}
+              accessibilityLabel="Mais opções"
+            >
+              <Feather name="more-vertical" size={21} color={theme.colors.primary} />
             </TouchableOpacity>
           ) : undefined
         }
@@ -1089,14 +1101,70 @@ export default function PrivatePetsFlowScreen({
               )
             )}
 
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => startEditingPet(selectedPet)} activeOpacity={0.85}>
-              <Icon name="pencil-outline" size={17} color={T.primary} />
-              <Text style={styles.secondaryBtnText}>Editar informações</Text>
-            </TouchableOpacity>
           </>
           );
         })()}
       </ScrollView>
+
+      {/* Menu ⋮ do perfil do pet */}
+      <Modal visible={menuPetAberto} transparent animationType="slide" onRequestClose={() => setMenuPetAberto(false)}>
+        <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setMenuPetAberto(false)}>
+          <TouchableOpacity activeOpacity={1} style={styles.sheet}>
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>{selectedPet?.name}</Text>
+            <TouchableOpacity
+              style={styles.menuOpcao}
+              activeOpacity={0.8}
+              onPress={() => {
+                setMenuPetAberto(false);
+                setProntuarioAberto(true);
+              }}
+            >
+              <View style={[styles.menuOpcaoIcone, { backgroundColor: T.primarySoft }]}>
+                <Feather name="file-text" size={19} color={T.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.menuOpcaoTitulo}>Ver prontuário completo</Text>
+                <Text style={styles.menuOpcaoTexto}>Anotações do veterinário e PDF</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color="#94A3B8" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.menuOpcao}
+              activeOpacity={0.8}
+              onPress={() => {
+                setMenuPetAberto(false);
+                if (selectedPet) startEditingPet(selectedPet);
+              }}
+            >
+              <View style={[styles.menuOpcaoIcone, { backgroundColor: '#F1ECFD' }]}>
+                <Feather name="edit-2" size={18} color="#6B46C1" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.menuOpcaoTitulo}>Editar perfil do pet</Text>
+                <Text style={styles.menuOpcaoTexto}>Nome, foto, peso e mais</Text>
+              </View>
+              <Feather name="chevron-right" size={18} color="#94A3B8" />
+            </TouchableOpacity>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+
+      {selectedPet && (
+        <ProntuarioModal
+          visible={prontuarioAberto}
+          onClose={() => setProntuarioAberto(false)}
+          pet={{
+            id: selectedPet.id,
+            nome: selectedPet.name,
+            especie: selectedPet.species,
+            sexo: selectedPet.gender,
+            idade: selectedPet.age,
+            peso: selectedPet.weight,
+            avatar: selectedPet.avatar,
+          }}
+        />
+      )}
 
       {/* Lista de espécies (abre de baixo para cima) */}
       <Modal
@@ -1277,6 +1345,12 @@ const styles = StyleSheet.create({
   planCheckText: { fontSize: 11, fontFamily: TF.regular, color: T.muted, marginTop: 1 },
 
   sheetOverlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.4)', justifyContent: 'flex-end' },
+  // menu ⋮ do perfil
+  maisBotao: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: T.primarySoft },
+  menuOpcao: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 6, borderRadius: 14 },
+  menuOpcaoIcone: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  menuOpcaoTitulo: { fontSize: 15, fontFamily: TF.bold, color: T.navy },
+  menuOpcaoTexto: { marginTop: 1, fontSize: 12.5, fontFamily: TF.medium, color: T.muted },
   sheet: {
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 22,
