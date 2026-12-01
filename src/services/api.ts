@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { ApiError, request, setAuthToken } from './http';
 
 export type ApiPet = {
@@ -219,7 +220,9 @@ async function petForm(payload: PetPayload, image: PetImage | null): Promise<For
       const blob = await (await fetch(image.uri)).blob();
       form.append('image', blob, image.name);
     } else {
-      form.append('image', image as unknown as Blob);
+      const file = new File(image.uri);
+      const part = { name: image.name, type: image.type, bytes: () => file.bytes() };
+      form.append('image', part as unknown as Blob);
     }
   }
   return form;
