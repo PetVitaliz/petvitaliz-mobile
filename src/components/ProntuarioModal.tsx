@@ -3,8 +3,10 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -92,8 +94,15 @@ export default function ProntuarioModal({ visible, onClose, pet, consultaId }: P
   const subtitulo = [pet.especie, pet.sexo, pet.idade, pet.peso].filter(Boolean).join(' · ');
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={styles.tela}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaView style={[styles.tela, Platform.OS === 'android' && styles.telaAndroid]}>
         {/* Topo */}
         <View style={styles.topo}>
           <PetAvatar species={pet.especie} avatar={pet.avatar} size={46} />
@@ -307,6 +316,10 @@ const styles = StyleSheet.create({
   campoRotulo: { fontSize: 10.5, letterSpacing: 0.5, textTransform: 'uppercase', fontFamily: F.bold, color: C.muted },
   campoTexto: { marginTop: 2, fontSize: 14, lineHeight: 20, fontFamily: F.regular, color: C.text },
 
+  telaAndroid: {
+    paddingTop: StatusBar.currentHeight || 24,
+    paddingBottom: 24,
+  },
   rodape: {
     flexDirection: 'row',
     gap: 10,

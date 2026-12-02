@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { File, Paths } from 'expo-file-system';
 import { ApiError, request } from './http';
 
 /* =========================================================
@@ -220,14 +221,24 @@ export async function baixarProntuarioPdf(pet: DadosPdfPet, lista: Prontuario[])
     await Print.printAsync({ html });
     return;
   }
-  const { uri } = await Print.printToFileAsync({ html });
+  const { base64 } = await Print.printToFileAsync({ html, base64: true });
+  if (!base64) {
+    throw new Error('O PDF veio vazio.');
+  }
+  const nomeArquivo = `Prontuario-${pet.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pet'}.pdf`;
+  const pdf = new File(Paths.cache, nomeArquivo);
+  if (pdf.exists) {
+    pdf.delete();
+  }
+  pdf.create();
+  pdf.write(base64, { encoding: 'base64' });
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, {
+    await Sharing.shareAsync(pdf.uri, {
       mimeType: 'application/pdf',
       UTI: 'com.adobe.pdf',
       dialogTitle: `Prontuário de ${pet.nome}`,
     });
   } else {
-    await Print.printAsync({ uri });
+    await Print.printAsync({ uri: pdf.uri });
   }
 }
