@@ -25,6 +25,9 @@ export type RequestOptions = {
 const TIMEOUT_MS = 90000;
 const RETRY_DELAY_MS = 1500;
 const MAX_ATTEMPTS = 2;
+const WAKING_STATUSES = [502, 503, 504];
+const WAKING_RETRY_DELAY_MS = 5000;
+const WAKING_MAX_WAIT_MS = 180000;
 const NETWORK_ERROR = 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.';
 const TIMEOUT_ERROR = 'O servidor demorou para responder. Tente novamente em instantes.';
 
@@ -61,10 +64,20 @@ export async function request<T>(method: HttpMethod, path: string, options: Requ
     body = JSON.stringify(options.body);
   }
 
+  const startedAt = Date.now();
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await send<T>(method, path, headers, body);
     } catch (error) {
+      const waking =
+        error instanceof ApiError &&
+        WAKING_STATUSES.includes(error.status) &&
+        Date.now() - startedAt < WAKING_MAX_WAIT_MS;
+      if (waking) {
+        attempt -= 1;
+        await delay(WAKING_RETRY_DELAY_MS);
+        continue;
+      }
       const retryable =
         error instanceof ApiError &&
         error.status === 0 &&
@@ -120,7 +133,7 @@ function parseBody(text: string): unknown {
 }
 
 function messageOf(data: unknown): string | null {
-  if (typeof data === 'string' && data.trim()) {
+  if (typeof data === 'string' && data.trim() && !data.trim().startsWith('<')) {
     return data;
   }
   if (data && typeof data === 'object') {
@@ -131,6 +144,10 @@ function messageOf(data: unknown): string | null {
     }
   }
   return null;
+}
+
+export function wakeServer(): void {
+  fetch(`${API_URL}/health`, { headers: { Accept: 'application/json' } }).catch(() => undefined);
 }
 
 function delay(milliseconds: number): Promise<void> {

@@ -30,6 +30,7 @@ import {
 } from '../../data/planCoverage';
 import { usePlanCatalog } from '../../data/planCatalog';
 import type { Pet } from './PrivatePetsFlowScreen';
+import type { SavedCard } from './PrivatePaymentMethodsScreen';
 import { Icon, IconMC } from '../../components/AppIcon';
 
 import { t, locale } from '../../i18n';
@@ -74,6 +75,8 @@ interface Props {
   initialPetId?: string | null; // pet já escolhido ao abrir (ex.: vindo de Meus Pets)
   initialPlanId?: string | null; // plano já escolhido ao abrir (ex.: tocando num banner)
   onPurchaseComplete?: (data: SubscriptionData) => void;
+  savedCards?: SavedCard[];
+  onSaveCard?: (card: SavedCard) => void;
 }
 
 const INTEREST_RATE = 0.0199;
@@ -100,6 +103,25 @@ const buildPlans = (cycle: BillingCycle): Plan[] =>
     extraFeatures: PLAN_FEATURES[id].slice(2),
   }));
 
+const detectBrand = (digits: string) => {
+  if (digits.startsWith('4')) return 'Visa';
+  if (/^5[1-5]/.test(digits) || /^2[2-7]/.test(digits)) return 'Mastercard';
+  if (/^3[47]/.test(digits)) return 'Amex';
+  if (/^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(digits)) return 'Elo';
+  return 'Cartão';
+};
+
+const maskCard = (text: string) =>
+  text
+    .replace(/\D/g, '')
+    .slice(0, 16)
+    .replace(/(\d{4})(?=\d)/g, '$1 ');
+
+const maskExpiry = (text: string) => {
+  const digits = text.replace(/\D/g, '').slice(0, 4);
+  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+};
+
 const formatCurrency = (value: number) =>
   value.toLocaleString(locale(), {
     style: 'currency',
@@ -119,6 +141,8 @@ export default function PrivatePlansScreen({
   initialPetId,
   initialPlanId,
   onPurchaseComplete,
+  savedCards = [],
+  onSaveCard,
 }: Props) {
   // Vindo de um banner, abre direto nos detalhes do plano escolhido.
   const [step, setStep] = useState<Step>(initialPlanId && pets.length > 0 ? 'details' : 'showcase');
@@ -138,6 +162,23 @@ export default function PrivatePlansScreen({
   const [cardName, setCardName] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(
+    () => (savedCards.find((card) => card.isMain) ?? savedCards[0])?.id ?? null
+  );
+  const selectedCard = savedCards.find((card) => card.id === selectedCardId) ?? null;
+
+  useEffect(() => {
+    setCardCvv('');
+    if (selectedCard) {
+      setCardNumber(`•••• •••• •••• ${selectedCard.last4}`);
+      setCardName(selectedCard.holder.toUpperCase());
+      setCardExpiry(selectedCard.expiry);
+    } else {
+      setCardNumber('');
+      setCardName('');
+      setCardExpiry('');
+    }
+  }, [selectedCardId]);
 
   const [paymentStatus, setPaymentStatus] =
     useState<PaymentStatus>('pending');
@@ -347,16 +388,30 @@ export default function PrivatePlansScreen({
 
     if (
       paymentMethod === 'card' &&
-      (!cardNumber.trim() ||
-        !cardName.trim() ||
-        !cardExpiry.trim() ||
-        !cardCvv.trim())
+      (selectedCard
+        ? !cardCvv.trim()
+        : !cardNumber.trim() ||
+          !cardName.trim() ||
+          !cardExpiry.trim() ||
+          !cardCvv.trim())
     ) {
       Alert.alert(
         t('Dados incompletos'),
-        t('Preencha todos os dados do cartão.')
+        t(selectedCard ? 'Informe o CVV do cartão.' : 'Preencha todos os dados do cartão.')
       );
       return;
+    }
+
+    const newCardDigits = cardNumber.replace(/\D/g, '');
+    if (paymentMethod === 'card' && !selectedCard) {
+      if (newCardDigits.length < 13) {
+        Alert.alert('Cartão inválido', 'Confira o número do cartão.');
+        return;
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry)) {
+        Alert.alert('Validade inválida', 'Use o formato MM/AA.');
+        return;
+      }
     }
 
     // Modo de teste: cartão, Pix e boleto ativam o plano.
@@ -374,7 +429,7 @@ export default function PrivatePlansScreen({
       totalPrice: finalPaymentTotal,
       cardLast4:
         paymentMethod === 'card'
-          ? cardNumber.replace(/\D/g, '').slice(-4)
+          ? selectedCard?.last4 ?? newCardDigits.slice(-4)
           : undefined,
       installments:
         paymentMethod === 'card' && billingCycle === 'yearly'
@@ -384,6 +439,20 @@ export default function PrivatePlansScreen({
     };
 
     if (paymentMethod === 'card') {
+      const last4 = newCardDigits.slice(-4);
+      const alreadySaved = savedCards.some(
+        (card) => card.last4 === last4 && card.expiry === cardExpiry
+      );
+      if (!selectedCard && saveCard && !alreadySaved) {
+        onSaveCard?.({
+          id: `${Date.now()}`,
+          brand: detectBrand(newCardDigits),
+          last4,
+          holder: cardName.trim(),
+          expiry: cardExpiry,
+          isMain: savedCards.length === 0,
+        });
+      }
       onPurchaseComplete?.(subscription);
       setStep('success');
       return;
@@ -1118,6 +1187,67 @@ export default function PrivatePlansScreen({
 
             {paymentMethod === 'card' && (
               <>
+                {savedCards.length > 0 && (
+                  <>
+                    <Text style={styles.sectionLabel}>{t('CARTÕES SALVOS')}</Text>
+                    <View style={styles.paymentOptions}>
+                      {savedCards.map((card) => (
+                        <TouchableOpacity
+                          key={card.id}
+                          style={[
+                            styles.paymentOption,
+                            selectedCardId === card.id && styles.paymentOptionActive,
+                          ]}
+                          onPress={() => setSelectedCardId(card.id)}
+                          activeOpacity={0.85}
+                        >
+                          <Icon
+                            name="card-outline"
+                            size={23}
+                            color={cor(selectedCardId === card.id ? '#183C98' : '#64748B')}
+                          />
+                          <View style={styles.paymentMethodInfo}>
+                            <Text style={styles.paymentMethodText}>
+                              {card.brand} •••• {card.last4}
+                            </Text>
+                            <Text style={styles.paymentMethodSubtitle}>
+                              {card.holder} · {card.expiry}
+                              {card.isMain ? ` · ${t('Principal')}` : ''}
+                            </Text>
+                          </View>
+                          <Icon
+                            name={selectedCardId === card.id ? 'radio-button-on' : 'radio-button-off'}
+                            size={21}
+                            color={selectedCardId === card.id ? '#183C98' : '#94A3B8'}
+                          />
+                        </TouchableOpacity>
+                      ))}
+                      <TouchableOpacity
+                        style={[
+                          styles.paymentOption,
+                          selectedCardId === null && styles.paymentOptionActive,
+                        ]}
+                        onPress={() => setSelectedCardId(null)}
+                        activeOpacity={0.85}
+                      >
+                        <Icon
+                          name="add-circle-outline"
+                          size={23}
+                          color={selectedCardId === null ? '#183C98' : '#64748B'}
+                        />
+                        <View style={styles.paymentMethodInfo}>
+                          <Text style={styles.paymentMethodText}>{t('Usar outro cartão')}</Text>
+                        </View>
+                        <Icon
+                          name={selectedCardId === null ? 'radio-button-on' : 'radio-button-off'}
+                          size={21}
+                          color={selectedCardId === null ? '#183C98' : '#94A3B8'}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </>
+                )}
+
                 <Text style={styles.sectionLabel}>{t('DADOS DO CARTÃO')}</Text>
                 <View style={styles.cardForm}>
                   <Text style={styles.inputLabel}>{t('Número do cartão')}</Text>
@@ -1127,7 +1257,8 @@ export default function PrivatePlansScreen({
                     placeholderTextColor={cor('#94A3B8')}
                     keyboardType="numeric"
                     value={cardNumber}
-                    onChangeText={setCardNumber}
+                    onChangeText={(text) => setCardNumber(maskCard(text))}
+                    editable={!selectedCard}
                     maxLength={19}
                   />
 
@@ -1138,6 +1269,7 @@ export default function PrivatePlansScreen({
                     placeholderTextColor={cor('#94A3B8')}
                     value={cardName}
                     onChangeText={setCardName}
+                    editable={!selectedCard}
                     autoCapitalize="characters"
                   />
 
@@ -1149,7 +1281,9 @@ export default function PrivatePlansScreen({
                         placeholder={t('MM/AA')}
                         placeholderTextColor={cor('#94A3B8')}
                         value={cardExpiry}
-                        onChangeText={setCardExpiry}
+                        onChangeText={(text) => setCardExpiry(maskExpiry(text))}
+                        keyboardType="numeric"
+                        editable={!selectedCard}
                         maxLength={5}
                       />
                     </View>
@@ -1168,6 +1302,7 @@ export default function PrivatePlansScreen({
                     </View>
                   </View>
 
+                  {!selectedCard && (
                   <View style={styles.switchRow}>
                     <Text style={styles.switchLabel}>
                       
@@ -1182,6 +1317,7 @@ export default function PrivatePlansScreen({
                       }}
                     />
                   </View>
+                  )}
                 </View>
               </>
             )}

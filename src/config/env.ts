@@ -25,8 +25,9 @@ function developmentHost(): string {
 }
 
 const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+const useLocalApi = process.env.EXPO_PUBLIC_USE_LOCAL_API === 'true';
 
-const defaultUrl = __DEV__ ? `http://${developmentHost()}:${API_PORT}` : PRODUCTION_API_URL;
+const defaultUrl = __DEV__ && useLocalApi ? `http://${developmentHost()}:${API_PORT}` : PRODUCTION_API_URL;
 
 export const API_URL = (configuredUrl || defaultUrl).replace(/\/+$/, '');
 

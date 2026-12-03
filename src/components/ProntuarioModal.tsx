@@ -3,8 +3,10 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   Text,
   TouchableOpacity,
   View,
@@ -104,8 +106,15 @@ export default function ProntuarioModal({ visible, onClose, pet, consultaId }: P
   const subtitulo = [pet.especie, pet.sexo, pet.idade, pet.peso].filter(Boolean).join(' · ');
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={styles.tela}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaView style={[styles.tela, Platform.OS === 'android' && styles.telaAndroid]}>
         {/* Topo */}
         <View style={styles.topo}>
           <PetAvatar species={pet.especie} avatar={pet.avatar} size={46} />
@@ -320,6 +329,8 @@ function Campo({ rotulo, valor }: { rotulo: string; valor?: string }) {
 
 const styles = criarEstilos({
   tela: { flex: 1, backgroundColor: C.background },
+  // Android: o modal cobre a barra de status, então o conteúdo desce um pouco
+  telaAndroid: { paddingTop: StatusBar.currentHeight || 24, paddingBottom: 24 },
   topo: {
     flexDirection: 'row',
     alignItems: 'center',

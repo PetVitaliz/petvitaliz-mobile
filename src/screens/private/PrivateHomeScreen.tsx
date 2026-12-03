@@ -143,8 +143,48 @@ const SERVICES: ServiceSlide[] = [
   },
 ];
 
+type SearchItem = {
+  key: string;
+  title: string;
+  description: string;
+  keywords: string[];
+  action?: () => void;
+};
+
+const POPULAR_SEARCHES = ['consultas', 'pets', 'meu-plano', 'servicos'];
+const MAX_SEARCH_RESULTS = 6;
+
+function normalizeSearch(value: string): string {
+  return value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function rankSearch(items: SearchItem[], query: string): SearchItem[] {
+  const term = normalizeSearch(query);
+  const available = items.filter((item) => item.action);
+  if (!term) {
+    return POPULAR_SEARCHES.map((key) => available.find((item) => item.key === key)).filter(
+      (item): item is SearchItem => !!item,
+    );
+  }
+  const scored = available
+    .map((item) => {
+      const title = normalizeSearch(item.title);
+      const words = item.keywords.map(normalizeSearch);
+      let score = 0;
+      if (title.startsWith(term)) score = 4;
+      else if (title.includes(term)) score = 3;
+      else if (words.some((word) => word.startsWith(term) || (term.length >= 3 && term.includes(word)))) score = 2;
+      else if (normalizeSearch(item.description).includes(term)) score = 1;
+      return { item, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, MAX_SEARCH_RESULTS).map((entry) => entry.item);
+}
+
 export default function PrivateHomeScreen({
   onNavigateToHome,
+  onNavigateToExplore,
   onNavigateToPlans,
   onNavigateToBenefits,
   onNavigateToProfile,
@@ -184,11 +224,45 @@ export default function PrivateHomeScreen({
     return `${service.name} ${service.description}`.toLocaleLowerCase('pt-BR').includes(normalizedSearchQuery);
   });
 
-  const searchSuggestions = normalizedSearchQuery
-    ? SERVICES.filter((service) =>
-        `${service.name} ${service.description}`.toLocaleLowerCase('pt-BR').includes(normalizedSearchQuery),
-      ).slice(0, 5)
-    : []; 
+  const searchItems: SearchItem[] = [
+    { key: 'consultas', title: 'Consultas', description: 'Agende e acompanhe as consultas', keywords: ['consulta', 'agendar', 'agendamento', 'veterinario', 'vet', 'horario', 'marcar', 'cancelar'], action: onNavigateToConsultations },
+    { key: 'pets', title: 'Meus pets', description: 'Cadastre e edite seus pets', keywords: ['pet', 'cachorro', 'gato', 'animal', 'cadastrar', 'foto'], action: onNavigateToPets },
+    { key: 'meu-plano', title: 'Meu plano', description: 'Plano e cobertura de cada pet', keywords: ['plano', 'assinatura', 'cobertura', 'cancelar'], action: onNavigateToMyPlan ?? onNavigateToPlans },
+    { key: 'planos', title: 'Contratar plano', description: 'Compare os planos e contrate', keywords: ['plano', 'contratar', 'assinar', 'preco', 'valor', 'bronze', 'prata', 'ouro', 'diamante'], action: onNavigateToPlans },
+    { key: 'beneficios', title: 'Benefícios', description: 'Vantagens e descontos do seu plano', keywords: ['beneficio', 'desconto', 'vantagem', 'cota'], action: onNavigateToBenefits },
+    { key: 'servicos', title: 'Serviços', description: 'Banho e tosa, vacinas, exames e mais', keywords: ['servico', 'banho', 'tosa', 'vacina', 'exame', 'emergencia'], action: onNavigateToServices },
+    { key: 'explorar', title: 'Explorar', description: 'Dicas e novidades para o seu pet', keywords: ['explorar', 'dica', 'novidade', 'adocao', 'adotar'], action: onNavigateToExplore },
+    { key: 'perfil', title: 'Perfil', description: 'Sua conta e atalhos', keywords: ['perfil', 'conta', 'sair'], action: onNavigateToProfile },
+    { key: 'dados', title: 'Dados pessoais', description: 'Nome, telefone e data de nascimento', keywords: ['dados', 'nome', 'telefone', 'email', 'editar', 'cpf'], action: onNavigateToPersonalData },
+    { key: 'pagamento', title: 'Formas de pagamento', description: 'Cartões salvos', keywords: ['pagamento', 'cartao', 'credito', 'pix'], action: onNavigateToPaymentMethods },
+    { key: 'notificacoes', title: 'Notificações', description: 'Lembretes e avisos', keywords: ['notificacao', 'aviso', 'lembrete', 'alerta'], action: onNavigateToNotifications },
+    { key: 'seguranca', title: 'Segurança', description: 'Senha e acesso à conta', keywords: ['seguranca', 'senha', 'acesso'], action: onNavigateToSecurity },
+    { key: 'suporte', title: 'Ajuda e suporte', description: 'Dúvidas e contato com a PetVitaliz', keywords: ['ajuda', 'suporte', 'contato', 'duvida', 'faq', 'telefone'], action: onNavigateToSupport },
+    { key: 'termos', title: 'Termos e privacidade', description: 'Termos de uso e LGPD', keywords: ['termos', 'privacidade', 'lgpd'], action: onNavigateToTerms },
+    ...SERVICES.map((service) => ({
+      key: `servico-${service.id}`,
+      title: service.name,
+      description: service.description,
+      keywords: ['servico'],
+      action: onNavigateToServices,
+    })),
+  ];
+
+  const searchSuggestions = rankSearch(searchItems, searchQuery);
+
+  const closeSearch = () => {
+    setSearchVisible(false);
+    setSearchQuery('');
+    setServiceIndex(0);
+    servicesRef.current?.scrollTo({ x: 0, animated: false });
+  };
+
+  const openSearchResult = (item?: SearchItem) => {
+    if (!item?.action) return;
+    Keyboard.dismiss();
+    closeSearch();
+    item.action();
+  };
 
   // Carrossel de banners
   usePlanCatalog();
@@ -287,10 +361,11 @@ export default function PrivateHomeScreen({
                 setServiceIndex(0);
                 servicesRef.current?.scrollTo({ x: 0, animated: false });
               }}
-              placeholder={t('Buscar serviços...')}
+              placeholder={t('Buscar páginas e serviços...')}
               placeholderTextColor={cor('#94A3B8')}
               autoFocus
               returnKeyType="search"
+              onSubmitEditing={() => openSearchResult(searchSuggestions[0])}
               autoCapitalize="none"
             />
             {!!searchQuery && (
@@ -306,12 +381,7 @@ export default function PrivateHomeScreen({
               </TouchableOpacity>
             )}
             <TouchableOpacity
-              onPress={() => {
-                setSearchVisible(false);
-                setSearchQuery('');
-                setServiceIndex(0);
-                servicesRef.current?.scrollTo({ x: 0, animated: false });
-              }}
+              onPress={closeSearch}
               hitSlop={8}
               style={styles.closeSearchButton}
             >
@@ -355,32 +425,31 @@ export default function PrivateHomeScreen({
           <View style={styles.notificationBadge} />
         </TouchableOpacity>
 
-        {searchVisible && normalizedSearchQuery.length > 0 && (
+        {searchVisible && (
           <View style={styles.searchSuggestionsContainer}>
+            {!normalizedSearchQuery && (
+              <Text style={styles.searchSuggestionsHeading}>Acessos rápidos</Text>
+            )}
             {searchSuggestions.length > 0 ? (
-              searchSuggestions.map((service) => (
+              searchSuggestions.map((item) => (
                 <TouchableOpacity
-                  key={service.id}
+                  key={item.key}
                   style={styles.searchSuggestionItem}
                   activeOpacity={0.7}
-                  onPress={() => {
-                    setSearchQuery(service.name);
-                    setServiceIndex(0);
-                    servicesRef.current?.scrollTo({ x: 0, animated: false });
-                    Keyboard.dismiss();
-                  }}
+                  onPress={() => openSearchResult(item)}
                 >
                   <View style={styles.searchSuggestionTextContainer}>
-                    <Text style={styles.searchSuggestionTitle}>{t(service.name)}</Text>
+                    <Text style={styles.searchSuggestionTitle}>{t(item.title)}</Text>
                     <Text style={styles.searchSuggestionDescription} numberOfLines={1}>
-                      {t(service.description)}
+                      {t(item.description)}
                     </Text>
                   </View>
+                  <Icon name="chevron-forward" size={16} color="#94A3B8" />
                 </TouchableOpacity>
               ))
             ) : (
               <View style={styles.noSuggestions}>
-                <Text style={styles.noSuggestionsText}>{t('Nenhum serviço encontrado')}</Text>
+                <Text style={styles.noSuggestionsText}>{t('Nada encontrado. Tente "consulta", "pet" ou "plano".')}</Text>
               </View>
             )}
           </View>
@@ -1129,6 +1198,17 @@ const styles = criarEstilos({
     color: '#8993A3',
     marginTop: 3,
     fontFamily: Platform.OS === 'ios' ? 'Avenir Next' : 'sans-serif',
+  },
+
+  searchSuggestionsHeading: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
 
   noSuggestions: {
