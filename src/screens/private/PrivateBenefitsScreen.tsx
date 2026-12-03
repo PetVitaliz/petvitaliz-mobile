@@ -14,6 +14,7 @@ import { Feather } from '@expo/vector-icons';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PrivateHeader from '../../components/PrivateHeader';
 import PetAvatar from '../../components/PetAvatar';
+import AbasMeusPets from '../../components/AbasMeusPets';
 import { theme } from '../../theme/privateTheme';
 import type { Pet } from './PrivatePetsFlowScreen';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
@@ -28,7 +29,9 @@ import {
   type PlanId,
 } from '../../data/planCoverage';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface PrivateBenefitsScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -111,22 +114,23 @@ export default function PrivateBenefitsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Benefícios" onBack={onBack ?? onNavigateToHome} />
+      <PrivateHeader title={t('Meus pets')} onBack={onBack ?? onNavigateToHome} />
+      <AbasMeusPets atual="beneficios" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* ---------- USO DO MÊS ---------- */}
         {pets.length === 0 ? (
           <View style={[styles.card, styles.emptyCard]}>
             <PetAvatar size={60} />
-            <Text style={styles.emptyTitle}>Cadastre seu pet</Text>
-            <Text style={styles.emptyText}>Os benefícios do plano aparecem aqui assim que seu pet tiver um.</Text>
+            <Text style={styles.emptyTitle}>{t('Cadastre seu pet')}</Text>
+            <Text style={styles.emptyText}>{t('Os benefícios do plano aparecem aqui assim que seu pet tiver um.')}</Text>
             <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToAddPet} activeOpacity={0.85}>
-              <Text style={styles.primaryButtonText}>Adicionar pet</Text>
+              <Text style={styles.primaryButtonText}>{t('Adicionar pet')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <>
-            <Text style={styles.sectionTitle}>Seus pets</Text>
+            <Text style={styles.sectionTitle}>{t('Seus pets')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.petList}>
               {pets.map((pet) => {
                 const isSelected = pet.id === selectedPet?.id;
@@ -148,9 +152,9 @@ export default function PrivateBenefitsScreen({
                       background={isSelected ? C.card : C.primarySoft}
                     />
                     <View>
-                      <Text style={styles.petPillName} numberOfLines={1}>{pet.name}</Text>
-                      <Text style={[styles.petPillPlan, { color: plan ? C.success : C.warning }]}>
-                        {plan ? PLAN_NAMES[plan].replace('Plano ', '') : 'Sem plano'}
+                      <Text style={styles.petPillName} numberOfLines={1}>{t(pet.name)}</Text>
+                      <Text style={[styles.petPillPlan, ajustarEstilo({ color: plan ? C.success : C.warning })]}>
+                        {t(plan ? PLAN_NAMES[plan].replace('Plano ', '') : 'Sem plano')}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -160,25 +164,45 @@ export default function PrivateBenefitsScreen({
 
             {petPlan && selectedPet ? (
               <View style={styles.usageCard}>
-                <View style={styles.usageCircle} />
                 <View style={styles.usageHeader}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.usageEyebrow}>Uso do mês · {selectedPet.name}</Text>
-                    <Text style={styles.usageTitle}>{PLAN_NAMES[petPlan]}</Text>
+                  <View style={styles.usageCrown}>
+                    <IconMC name="crown" size={22} color="#FECA3E" />
                   </View>
-                  <IconMC name="crown" size={26} color={C.brandYellow} />
+                  <View style={ajustarEstilo({ flex: 1 })}>
+                    <Text style={styles.usageTitle}>{t(PLAN_NAMES[petPlan])}</Text>
+                    <Text style={styles.usageEyebrow}>{t('Uso do mês ·')} {selectedPet.name}</Text>
+                  </View>
                 </View>
 
-                <View style={styles.usageGrid}>
-                  {usage.map((item) => {
-                    const exhausted = typeof item.quota === 'number' && item.used >= item.quota;
+                <View style={styles.usageList}>
+                  {usage.map((item, index) => {
+                    const ilimitado = item.quota === 'ilimitado';
+                    const total = ilimitado ? 0 : Number(item.quota) || 0;
+                    const usado = ilimitado ? 0 : Math.min(item.used, total);
+                    const esgotado = !ilimitado && total > 0 && usado >= total;
                     return (
-                      <View key={item.id} style={styles.usageTile}>
-                        <Text style={styles.usageTileLabel} numberOfLines={1}>{item.name}</Text>
-                        <Text style={styles.usageTileValue}>
-                          {item.quota === 'ilimitado' ? 'Ilimitado' : `${Math.min(item.used, item.quota)} de ${item.quota}`}
-                        </Text>
-                        {exhausted && <Text style={styles.usageTileWarning}>Cota esgotada</Text>}
+                      <View key={item.id} style={[styles.usageRow, index > 0 && styles.usageRowDivider]}>
+                        <View style={styles.usageRowTop}>
+                          <Text style={styles.usageTileLabel} numberOfLines={1}>{t(item.name)}</Text>
+                          {esgotado ? (
+                            <Text style={styles.usageTileWarning}>{t('Cota esgotada')}</Text>
+                          ) : (
+                            <Text style={styles.usageTileValue}>
+                              {ilimitado ? t('Ilimitado') : t('{0} de {1}', { 0: usado, 1: total })}
+                            </Text>
+                          )}
+                        </View>
+                        {!ilimitado && total > 0 && (
+                          <View style={styles.usageBar}>
+                            <View
+                              style={[
+                                styles.usageBarFill,
+                                esgotado && styles.usageBarFillFull,
+                                ajustarEstilo({ width: `${Math.max(4, (usado / total) * 100)}%` }),
+                              ]}
+                            />
+                          </View>
+                        )}
                       </View>
                     );
                   })}
@@ -189,27 +213,27 @@ export default function PrivateBenefitsScreen({
                   onPress={() => onSchedule?.(selectedPet.id)}
                   activeOpacity={0.85}
                 >
-                  <Feather name="calendar" size={16} color={C.navy} />
-                  <Text style={styles.scheduleText}>Agendar serviço</Text>
+                  <Feather name="calendar" size={16} color="#183B72" />
+                  <Text style={styles.scheduleText}>{t('Agendar serviço')}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={[styles.card, styles.noPlanCard]}>
-                <Text style={styles.noPlanTitle}>{selectedPet?.name} ainda não tem plano</Text>
-                <Text style={styles.noPlanText}>Escolha um plano abaixo para liberar consultas, banho e tosa e mais.</Text>
+                <Text style={styles.noPlanTitle}>{t(selectedPet?.name)} {t('ainda não tem plano')}</Text>
+                <Text style={styles.noPlanText}>{t('Escolha um plano abaixo para liberar consultas, banho e tosa e mais.')}</Text>
               </View>
             )}
 
             {petPlan && (
               <Text style={styles.discountNote}>
-                + {PLAN_MEDICINE_DISCOUNT[petPlan]}% de desconto em medicamentos na rede credenciada
+                + {t(PLAN_MEDICINE_DISCOUNT[petPlan])}{t('% de desconto em medicamentos na rede credenciada')}
               </Text>
             )}
           </>
         )}
 
         {/* ---------- CONHEÇA OS PLANOS ---------- */}
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Conheça os planos</Text>
+        <Text style={[styles.sectionTitle, ajustarEstilo({ marginTop: 24 })]}>{t('Conheça os planos')}</Text>
         <View style={styles.tabs}>
           {PLAN_ORDER.map((id) => (
             <TouchableOpacity
@@ -218,7 +242,7 @@ export default function PrivateBenefitsScreen({
               onPress={() => setTabPlan(id)}
             >
               <Text style={[styles.tabText, tabPlan === id && styles.tabTextActive]}>
-                {PLAN_NAMES[id].replace('Plano ', '')}
+                {t(PLAN_NAMES[id].replace('Plano ', ''))}
               </Text>
             </TouchableOpacity>
           ))}
@@ -234,9 +258,9 @@ export default function PrivateBenefitsScreen({
               key={feature.text}
               style={[styles.featureRow, index < PLAN_FEATURES[tabPlan].length - 1 && styles.divider]}
             >
-              <Feather name="check-circle" size={16} color={C.success} />
-              <Text style={styles.featureText}>{feature.text}</Text>
-              <Text style={styles.featureCount}>{feature.count}</Text>
+              <Feather name="check-circle" size={16} color={cor(C.success)} />
+              <Text style={styles.featureText}>{t(feature.text)}</Text>
+              <Text style={styles.featureCount}>{t(feature.count)}</Text>
             </View>
           ))}
         </View>
@@ -247,9 +271,9 @@ export default function PrivateBenefitsScreen({
           disabled={planAction.kind === 'current'}
           activeOpacity={0.85}
         >
-          {planAction.kind === 'current' && <Feather name="check-circle" size={16} color={C.primary} />}
-          <Text style={[styles.planButtonText, planAction.kind === 'current' && { color: C.primary }]}>
-            {planAction.label}
+          {planAction.kind === 'current' && <Feather name="check-circle" size={16} color={cor(C.primary)} />}
+          <Text style={[styles.planButtonText, planAction.kind === 'current' && ajustarEstilo({ color: C.primary })]}>
+            {t(planAction.label)}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -265,7 +289,7 @@ export default function PrivateBenefitsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
   sectionTitle: { fontSize: 16, fontFamily: F.bold, color: C.navy },
@@ -291,24 +315,37 @@ const styles = StyleSheet.create({
   petPillPlan: { fontSize: 11, fontFamily: F.semibold, marginTop: 1 },
 
   // Uso do mês
-  usageCard: { backgroundColor: C.primary, borderRadius: 20, padding: 14, overflow: 'hidden' },
-  usageCircle: {
-    position: 'absolute',
-    right: -40,
-    top: -40,
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: '#2148AA',
+  usageCard: { backgroundColor: C.primary, borderRadius: 20, padding: 16 },
+  usageHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  usageCrown: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(254, 202, 62, 0.16)',
   },
-  usageHeader: { flexDirection: 'row', alignItems: 'center' },
-  usageEyebrow: { fontSize: 11, fontFamily: F.medium, color: '#B9C8E6' },
-  usageTitle: { fontSize: 17, fontFamily: F.bold, color: '#FFFFFF', marginTop: 1 },
-  usageGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginTop: 12 },
-  usageTile: { width: '48.5%', backgroundColor: '#2148AA', borderRadius: 11, padding: 9 },
-  usageTileLabel: { fontSize: 11, fontFamily: F.regular, color: '#C9D6EE' },
-  usageTileValue: { fontSize: 14, fontFamily: F.bold, color: '#FFFFFF', marginTop: 2 },
-  usageTileWarning: { fontSize: 10, fontFamily: F.semibold, color: C.brandYellow, marginTop: 1 },
+  usageTitle: { fontSize: 18, fontFamily: F.bold, color: '#FFFFFF' },
+  usageEyebrow: { fontSize: 12, fontFamily: F.medium, color: '#C9D6EE', marginTop: 1 },
+  usageList: { marginTop: 14, paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255, 255, 255, 0.08)' },
+  usageRow: { paddingVertical: 11 },
+  usageRowDivider: { borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.1)' },
+  usageRowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  usageTileLabel: { flex: 1, fontSize: 14, fontFamily: F.medium, color: '#E8EEFA' },
+  usageTileValue: { fontSize: 14, fontFamily: F.bold, color: '#FFFFFF' },
+  usageTileWarning: {
+    overflow: 'hidden',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    fontSize: 11,
+    fontFamily: F.bold,
+    color: '#183B72',
+    backgroundColor: '#FECA3E',
+  },
+  usageBar: { height: 6, marginTop: 8, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(255, 255, 255, 0.15)' },
+  usageBarFill: { height: 6, borderRadius: 3, backgroundColor: '#7BB9B2' },
+  usageBarFillFull: { backgroundColor: '#FECA3E' },
   scheduleButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -363,4 +400,4 @@ const styles = StyleSheet.create({
   },
   planButtonCurrent: { backgroundColor: C.primarySoft },
   planButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: F.bold },
-});
+}, ['scheduleText', 'usageTileWarning']);

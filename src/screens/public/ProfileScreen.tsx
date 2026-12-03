@@ -5,7 +5,11 @@ import PrivateHeader from '../../components/PrivateHeader';
 import BottomNavigation from '../../components/BottomNavigation';
 import { theme } from '../../theme/privateTheme';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { abrirPreferencias } from '../../preferencias';
+import { abrirSite } from '../../components/PreferenciasModal';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface ProfileScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -38,24 +42,26 @@ export default function ProfileScreen({
   const items = [
     { icon: 'headphones' as const, title: 'Ajuda e suporte', onPress: onNavigateToSupport },
     { icon: 'file-text' as const, title: 'Termos e privacidade', onPress: onNavigateToTerms },
+    { icon: 'sliders' as const, title: 'Acessibilidade', onPress: abrirPreferencias },
+    { icon: 'globe' as const, title: 'Abrir o site PetVitaliz', onPress: abrirSite },
   ];
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Perfil" onBack={onBack ?? onNavigateToHome} />
+      <PrivateHeader botaoTema title={t('Perfil')} onBack={onBack ?? onNavigateToHome} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
           <View style={styles.avatar}>
-            <IconMC name="paw" size={28} color={C.navy} />
+            <IconMC name="paw" size={28} color="#183B72" />
           </View>
-          <Text style={styles.heroTitle}>Olá!</Text>
-          <Text style={styles.heroText}>Entre para cuidar dos seus pets e planos.</Text>
+          <Text style={styles.heroTitle}>{t('Olá!')}</Text>
+          <Text style={styles.heroText}>{t('Entre para cuidar dos seus pets e planos.')}</Text>
           <TouchableOpacity style={styles.yellowButton} onPress={onNavigateToLogin} activeOpacity={0.85}>
-            <Text style={styles.yellowText}>Entrar</Text>
+            <Text style={styles.yellowText}>{t('Entrar')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.outlineButton} onPress={onNavigateToRegister} activeOpacity={0.85}>
-            <Text style={styles.outlineText}>Cadastre-se</Text>
+            <Text style={styles.outlineText}>{t('Cadastre-se')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -67,9 +73,9 @@ export default function ProfileScreen({
               onPress={item.onPress}
               activeOpacity={0.75}
             >
-              <Feather name={item.icon} size={18} color={C.primary} />
-              <Text style={styles.rowText}>{item.title}</Text>
-              <Feather name="chevron-right" size={18} color="#9AA6B8" />
+              <Feather name={item.icon} size={18} color={cor(C.primary)} />
+              <Text style={styles.rowText}>{t(item.title)}</Text>
+              <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
             </TouchableOpacity>
           ))}
         </View>
@@ -85,7 +91,7 @@ export default function ProfileScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
   hero: { backgroundColor: C.primary, borderRadius: 20, padding: 18, alignItems: 'center', overflow: 'hidden' },
@@ -101,4 +107,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
   rowText: { flex: 1, fontSize: 14, fontFamily: F.semibold, color: C.navy },
-});
+}, ['yellowText']);

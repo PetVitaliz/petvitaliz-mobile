@@ -2,7 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Text, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { theme } from '../theme/privateTheme';
-
+
+import { t } from '../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../preferencias/tema';
 // Aviso curto que aparece embaixo e some sozinho (regra N15:
 // edições simples terminam em toast).
 interface ToastProps {
@@ -28,20 +30,20 @@ export default function Toast({ message, onHide, tone = 'success', duration = 24
   if (!message) return null;
 
   return (
-    <Animated.View style={[styles.wrap, { opacity }]} pointerEvents="none">
+    <Animated.View style={[styles.wrap, ajustarEstilo({ opacity })]} pointerEvents="none">
       <View style={styles.toast}>
         <Feather
           name={tone === 'success' ? 'check-circle' : 'info'}
           size={17}
-          color={tone === 'success' ? '#5EE0A6' : theme.colors.brandYellow}
+          color={cor(tone === 'success' ? '#5EE0A6' : theme.colors.brandYellow)}
         />
-        <Text style={styles.text}>{message}</Text>
+        <Text style={styles.text}>{t(message)}</Text>
       </View>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   wrap: { position: 'absolute', left: 18, right: 18, bottom: 110, alignItems: 'center' },
   toast: {
     flexDirection: 'row',

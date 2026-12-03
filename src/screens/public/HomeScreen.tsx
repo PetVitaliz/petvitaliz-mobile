@@ -20,7 +20,10 @@ import { theme } from '../../theme/privateTheme';
 import { SERVICES, PLAN_ORDER, PLAN_NAMES, getMonthlyPrice, type PlanId } from '../../data/planCoverage';
 import { usePlanCatalog } from '../../data/planCatalog';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface HomeScreenProps {
   onNavigateToHome?: () => void;
   onNavigateToExplore?: () => void;
@@ -57,16 +60,16 @@ export default function HomeScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Topo */}
         <View style={styles.top}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.hello}>Olá! Bem-vindo(a)</Text>
-            <Text style={styles.question}>O que você procura hoje?</Text>
+          <View style={ajustarEstilo({ flex: 1 })}>
+            <Text style={styles.hello}>{t('Olá! Bem-vindo(a)')}</Text>
+            <Text style={styles.question}>{t('O que você procura hoje?')}</Text>
           </View>
           <TouchableOpacity style={styles.loginButton} onPress={onNavigateToLogin} activeOpacity={0.85}>
-            <Text style={styles.loginText}>Entrar</Text>
+            <Text style={styles.loginText}>{t('Entrar')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -81,17 +84,17 @@ export default function HomeScreen({
             { icon: 'hours-24' as const, text: 'Atendimento 24h' },
           ].map((perk) => (
             <View key={perk.text} style={styles.perk}>
-              <IconMC name={perk.icon} size={20} color={C.primary} />
-              <Text style={styles.perkText}>{perk.text}</Text>
+              <IconMC name={perk.icon} size={20} color={cor(C.primary)} />
+              <Text style={styles.perkText}>{t(perk.text)}</Text>
             </View>
           ))}
         </View>
 
         {/* Planos em resumo */}
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitleInline}>Nossos planos</Text>
+          <Text style={styles.sectionTitleInline}>{t('Nossos planos')}</Text>
           <TouchableOpacity onPress={() => (onOpenPlans ? onOpenPlans() : onNavigateToPlans?.())}>
-            <Text style={styles.link}>Comparar</Text>
+            <Text style={styles.link}>{t('Comparar')}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.planRow}>
@@ -104,50 +107,50 @@ export default function HomeScreen({
             >
               {id === 'ouro' && (
                 <View style={styles.planRibbon}>
-                  <Text style={styles.planRibbonText}>Mais escolhido</Text>
+                  <Text style={styles.planRibbonText}>{t('Mais escolhido')}</Text>
                 </View>
               )}
-              <View style={[styles.planCrown, { backgroundColor: PLAN_TIER[id].color }]}>
-                <IconMC name="crown" size={17} color="#FFFFFF" />
+              <View style={[styles.planCrown, ajustarEstilo({ backgroundColor: PLAN_TIER[id].color })]}>
+                <IconMC name="crown" size={17} color={cor('#FFFFFF')} />
               </View>
-              <Text style={styles.planName}>{PLAN_NAMES[id].replace('Plano ', '')}</Text>
+              <Text style={styles.planName}>{t(PLAN_NAMES[id].replace('Plano ', ''))}</Text>
               <Text style={styles.planPrice}>
-                {getMonthlyPrice(id, 'monthly').toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                {t(getMonthlyPrice(id, 'monthly').toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))}
               </Text>
-              <Text style={styles.planFrom}>por mês</Text>
+              <Text style={styles.planFrom}>{t('por mês')}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
         {/* Chamada para criar conta */}
-        <Text style={styles.sectionTitle}>Comece por aqui</Text>
+        <Text style={styles.sectionTitle}>{t('Comece por aqui')}</Text>
         <TouchableOpacity style={styles.hero} activeOpacity={0.92} onPress={onNavigateToRegister}>
           <View style={styles.heroCircleBig} />
           <View style={styles.heroCircle} />
           <Image source={require('../../assets/pets-abraco.png')} style={styles.heroImage} resizeMode="contain" />
           <View style={styles.heroText}>
-            <Text style={styles.heroEyebrow}>Primeiro passo</Text>
-            <Text style={styles.heroTitle}>Crie sua conta e cadastre seu pet</Text>
-            <Text style={styles.heroSubtitle}>É grátis e leva 1 minuto.</Text>
+            <Text style={styles.heroEyebrow}>{t('Primeiro passo')}</Text>
+            <Text style={styles.heroTitle}>{t('Crie sua conta e cadastre seu pet')}</Text>
+            <Text style={styles.heroSubtitle}>{t('É grátis e leva 1 minuto.')}</Text>
             <View style={styles.heroButton}>
-              <Text style={styles.heroButtonText}>Criar conta</Text>
+              <Text style={styles.heroButtonText}>{t('Criar conta')}</Text>
             </View>
           </View>
         </TouchableOpacity>
 
         {/* Serviços */}
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitleInline}>Serviços</Text>
+          <Text style={styles.sectionTitleInline}>{t('Serviços')}</Text>
           <TouchableOpacity onPress={onNavigateToPlans}>
-            <Text style={styles.link}>Ver planos</Text>
+            <Text style={styles.link}>{t('Ver planos')}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.serviceRow}>
           {SERVICES.map((service) => {
             const content = (
               <View style={styles.serviceOverlay}>
-                <Text style={styles.serviceTitle}>{service.name}</Text>
-                <Text style={styles.serviceText} numberOfLines={2}>{service.description}</Text>
+                <Text style={styles.serviceTitle}>{t(service.name)}</Text>
+                <Text style={styles.serviceText} numberOfLines={2}>{t(service.description)}</Text>
               </View>
             );
             return (
@@ -158,7 +161,7 @@ export default function HomeScreen({
                   </ImageBackground>
                 ) : (
                   <View style={[styles.serviceCard, styles.servicePlain]}>
-                    <Feather name="heart" size={40} color={C.primary} style={{ alignSelf: 'center', marginTop: 30 }} />
+                    <Feather name="heart" size={40} color={cor(C.primary)} style={ajustarEstilo({ alignSelf: 'center', marginTop: 30 })} />
                     {content}
                   </View>
                 )}
@@ -170,13 +173,13 @@ export default function HomeScreen({
         {/* Suporte */}
         <TouchableOpacity style={styles.support} onPress={onNavigateToSupport ?? onNavigateToProfile} activeOpacity={0.85}>
           <View style={styles.supportIcon}>
-            <Feather name="headphones" size={19} color={C.primary} />
+            <Feather name="headphones" size={19} color="#183C98" />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.supportTitle}>Falar com nossa equipe</Text>
-            <Text style={styles.supportText}>Atendimento por chat ou WhatsApp</Text>
+          <View style={ajustarEstilo({ flex: 1 })}>
+            <Text style={styles.supportTitle}>{t('Falar com nossa equipe')}</Text>
+            <Text style={styles.supportText}>{t('Atendimento por chat ou WhatsApp')}</Text>
           </View>
-          <Feather name="chevron-right" size={18} color="#FFFFFF" />
+          <Feather name="chevron-right" size={18} color={cor('#FFFFFF')} />
         </TouchableOpacity>
       </ScrollView>
 
@@ -191,11 +194,11 @@ export default function HomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 8 : 8, paddingBottom: 130 },
 
-  top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, marginBottom: 14 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, marginBottom: 14 },
   hello: { fontSize: 13, fontFamily: F.regular, color: C.muted },
   question: { fontSize: 19, fontFamily: F.bold, color: C.primary, marginTop: 2 },
   loginButton: { backgroundColor: C.brandYellow, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 9 },
@@ -251,4 +254,4 @@ const styles = StyleSheet.create({
   supportIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.brandYellow, alignItems: 'center', justifyContent: 'center' },
   supportTitle: { fontSize: 14, fontFamily: F.bold, color: '#FFFFFF' },
   supportText: { fontSize: 12, fontFamily: F.regular, color: '#C9D6EE', marginTop: 2 },
-});
+}, ['loginText','planRibbonText','heroButtonText']);

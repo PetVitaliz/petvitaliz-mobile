@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Image, StyleSheet } from 'react-native';
 import { theme } from '../theme/privateTheme';
 import { IconMC } from './AppIcon';
-
+
+import { criarEstilos, cor, ajustarEstilo } from '../preferencias/tema';
 // Foto do pet. Sem foto, mostra o ícone da espécie:
 // Cachorro → cachorro, Gato → gato, Ave → pássaro, Outro → patinha.
 interface PetAvatarProps {
@@ -33,17 +34,17 @@ export default function PetAvatar({
   }
 
   return (
-    <View style={[styles.fallback, shape, { backgroundColor: background }]}>
+    <View style={[styles.fallback, shape, ajustarEstilo({ backgroundColor: background })]}>
       <IconMC
         name={getSpeciesIcon(species)}
         size={Math.round(size * 0.55)}
-        color={theme.colors.primary}
+        color={cor(theme.colors.primary)}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   fallback: {
     alignItems: 'center',
     justifyContent: 'center',

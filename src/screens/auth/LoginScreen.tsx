@@ -13,7 +13,9 @@ import {
 } from 'react-native';
 import { errorMessage, notify } from '../../utils/notify';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface LoginScreenProps {
   onLoginSuccess?: () => void;
   onSubmit?: (email: string, password: string) => Promise<void>;
@@ -43,20 +45,20 @@ export default function LoginScreen({
   const handleLogin = async () => {
     // 1. Validação de campos vazios
     if (!email.trim() || !senha.trim()) {
-      Alert.alert('Campos obrigatórios', 'Preencha e-mail e senha para entrar.');
+      Alert.alert(t('Campos obrigatórios'), t('Preencha e-mail e senha para entrar.'));
       return;
     }
 
     // 2. Regra de segurança: Validação de formato de e-mail
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      Alert.alert('E-mail inválido', 'Por favor, insira um endereço de e-mail válido.');
+      Alert.alert(t('E-mail inválido'), t('Por favor, insira um endereço de e-mail válido.'));
       return;
     }
 
     // 3. Validação do tamanho mínimo da senha (ex: 6 caracteres)
     if (senha.length < 6) {
-      Alert.alert('Senha curta', 'A senha deve ter pelo menos 6 caracteres.');
+      Alert.alert(t('Senha curta'), t('A senha deve ter pelo menos 6 caracteres.'));
       return;
     }
 
@@ -70,7 +72,7 @@ export default function LoginScreen({
       await onSubmit(email.trim().toLowerCase(), senha);
     } catch (error) {
       setLoading(false);
-      notify('Não foi possível entrar', errorMessage(error, 'Verifique seus dados e tente novamente.'));
+      notify(t('Não foi possível entrar'), t(errorMessage(error, 'Verifique seus dados e tente novamente.')));
     }
   };
 
@@ -86,7 +88,7 @@ export default function LoginScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Icon name="chevron-back" size={26} color="#FFFFFF" />
+          <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
@@ -97,9 +99,10 @@ export default function LoginScreen({
           />
         </View>
 
-        <Text style={styles.title}>Login</Text>
+        <Text style={styles.title}>{t('Login')}</Text>
         <Text style={styles.subtitle}>
-          Insira seu e-mail e senha para fazer login
+          
+          {t('Insira seu e-mail e senha para fazer login')}
         </Text>
       </View>
 
@@ -107,11 +110,11 @@ export default function LoginScreen({
       <View style={styles.card}>
         {/* Campo E-mail */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>E-mail</Text>
+          <Text style={styles.label}>{t('E-mail')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="voce@email.com"
-            placeholderTextColor="#AAB1BF"
+            placeholder={t('voce@email.com')}
+            placeholderTextColor={cor('#AAB1BF')}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -121,12 +124,12 @@ export default function LoginScreen({
 
         {/* Campo Senha com olho */}
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Senha</Text>
+          <Text style={styles.label}>{t('Senha')}</Text>
           <View style={styles.passwordContainer}>
             <TextInput
               style={styles.passwordInput}
               placeholder="••••••••"
-              placeholderTextColor="#AAB1BF"
+              placeholderTextColor={cor('#AAB1BF')}
               value={senha}
               onChangeText={setSenha}
               secureTextEntry={!showPassword}
@@ -139,7 +142,7 @@ export default function LoginScreen({
               <Icon
                 name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                 size={20}
-                color="#7B8497"
+                color={cor('#7B8497')}
               />
             </TouchableOpacity>
           </View>
@@ -149,7 +152,7 @@ export default function LoginScreen({
           onPress={onNavigateToForgotPassword}
           activeOpacity={0.7}
         >
-          <Text style={styles.forgotText}>Esqueci minha senha</Text>
+          <Text style={styles.forgotText}>{t('Esqueci minha senha')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -158,26 +161,26 @@ export default function LoginScreen({
           activeOpacity={0.85}
           disabled={loading}
         >
-          <Text style={styles.primaryButtonText}>{loading ? 'Entrando...' : 'Entrar'}</Text>
+          <Text style={styles.primaryButtonText}>{t(loading ? 'Entrando...' : 'Entrar')}</Text>
         </TouchableOpacity>
 
         <View style={styles.registerRow}>
-          <Text style={styles.mutedText}>Ainda não tem uma conta? </Text>
+          <Text style={styles.mutedText}>{t('Ainda não tem uma conta?')} </Text>
           <TouchableOpacity onPress={onNavigateToRegister}>
-            <Text style={styles.linkText}>Criar conta</Text>
+            <Text style={styles.linkText}>{t('Criar conta')}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.dividerRow}>
           <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>ou continue com</Text>
+          <Text style={styles.dividerText}>{t('ou continue com')}</Text>
           <View style={styles.dividerLine} />
         </View>
 
         {/* Botão Google com Imagem PNG */}
         <TouchableOpacity
           style={styles.googleButton}
-          onPress={() => Alert.alert('Google', 'Integração demonstrativa.')}
+          onPress={() => Alert.alert(t('Google'), t('Integração demonstrativa.'))}
           activeOpacity={0.85}
         >
           <Image
@@ -185,16 +188,16 @@ export default function LoginScreen({
             style={styles.googleIcon}
             resizeMode="contain"
           />
-          <Text style={styles.googleButtonText}>Continuar com Google</Text>
+          <Text style={styles.googleButtonText}>{t('Continuar com Google')}</Text>
         </TouchableOpacity>
 
         <View style={styles.footerLinks}>
           <TouchableOpacity onPress={onNavigateToTerms} activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Termos de Uso</Text>
+            <Text style={styles.legalLink}>{t('Termos de Uso')}</Text>
           </TouchableOpacity>
           <Text style={styles.legalBullet}> • </Text>
           <TouchableOpacity onPress={onNavigateToPrivacy} activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Política de Privacidade</Text>
+            <Text style={styles.legalLink}>{t('Política de Privacidade')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -202,7 +205,7 @@ export default function LoginScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#21479B',

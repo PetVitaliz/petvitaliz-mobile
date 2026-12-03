@@ -19,7 +19,9 @@ import PrivateHeader from '../../components/PrivateHeader';
 import Toast from '../../components/Toast';
 import { theme } from '../../theme/privateTheme';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 export type SavedCard = {
   id: string;
   brand: string;
@@ -143,23 +145,23 @@ export default function PrivatePaymentMethodsScreen({
   const addCard = () => {
     const digits = number.replace(/\D/g, '');
     if (digits.length < 13) {
-      Alert.alert('Número incompleto', 'Confira o número do cartão.');
+      Alert.alert(t('Número incompleto'), t('Confira o número do cartão.'));
       return;
     }
     if (!holder.trim()) {
-      Alert.alert('Nome obrigatório', 'Digite o nome como está no cartão.');
+      Alert.alert(t('Nome obrigatório'), t('Digite o nome como está no cartão.'));
       return;
     }
     if (!isCpfValid(holderCpf)) {
-      Alert.alert('CPF inválido', 'Confira o CPF do titular do cartão.');
+      Alert.alert(t('CPF inválido'), t('Confira o CPF do titular do cartão.'));
       return;
     }
     if (!isExpiryValid(expiry)) {
-      Alert.alert('Validade inválida', 'Use o formato MM/AA e uma data futura.');
+      Alert.alert(t('Validade inválida'), t('Use o formato MM/AA e uma data futura.'));
       return;
     }
     if (cvv.length < 3) {
-      Alert.alert('CVV incompleto', 'Digite os 3 ou 4 números do verso.');
+      Alert.alert(t('CVV incompleto'), t('Digite os 3 ou 4 números do verso.'));
       return;
     }
     const isMain = makeMain || cards.length === 0;
@@ -189,8 +191,8 @@ export default function PrivatePaymentMethodsScreen({
     setMenuCard(null);
     if (cards.length === 1 && hasActivePlan) {
       Alert.alert(
-        'Não é possível excluir',
-        'Este é o único cartão e você tem um plano ativo. Adicione outro cartão antes de excluir este.',
+        t('Não é possível excluir'),
+        t('Este é o único cartão e você tem um plano ativo. Adicione outro cartão antes de excluir este.'),
       );
       return;
     }
@@ -211,7 +213,7 @@ export default function PrivatePaymentMethodsScreen({
   return (
     <SafeAreaView style={styles.container}>
       <PrivateHeader
-        title={mode === 'add' ? 'Adicionar cartão' : 'Formas de pagamento'}
+        title={t(mode === 'add' ? 'Adicionar cartão' : 'Formas de pagamento')}
         onBack={() => {
           if (mode === 'add') {
             resetForm();
@@ -222,7 +224,7 @@ export default function PrivatePaymentMethodsScreen({
         }}
       />
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={ajustarEstilo({ flex: 1 })} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           {mode === 'list' && (
             <>
@@ -233,16 +235,16 @@ export default function PrivatePaymentMethodsScreen({
               ) : (
                 <View style={[styles.listCard, styles.emptyCard]}>
                   <View style={styles.emptyIcon}>
-                    <Feather name="credit-card" size={24} color={C.primary} />
+                    <Feather name="credit-card" size={24} color={cor(C.primary)} />
                   </View>
-                  <Text style={styles.emptyTitle}>Nenhum cartão salvo</Text>
-                  <Text style={styles.emptyText}>Adicione um cartão para pagar seus planos.</Text>
+                  <Text style={styles.emptyTitle}>{t('Nenhum cartão salvo')}</Text>
+                  <Text style={styles.emptyText}>{t('Adicione um cartão para pagar seus planos.')}</Text>
                 </View>
               )}
 
               {otherCards.length > 0 && (
                 <>
-                  <Text style={styles.sectionTitle}>Outros cartões</Text>
+                  <Text style={styles.sectionTitle}>{t('Outros cartões')}</Text>
                   <View style={styles.listCard}>
                     {otherCards.map((card, index) => (
                       <TouchableOpacity
@@ -251,14 +253,14 @@ export default function PrivatePaymentMethodsScreen({
                         onPress={() => setMenuCard(card)}
                         activeOpacity={0.75}
                       >
-                        <Feather name="credit-card" size={18} color={C.primary} />
-                        <View style={{ flex: 1 }}>
+                        <Feather name="credit-card" size={18} color={cor(C.primary)} />
+                        <View style={ajustarEstilo({ flex: 1 })}>
                           <Text style={styles.rowTitle}>
-                            {card.brand} •••• {card.last4}
+                            {t(card.brand)} •••• {t(card.last4)}
                           </Text>
-                          <Text style={styles.rowNote}>Validade {card.expiry}</Text>
+                          <Text style={styles.rowNote}>{t('Validade')} {t(card.expiry)}</Text>
                         </View>
-                        <Feather name="more-vertical" size={18} color={C.muted} />
+                        <Feather name="more-vertical" size={18} color={cor(C.muted)} />
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -266,14 +268,15 @@ export default function PrivatePaymentMethodsScreen({
               )}
 
               <TouchableOpacity style={styles.addCard} onPress={() => { resetForm(); setMode('add'); }} activeOpacity={0.8}>
-                <Feather name="plus" size={17} color={C.primary} />
-                <Text style={styles.addText}>Adicionar cartão</Text>
+                <Feather name="plus" size={17} color={cor(C.primary)} />
+                <Text style={styles.addText}>{t('Adicionar cartão')}</Text>
               </TouchableOpacity>
 
               <View style={styles.note}>
-                <Feather name="info" size={14} color={C.muted} />
+                <Feather name="info" size={14} color={cor(C.muted)} />
                 <Text style={styles.noteText}>
-                  O cartão principal é usado nas próximas cobranças. O único cartão não pode ser excluído enquanto houver plano ativo.
+                  
+                  {t('O cartão principal é usado nas próximas cobranças. O único cartão não pode ser excluído enquanto houver plano ativo.')}
                 </Text>
               </View>
             </>
@@ -293,61 +296,62 @@ export default function PrivatePaymentMethodsScreen({
               />
 
               <View style={[styles.listCard, styles.form]}>
-                <Text style={styles.label}>Número do cartão</Text>
+                <Text style={styles.label}>{t('Número do cartão')}</Text>
                 <TextInput
                   style={styles.input}
                   value={number}
                   onChangeText={(text) => setNumber(maskCard(text))}
                   placeholder="0000 0000 0000 0000"
-                  placeholderTextColor="#9AA6B8"
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="number-pad"
                   maxLength={19}
                 />
-                <Text style={styles.label}>Nome no cartão</Text>
+                <Text style={styles.label}>{t('Nome no cartão')}</Text>
                 <TextInput
                   style={styles.input}
                   value={holder}
                   onChangeText={setHolder}
-                  placeholder="Como está impresso"
-                  placeholderTextColor="#9AA6B8"
+                  placeholder={t('Como está impresso')}
+                  placeholderTextColor={cor('#9AA6B8')}
                   autoCapitalize="characters"
                 />
-                <Text style={styles.label}>CPF do titular</Text>
+                <Text style={styles.label}>{t('CPF do titular')}</Text>
                 <TextInput
                   style={styles.input}
                   value={holderCpf}
                   onChangeText={(text) => setHolderCpf(maskCpf(text))}
                   placeholder="000.000.000-00"
-                  placeholderTextColor="#9AA6B8"
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="number-pad"
                   maxLength={14}
                 />
                 {((!!accountHolder && holder === accountHolder) || (!!accountCpf && holderCpf === accountCpf)) && (
                   <Text style={styles.prefillHint}>
-                    Nome e CPF vieram do cadastro da sua conta. Se o cartão for de outra pessoa, troque pelos dados do titular.
+                    
+                    {t('Nome e CPF vieram do cadastro da sua conta. Se o cartão for de outra pessoa, troque pelos dados do titular.')}
                   </Text>
                 )}
                 <View style={styles.twoCols}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>Validade</Text>
+                  <View style={ajustarEstilo({ flex: 1 })}>
+                    <Text style={styles.label}>{t('Validade')}</Text>
                     <TextInput
                       style={styles.input}
                       value={expiry}
                       onChangeText={(text) => setExpiry(maskExpiry(text))}
-                      placeholder="MM/AA"
-                      placeholderTextColor="#9AA6B8"
+                      placeholder={t('MM/AA')}
+                      placeholderTextColor={cor('#9AA6B8')}
                       keyboardType="number-pad"
                       maxLength={5}
                     />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.label}>CVV</Text>
+                  <View style={ajustarEstilo({ flex: 1 })}>
+                    <Text style={styles.label}>{t('CVV')}</Text>
                     <TextInput
                       style={styles.input}
                       value={cvv}
                       onChangeText={(text) => setCvv(text.replace(/\D/g, '').slice(0, 4))}
                       placeholder="123"
-                      placeholderTextColor="#9AA6B8"
+                      placeholderTextColor={cor('#9AA6B8')}
                       keyboardType="number-pad"
                       secureTextEntry
                       maxLength={4}
@@ -356,23 +360,23 @@ export default function PrivatePaymentMethodsScreen({
                 </View>
                 {cards.length > 0 && (
                   <View style={styles.switchRow}>
-                    <Text style={styles.switchText}>Usar como cartão principal</Text>
+                    <Text style={styles.switchText}>{t('Usar como cartão principal')}</Text>
                     <Switch
                       value={makeMain}
                       onValueChange={setMakeMain}
                       trackColor={{ false: '#CBD5E1', true: C.primary }}
-                      thumbColor="#FFFFFF"
+                      thumbColor={cor('#FFFFFF')}
                     />
                   </View>
                 )}
               </View>
 
               <TouchableOpacity style={styles.primaryButton} onPress={addCard} activeOpacity={0.85}>
-                <Text style={styles.primaryButtonText}>Adicionar cartão</Text>
+                <Text style={styles.primaryButtonText}>{t('Adicionar cartão')}</Text>
               </TouchableOpacity>
               <View style={styles.secureRow}>
-                <Feather name="lock" size={12} color={C.muted} />
-                <Text style={styles.secureText}>Guardamos só os 4 últimos números do cartão.</Text>
+                <Feather name="lock" size={12} color={cor(C.muted)} />
+                <Text style={styles.secureText}>{t('Guardamos só os 4 últimos números do cartão.')}</Text>
               </View>
             </>
           )}
@@ -385,17 +389,17 @@ export default function PrivatePaymentMethodsScreen({
           <TouchableOpacity activeOpacity={1} style={styles.sheet}>
             <View style={styles.sheetHandle} />
             <Text style={styles.sheetTitle}>
-              {menuCard?.brand} •••• {menuCard?.last4}
+              {t(menuCard?.brand)} •••• {t(menuCard?.last4)}
             </Text>
             {!menuCard?.isMain && (
               <TouchableOpacity style={styles.sheetRow} onPress={() => menuCard && setAsMain(menuCard)}>
-                <Feather name="star" size={18} color={C.primary} />
-                <Text style={styles.sheetRowText}>Tornar principal</Text>
+                <Feather name="star" size={18} color={cor(C.primary)} />
+                <Text style={styles.sheetRowText}>{t('Tornar principal')}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={styles.sheetRow} onPress={() => menuCard && requestDelete(menuCard)}>
-              <Feather name="trash-2" size={18} color={C.danger} />
-              <Text style={[styles.sheetRowText, { color: C.danger }]}>Excluir cartão</Text>
+              <Feather name="trash-2" size={18} color={cor(C.danger)} />
+              <Text style={[styles.sheetRowText, ajustarEstilo({ color: C.danger })]}>{t('Excluir cartão')}</Text>
             </TouchableOpacity>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -406,23 +410,23 @@ export default function PrivatePaymentMethodsScreen({
         <View style={styles.dialogOverlay}>
           <View style={styles.dialog}>
             <View style={styles.dialogIcon}>
-              <Feather name="trash-2" size={22} color={C.danger} />
+              <Feather name="trash-2" size={22} color={cor(C.danger)} />
             </View>
-            <Text style={styles.dialogTitle}>Excluir este cartão?</Text>
+            <Text style={styles.dialogTitle}>{t('Excluir este cartão?')}</Text>
             <Text style={styles.dialogText}>
-              {deleteCard?.brand} •••• {deleteCard?.last4} · validade {deleteCard?.expiry}
+              {t(deleteCard?.brand)} •••• {t(deleteCard?.last4)} {t('· validade')} {t(deleteCard?.expiry)}
             </Text>
             <TouchableOpacity style={styles.dangerButton} onPress={confirmDelete}>
-              <Text style={styles.dangerButtonText}>Excluir cartão</Text>
+              <Text style={styles.dangerButtonText}>{t('Excluir cartão')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.textButton} onPress={() => setDeleteCard(null)}>
-              <Text style={styles.linkText}>Cancelar</Text>
+              <Text style={styles.linkText}>{t('Cancelar')}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      <Toast message={toast} onHide={() => setToast('')} />
+      <Toast message={t(toast)} onHide={() => setToast('')} />
 
       {mode === 'list' && (
         <PrivateBottomNav
@@ -443,24 +447,24 @@ function CardVisual({ card }: { card: SavedCard }) {
     <View style={styles.cardVisual}>
       <View style={styles.cardCircle} />
       <View style={styles.cardTop}>
-        <Text style={styles.cardBrand}>{card.brand.toUpperCase()}</Text>
+        <Text style={styles.cardBrand}>{t(card.brand.toUpperCase())}</Text>
         {card.isMain && (
           <View style={styles.mainBadge}>
-            <Text style={styles.mainBadgeText}>Principal</Text>
+            <Text style={styles.mainBadgeText}>{t('Principal')}</Text>
           </View>
         )}
       </View>
-      <IconMC name="integrated-circuit-chip" size={30} color={C.brandYellow} style={{ marginTop: 10 }} />
-      <Text style={styles.cardNumber}>•••• •••• •••• {card.last4}</Text>
+      <IconMC name="integrated-circuit-chip" size={30} color={cor(C.brandYellow)} style={ajustarEstilo({ marginTop: 10 })} />
+      <Text style={styles.cardNumber}>•••• •••• •••• {t(card.last4)}</Text>
       <View style={styles.cardBottom}>
-        <Text style={styles.cardHolder} numberOfLines={1}>{card.holder}</Text>
-        <Text style={styles.cardExpiry}>{card.expiry}</Text>
+        <Text style={styles.cardHolder} numberOfLines={1}>{t(card.holder)}</Text>
+        <Text style={styles.cardExpiry}>{t(card.expiry)}</Text>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
   sectionTitle: { fontSize: 15, fontFamily: F.bold, color: C.navy, marginTop: 20, marginBottom: 9 },
@@ -566,4 +570,4 @@ const styles = StyleSheet.create({
   dangerButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: F.bold },
   textButton: { alignItems: 'center', paddingVertical: 12 },
   linkText: { fontSize: 14, fontFamily: F.bold, color: C.primary },
-});
+}, ['mainBadgeText']);

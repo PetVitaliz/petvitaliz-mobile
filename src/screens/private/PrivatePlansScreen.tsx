@@ -31,7 +31,9 @@ import {
 import { usePlanCatalog } from '../../data/planCatalog';
 import type { Pet } from './PrivatePetsFlowScreen';
 import { Icon, IconMC } from '../../components/AppIcon';
-
+
+import { t, locale } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 type Step = 'showcase' | 'details' | 'payment' | 'loading' | 'success';
 type BillingCycle = 'monthly' | 'yearly';
 type PaymentMethod = 'card' | 'pix' | 'boleto';
@@ -99,7 +101,7 @@ const buildPlans = (cycle: BillingCycle): Plan[] =>
   }));
 
 const formatCurrency = (value: number) =>
-  value.toLocaleString('pt-BR', {
+  value.toLocaleString(locale(), {
     style: 'currency',
     currency: 'BRL',
   });
@@ -229,7 +231,7 @@ export default function PrivatePlansScreen({
         <IconMC
           name={getSpeciesIcon(species)}
           size={checkout ? 28 : 26}
-          color="#183C98"
+          color={cor('#183C98')}
         />
       </View>
     );
@@ -271,9 +273,9 @@ export default function PrivatePlansScreen({
   // Da vitrine para os detalhes: precisa ter pet cadastrado.
   const handleContinueToDetails = () => {
     if (!userPets.length) {
-      Alert.alert('Cadastre seu pet', 'Cadastre um pet antes de contratar um plano.', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Cadastrar pet', onPress: onNavigateToAddPet },
+      Alert.alert(t('Cadastre seu pet'), t('Cadastre um pet antes de contratar um plano.'), [
+        { text: t('Cancelar'), style: 'cancel' },
+        { text: t('Cadastrar pet'), onPress: onNavigateToAddPet },
       ]);
       return;
     }
@@ -299,12 +301,12 @@ export default function PrivatePlansScreen({
   const handleContinue = () => {
     if (!userPets.length) {
       Alert.alert(
-        'Cadastre seu pet',
-        'Cadastre um pet antes de contratar um plano.',
+        t('Cadastre seu pet'),
+        t('Cadastre um pet antes de contratar um plano.'),
         [
-          { text: 'Cancelar', style: 'cancel' },
+          { text: t('Cancelar'), style: 'cancel' },
           {
-            text: 'Cadastrar pet',
+            text: t('Cadastrar pet'),
             onPress: onNavigateToAddPet,
           },
         ]
@@ -314,16 +316,16 @@ export default function PrivatePlansScreen({
 
     if (!selectedPet) {
       Alert.alert(
-        'Selecione um pet',
-        'Escolha o pet que receberá o plano.'
+        t('Selecione um pet'),
+        t('Escolha o pet que receberá o plano.')
       );
       return;
     }
 
     if (!acceptedTerms) {
       Alert.alert(
-        'Termos de uso',
-        'Aceite os termos para continuar.'
+        t('Termos de uso'),
+        t('Aceite os termos para continuar.')
       );
       return;
     }
@@ -333,13 +335,13 @@ export default function PrivatePlansScreen({
 
   const handlePayment = () => {
     if (!selectedPet) {
-      Alert.alert('Atenção', 'Selecione um pet.');
+      Alert.alert(t('Atenção'), t('Selecione um pet.'));
       setStep('details');
       return;
     }
 
     if (!acceptedTerms) {
-      Alert.alert('Atenção', 'Aceite os termos para continuar.');
+      Alert.alert(t('Atenção'), t('Aceite os termos para continuar.'));
       return;
     }
 
@@ -351,8 +353,8 @@ export default function PrivatePlansScreen({
         !cardCvv.trim())
     ) {
       Alert.alert(
-        'Dados incompletos',
-        'Preencha todos os dados do cartão.'
+        t('Dados incompletos'),
+        t('Preencha todos os dados do cartão.')
       );
       return;
     }
@@ -407,23 +409,25 @@ export default function PrivatePlansScreen({
           <Icon
             name="add-circle-outline"
             size={28}
-            color="#183C98"
+            color={cor('#183C98')}
           />
 
           <View style={styles.petInfo}>
             <Text style={styles.petName}>
-              Nenhum pet cadastrado
+              
+              {t('Nenhum pet cadastrado')}
             </Text>
 
             <Text style={styles.petBreed}>
-              Cadastre um pet para contratar um plano.
+              
+              {t('Cadastre um pet para contratar um plano.')}
             </Text>
           </View>
 
           <Icon
             name="chevron-forward"
             size={18}
-            color="#94A3B8"
+            color={cor('#94A3B8')}
           />
         </TouchableOpacity>
       );
@@ -449,15 +453,15 @@ export default function PrivatePlansScreen({
 
             <View style={styles.petInfo}>
               <Text style={styles.petName}>
-                {selectedPet.name}
+                {t(selectedPet.name)}
               </Text>
 
               <Text style={styles.petBreed}>
-                {selectedPet.species} · {selectedPet.breed}
+                {t(selectedPet.species)} · {t(selectedPet.breed)}
               </Text>
 
               <Text style={styles.petAge}>
-                {selectedPet.age} · {selectedPet.gender}
+                {t(selectedPet.age)} · {t(selectedPet.gender)}
               </Text>
             </View>
           </View>
@@ -470,7 +474,7 @@ export default function PrivatePlansScreen({
                   : 'chevron-down'
               }
               size={23}
-              color="#183C98"
+              color={cor('#183C98')}
             />
           )}
         </TouchableOpacity>
@@ -493,22 +497,22 @@ export default function PrivatePlansScreen({
 
                   <View style={styles.petInfo}>
                     <Text style={styles.petName}>
-                      {pet.name}
+                      {t(pet.name)}
                     </Text>
 
                     <Text style={styles.petBreed}>
-                      {pet.species} · {pet.breed}
+                      {t(pet.species)} · {t(pet.breed)}
                     </Text>
 
                     <Text style={styles.petAge}>
-                      {pet.age} · {pet.gender}
+                      {t(pet.age)} · {t(pet.gender)}
                     </Text>
                   </View>
 
                   <Icon
                     name="radio-button-off"
                     size={22}
-                    color="#94A3B8"
+                    color={cor('#94A3B8')}
                   />
                 </TouchableOpacity>
               ))}
@@ -521,12 +525,14 @@ export default function PrivatePlansScreen({
   const renderInstallments = () => (
     <>
       <Text style={styles.sectionLabel}>
-        QUANTIDADE DE PARCELAS
+        
+        {t('QUANTIDADE DE PARCELAS')}
       </Text>
 
       <View style={styles.installmentsContainer}>
         <Text style={styles.installmentsDescription}>
-          Escolha em quantas vezes deseja pagar o plano anual.
+          
+          {t('Escolha em quantas vezes deseja pagar o plano anual.')}
         </Text>
 
         <TouchableOpacity
@@ -538,13 +544,13 @@ export default function PrivatePlansScreen({
         >
           <View>
             <Text style={styles.installmentDropdownTitle}>
-              {installments}x de {formattedInstallment}
+              {t(installments)}{t('x de')} {t(formattedInstallment)}
             </Text>
 
             <Text style={styles.installmentDropdownSubtitle}>
-              {installments <= 4
+              {t(installments <= 4
                 ? 'Sem juros'
-                : 'Com juros de 1,99% ao mês'}
+                : 'Com juros de 1,99% ao mês')}
             </Text>
           </View>
 
@@ -553,7 +559,7 @@ export default function PrivatePlansScreen({
               installmentsOpen ? 'chevron-up' : 'chevron-down'
             }
             size={21}
-            color="#183C98"
+            color={cor('#183C98')}
           />
         </TouchableOpacity>
 
@@ -593,7 +599,7 @@ export default function PrivatePlansScreen({
                             styles.installmentNumberActive,
                         ]}
                       >
-                        {number}x de {formatCurrency(value)}
+                        {t(number)}{t('x de')} {t(formatCurrency(value))}
                       </Text>
 
                       <Text
@@ -603,7 +609,7 @@ export default function PrivatePlansScreen({
                             styles.installmentNumberActive,
                         ]}
                       >
-                        {number <= 4 ? 'Sem juros' : 'Com juros'}
+                        {t(number <= 4 ? 'Sem juros' : 'Com juros')}
                       </Text>
                     </View>
 
@@ -611,7 +617,7 @@ export default function PrivatePlansScreen({
                       <Icon
                         name="checkmark-circle"
                         size={19}
-                        color="#FFFFFF"
+                        color={cor('#FFFFFF')}
                       />
                     )}
                   </TouchableOpacity>
@@ -623,28 +629,31 @@ export default function PrivatePlansScreen({
 
         <View style={styles.installmentResult}>
           <Text style={styles.installmentResultLabel}>
-            {installments}x de
+            {t(installments)}{t('x de')}
           </Text>
 
           <Text style={styles.installmentResultValue}>
-            {formattedInstallment}
+            {t(formattedInstallment)}
           </Text>
         </View>
 
         {installments > 4 && (
           <View style={styles.interestInfo}>
             <Text style={styles.interestText}>
-              Juros: {formatCurrency(interestAmount)}
+              
+              {t('Juros:')} {t(formatCurrency(interestAmount))}
             </Text>
 
             <Text style={styles.interestText}>
-              Total com juros: {formatCurrency(installmentTotal)}
+              
+              {t('Total com juros:')} {t(formatCurrency(installmentTotal))}
             </Text>
           </View>
         )}
 
         <Text style={styles.installmentDisclaimer}>
-          Até 4x sem juros. De 5x a 12x, juros de 1,99% ao mês.
+          
+          {t('Até 4x sem juros. De 5x a 12x, juros de 1,99% ao mês.')}
         </Text>
       </View>
     </>
@@ -653,7 +662,7 @@ export default function PrivatePlansScreen({
     <SafeAreaView style={styles.container}>
       <PrivateHeader
         title={
-          step === 'showcase'
+          t(step === 'showcase'
             ? 'Contratar plano'
             : step === 'details'
               ? 'Detalhes do plano'
@@ -661,7 +670,7 @@ export default function PrivatePlansScreen({
                 ? 'Pagamento'
                 : step === 'loading'
                   ? 'Confirmando pagamento'
-                  : 'Pagamento concluído'
+                  : 'Pagamento concluído')
         }
         onBack={step !== 'success' && step !== 'loading' ? handleBack : undefined}
       />
@@ -680,10 +689,10 @@ export default function PrivatePlansScreen({
             {userPets.length === 0 ? (
               <TouchableOpacity style={styles.vtPetLine} onPress={onNavigateToAddPet} activeOpacity={0.8}>
                 <View style={styles.vtPetIcon}>
-                  <Icon name="paw" size={16} color={theme.colors.primary} />
+                  <Icon name="paw" size={16} color={cor(theme.colors.primary)} />
                 </View>
-                <Text style={styles.vtPetText}>Cadastre um pet para contratar</Text>
-                <Text style={styles.vtLink}>Adicionar</Text>
+                <Text style={styles.vtPetText}>{t('Cadastre um pet para contratar')}</Text>
+                <Text style={styles.vtLink}>{t('Adicionar')}</Text>
               </TouchableOpacity>
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vtPetList}>
@@ -696,16 +705,16 @@ export default function PrivatePlansScreen({
                       onPress={() => setSelectedPetId(pet.id)}
                       activeOpacity={0.8}
                     >
-                      <View style={[styles.vtPetIcon, active && { backgroundColor: '#FFFFFF' }]}>
+                      <View style={[styles.vtPetIcon, active && ajustarEstilo({ backgroundColor: '#FFFFFF' })]}>
                         {pet.avatar ? (
                           <Image source={{ uri: pet.avatar }} style={styles.vtPetPhoto} />
                         ) : (
-                          <IconMC name={getSpeciesIcon(pet.species)} size={17} color={theme.colors.primary} />
+                          <IconMC name={getSpeciesIcon(pet.species)} size={17} color={cor(theme.colors.primary)} />
                         )}
                       </View>
                       <Text style={styles.vtPetName}>
-                        {active ? 'Plano para ' : ''}
-                        <Text style={{ fontFamily: theme.fonts.bold }}>{pet.name}</Text>
+                        {t(active ? 'Plano para ' : '')}
+                        <Text style={ajustarEstilo({ fontFamily: theme.fonts.bold })}>{t(pet.name)}</Text>
                       </Text>
                     </TouchableOpacity>
                   );
@@ -724,11 +733,11 @@ export default function PrivatePlansScreen({
                     onPress={() => changeBillingCycle(cycle)}
                   >
                     <Text style={[styles.vtToggleText, active && styles.vtToggleTextActive]}>
-                      {cycle === 'monthly' ? 'Mensal' : 'Anual'}
+                      {t(cycle === 'monthly' ? 'Mensal' : 'Anual')}
                     </Text>
                     {cycle === 'yearly' && (
                       <View style={styles.vtSaveBadge}>
-                        <Text style={styles.vtSaveText}>até 18% off</Text>
+                        <Text style={styles.vtSaveText}>{t('até 18% off')}</Text>
                       </View>
                     )}
                   </TouchableOpacity>
@@ -746,7 +755,7 @@ export default function PrivatePlansScreen({
                 <View key={plan.id} style={[styles.vtCard, open && styles.vtCardOpen]}>
                   {recommended && (
                     <View style={styles.vtRibbon}>
-                      <Text style={styles.vtRibbonText}>Mais escolhido</Text>
+                      <Text style={styles.vtRibbonText}>{t('Mais escolhido')}</Text>
                     </View>
                   )}
 
@@ -756,16 +765,16 @@ export default function PrivatePlansScreen({
                     activeOpacity={0.8}
                   >
                     {/* Mesma coroa da barra inferior, com o fundo na cor do nível */}
-                    <View style={[styles.vtCrown, { backgroundColor: tierColor }]}>
-                      <IconMC name="crown" size={19} color="#FFFFFF" />
+                    <View style={[styles.vtCrown, ajustarEstilo({ backgroundColor: tierColor })]}>
+                      <IconMC name="crown" size={19} color={cor('#FFFFFF')} />
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.vtPlanName}>{plan.title.replace('Plano ', '')}</Text>
-                      <Text style={styles.vtPlanSummary} numberOfLines={2}>{PLAN_SUMMARIES[plan.id as PlanId]}</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={styles.vtPlanName}>{t(plan.title.replace('Plano ', ''))}</Text>
+                      <Text style={styles.vtPlanSummary} numberOfLines={2}>{t(PLAN_SUMMARIES[plan.id as PlanId])}</Text>
                     </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={styles.vtPrice}>{formatCurrency(plan.price)}</Text>
-                      <Text style={styles.vtPriceUnit}>/mês</Text>
+                    <View style={ajustarEstilo({ alignItems: 'flex-end' })}>
+                      <Text style={styles.vtPrice}>{t(formatCurrency(plan.price))}</Text>
+                      <Text style={styles.vtPriceUnit}>{t('/mês')}</Text>
                     </View>
                   </TouchableOpacity>
 
@@ -774,9 +783,9 @@ export default function PrivatePlansScreen({
                       <View style={styles.vtFeatures}>
                         {(expandedPlanId === plan.id ? allFeatures : allFeatures.slice(0, 3)).map((feature) => (
                           <View key={feature.text} style={styles.vtFeatureRow}>
-                            <Icon name="checkmark-circle" size={15} color={theme.colors.success} />
-                            <Text style={styles.vtFeatureText}>{feature.text}</Text>
-                            <Text style={styles.vtFeatureCount}>{feature.count}</Text>
+                            <Icon name="checkmark-circle" size={15} color={cor(theme.colors.success)} />
+                            <Text style={styles.vtFeatureText}>{t(feature.text)}</Text>
+                            <Text style={styles.vtFeatureCount}>{t(feature.count)}</Text>
                           </View>
                         ))}
                         {allFeatures.length > 3 && (
@@ -784,7 +793,7 @@ export default function PrivatePlansScreen({
                             onPress={() => setExpandedPlanId(expandedPlanId === plan.id ? null : plan.id)}
                           >
                             <Text style={styles.vtSeeAll}>
-                              {expandedPlanId === plan.id ? 'Ver menos' : `Ver tudo (${allFeatures.length} itens)`}
+                              {t(expandedPlanId === plan.id ? 'Ver menos' : `Ver tudo (${allFeatures.length} itens)`)}
                             </Text>
                           </TouchableOpacity>
                         )}
@@ -799,10 +808,11 @@ export default function PrivatePlansScreen({
                         activeOpacity={0.85}
                       >
                         <Text style={styles.vtChooseText}>
-                          Escolher {plan.title.replace('Plano ', '')} ·{' '}
-                          {billingCycle === 'yearly'
+                          
+                          {t('Escolher')} {t(plan.title.replace('Plano ', ''))} ·{t(' ')}
+                          {t(billingCycle === 'yearly'
                             ? `${formatCurrency(plan.price * 12)}/ano`
-                            : `${formatCurrency(plan.price)}/mês`}
+                            : `${formatCurrency(plan.price)}/mês`)}
                         </Text>
                       </TouchableOpacity>
                     </>
@@ -817,17 +827,20 @@ export default function PrivatePlansScreen({
         {step === 'details' && (
           <>
             <Text style={styles.sectionLabel}>
-              PET VINCULADO
+              
+              {t('PET VINCULADO')}
             </Text>
 
             <Text style={styles.petSelectionDescription}>
-              Selecione o pet que receberá o plano.
+              
+              {t('Selecione o pet que receberá o plano.')}
             </Text>
 
             {renderPetSelection()}
 
             <Text style={styles.sectionLabel}>
-              O QUE ESTÁ INCLUSO
+              
+              {t('O QUE ESTÁ INCLUSO')}
             </Text>
 
             <View style={styles.detailsBox}>
@@ -843,23 +856,24 @@ export default function PrivatePlansScreen({
                     <Icon
                       name="checkmark-circle"
                       size={16}
-                      color="#10B981"
+                      color={cor('#10B981')}
                     />
 
                     <Text style={styles.detailRowText}>
-                      {item.text}
+                      {t(item.text)}
                     </Text>
                   </View>
 
                   <Text style={styles.detailRowMetric}>
-                    {item.count}
+                    {t(item.count)}
                   </Text>
                 </View>
               ))}
             </View>
 
             <Text style={styles.sectionLabel}>
-              CICLO DE COBRANÇA
+              
+              {t('CICLO DE COBRANÇA')}
             </Text>
 
             <View style={styles.cycleRow}>
@@ -883,28 +897,29 @@ export default function PrivatePlansScreen({
                         <Icon
                           name="calendar-outline"
                           size={18}
-                          color="#183C98"
+                          color={cor('#183C98')}
                         />
 
                         {billingCycle === cycle && (
                           <Icon
                             name="checkmark-circle"
                             size={18}
-                            color="#183C98"
+                            color={cor('#183C98')}
                           />
                         )}
                       </View>
 
                       <Text style={styles.cycleTitle}>
-                        {cycle === 'monthly'
+                        {t(cycle === 'monthly'
                           ? 'Mensal'
-                          : 'Anual · até 18% OFF'}
+                          : 'Anual · até 18% OFF')}
                       </Text>
 
                       <Text style={styles.cyclePrice}>
-                        {formatCurrency(plan.price)}
+                        {t(formatCurrency(plan.price))}
                         <Text style={styles.cyclePeriod}>
-                          /mês
+                          
+                          {t('/mês')}
                         </Text>
                       </Text>
                     </TouchableOpacity>
@@ -924,55 +939,57 @@ export default function PrivatePlansScreen({
                   acceptedTerms ? 'checkbox' : 'square-outline'
                 }
                 size={20}
-                color="#183C98"
+                color={cor('#183C98')}
               />
 
               <Text style={styles.termsText}>
-                Li e aceito os Termos de Uso e a Política de
-                Privacidade.
+                
+                {t('Li e aceito os Termos de Uso e a Política de Privacidade.')}
               </Text>
             </TouchableOpacity>
 
             <View style={styles.summaryCard}>
               <Text style={styles.summaryTitle}>
-                Resumo da contratação
+                
+                {t('Resumo da contratação')}
               </Text>
 
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Pet</Text>
+                <Text style={styles.summaryLabel}>{t('Pet')}</Text>
 
                 <Text style={styles.summaryValue}>
-                  {selectedPet?.name || 'Selecione um pet'}
+                  {t(selectedPet?.name || 'Selecione um pet')}
                 </Text>
               </View>
 
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Plano</Text>
+                <Text style={styles.summaryLabel}>{t('Plano')}</Text>
 
                 <Text style={styles.summaryValue}>
-                  {activePlanObj.title}
+                  {t(activePlanObj.title)}
                 </Text>
               </View>
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>
-                  Cobrança
+                  
+                  {t('Cobrança')}
                 </Text>
 
                 <Text style={styles.summaryValue}>
-                  {billingCycle === 'yearly'
+                  {t(billingCycle === 'yearly'
                     ? 'Anual'
-                    : 'Mensal'}
+                    : 'Mensal')}
                 </Text>
               </View>
 
               <View style={styles.summaryDivider} />
 
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Total</Text>
+                <Text style={styles.summaryLabel}>{t('Total')}</Text>
 
                 <Text style={styles.summaryValueBold}>
-                  {formatCurrency(totalPrice)}
+                  {t(formatCurrency(totalPrice))}
                 </Text>
               </View>
             </View>
@@ -987,7 +1004,8 @@ export default function PrivatePlansScreen({
               onPress={handleContinue}
             >
               <Text style={styles.primaryButtonText}>
-                CONTINUAR PARA PAGAMENTO
+                
+                {t('CONTINUAR PARA PAGAMENTO')}
               </Text>
             </TouchableOpacity>
           </>
@@ -1002,21 +1020,23 @@ export default function PrivatePlansScreen({
 
               <View style={styles.petInfo}>
                 <Text style={styles.checkoutPetLabel}>
-                  PLANO PARA
+                  
+                  {t('PLANO PARA')}
                 </Text>
 
                 <Text style={styles.petName}>
-                  {selectedPet?.name}
+                  {t(selectedPet?.name)}
                 </Text>
 
                 <Text style={styles.petBreed}>
-                  {activePlanObj.title}
+                  {t(activePlanObj.title)}
                 </Text>
               </View>
             </View>
 
             <Text style={styles.sectionLabel}>
-              FORMA DE PAGAMENTO
+              
+              {t('FORMA DE PAGAMENTO')}
             </Text>
 
             <View style={styles.paymentOptions}>
@@ -1031,16 +1051,16 @@ export default function PrivatePlansScreen({
                 <Icon
                   name="card-outline"
                   size={23}
-                  color={paymentMethod === 'card' ? '#183C98' : '#64748B'}
+                  color={cor(paymentMethod === 'card' ? '#183C98' : '#64748B')}
                 />
                 <View style={styles.paymentMethodInfo}>
-                  <Text style={styles.paymentMethodText}>Cartão de crédito</Text>
-                  <Text style={styles.paymentMethodSubtitle}>Pague com cartão</Text>
+                  <Text style={styles.paymentMethodText}>{t('Cartão de crédito')}</Text>
+                  <Text style={styles.paymentMethodSubtitle}>{t('Pague com cartão')}</Text>
                 </View>
                 <Icon
                   name={paymentMethod === 'card' ? 'radio-button-on' : 'radio-button-off'}
                   size={21}
-                  color={paymentMethod === 'card' ? '#183C98' : '#94A3B8'}
+                  color={cor(paymentMethod === 'card' ? '#183C98' : '#94A3B8')}
                 />
               </TouchableOpacity>
 
@@ -1055,16 +1075,16 @@ export default function PrivatePlansScreen({
                 <Icon
                   name="qr-code-outline"
                   size={23}
-                  color={paymentMethod === 'pix' ? '#183C98' : '#64748B'}
+                  color={cor(paymentMethod === 'pix' ? '#183C98' : '#64748B')}
                 />
                 <View style={styles.paymentMethodInfo}>
-                  <Text style={styles.paymentMethodText}>Pix</Text>
-                  <Text style={styles.paymentMethodSubtitle}>Pagamento à vista</Text>
+                  <Text style={styles.paymentMethodText}>{t('Pix')}</Text>
+                  <Text style={styles.paymentMethodSubtitle}>{t('Pagamento à vista')}</Text>
                 </View>
                 <Icon
                   name={paymentMethod === 'pix' ? 'radio-button-on' : 'radio-button-off'}
                   size={21}
-                  color={paymentMethod === 'pix' ? '#183C98' : '#94A3B8'}
+                  color={cor(paymentMethod === 'pix' ? '#183C98' : '#94A3B8')}
                 />
               </TouchableOpacity>
 
@@ -1079,16 +1099,16 @@ export default function PrivatePlansScreen({
                 <Icon
                   name="barcode-outline"
                   size={23}
-                  color={paymentMethod === 'boleto' ? '#183C98' : '#64748B'}
+                  color={cor(paymentMethod === 'boleto' ? '#183C98' : '#64748B')}
                 />
                 <View style={styles.paymentMethodInfo}>
-                  <Text style={styles.paymentMethodText}>Boleto bancário</Text>
-                  <Text style={styles.paymentMethodSubtitle}>Pagamento por boleto</Text>
+                  <Text style={styles.paymentMethodText}>{t('Boleto bancário')}</Text>
+                  <Text style={styles.paymentMethodSubtitle}>{t('Pagamento por boleto')}</Text>
                 </View>
                 <Icon
                   name={paymentMethod === 'boleto' ? 'radio-button-on' : 'radio-button-off'}
                   size={21}
-                  color={paymentMethod === 'boleto' ? '#183C98' : '#94A3B8'}
+                  color={cor(paymentMethod === 'boleto' ? '#183C98' : '#94A3B8')}
                 />
               </TouchableOpacity>
             </View>
@@ -1098,47 +1118,47 @@ export default function PrivatePlansScreen({
 
             {paymentMethod === 'card' && (
               <>
-                <Text style={styles.sectionLabel}>DADOS DO CARTÃO</Text>
+                <Text style={styles.sectionLabel}>{t('DADOS DO CARTÃO')}</Text>
                 <View style={styles.cardForm}>
-                  <Text style={styles.inputLabel}>Número do cartão</Text>
+                  <Text style={styles.inputLabel}>{t('Número do cartão')}</Text>
                   <TextInput
                     style={styles.input}
                     placeholder="0000 0000 0000 0000"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={cor('#94A3B8')}
                     keyboardType="numeric"
                     value={cardNumber}
                     onChangeText={setCardNumber}
                     maxLength={19}
                   />
 
-                  <Text style={styles.inputLabel}>Nome impresso no cartão</Text>
+                  <Text style={styles.inputLabel}>{t('Nome impresso no cartão')}</Text>
                   <TextInput
                     style={styles.input}
-                    placeholder="NOME COMPLETO"
-                    placeholderTextColor="#94A3B8"
+                    placeholder={t('NOME COMPLETO')}
+                    placeholderTextColor={cor('#94A3B8')}
                     value={cardName}
                     onChangeText={setCardName}
                     autoCapitalize="characters"
                   />
 
                   <View style={styles.rowInputs}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.inputLabel}>Validade</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={styles.inputLabel}>{t('Validade')}</Text>
                       <TextInput
                         style={styles.input}
-                        placeholder="MM/AA"
-                        placeholderTextColor="#94A3B8"
+                        placeholder={t('MM/AA')}
+                        placeholderTextColor={cor('#94A3B8')}
                         value={cardExpiry}
                         onChangeText={setCardExpiry}
                         maxLength={5}
                       />
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.inputLabel}>CVV</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={styles.inputLabel}>{t('CVV')}</Text>
                       <TextInput
                         style={styles.input}
                         placeholder="123"
-                        placeholderTextColor="#94A3B8"
+                        placeholderTextColor={cor('#94A3B8')}
                         keyboardType="numeric"
                         secureTextEntry
                         value={cardCvv}
@@ -1150,7 +1170,8 @@ export default function PrivatePlansScreen({
 
                   <View style={styles.switchRow}>
                     <Text style={styles.switchLabel}>
-                      Salvar cartão para próximas cobranças
+                      
+                      {t('Salvar cartão para próximas cobranças')}
                     </Text>
                     <Switch
                       value={saveCard}
@@ -1167,66 +1188,70 @@ export default function PrivatePlansScreen({
 
             {paymentMethod === 'pix' && (
               <View style={styles.alternativePaymentInfo}>
-                <Icon name="qr-code-outline" size={32} color="#183C98" />
-                <Text style={styles.alternativePaymentTitle}>Pagamento via Pix</Text>
+                <Icon name="qr-code-outline" size={32} color={cor('#183C98')} />
+                <Text style={styles.alternativePaymentTitle}>{t('Pagamento via Pix')}</Text>
                 <Text style={styles.alternativePaymentText}>
-                  Ao continuar, a solicitação de pagamento Pix ficará aguardando
-                  confirmação. O QR Code e o código Pix precisam ser gerados
-                  pelo sistema de pagamento integrado.
+                  
+                  {t('Ao continuar, a solicitação de pagamento Pix ficará aguardando confirmação. O QR Code e o código Pix precisam ser gerados pelo sistema de pagamento integrado.')}
                 </Text>
                 <Text style={styles.alternativePaymentNote}>
-                  Esta versão de demonstração ainda não gera um QR Code válido.
+                  
+                  {t('Esta versão de demonstração ainda não gera um QR Code válido.')}
                 </Text>
               </View>
             )}
 
             {paymentMethod === 'boleto' && (
               <View style={styles.alternativePaymentInfo}>
-                <Icon name="barcode-outline" size={32} color="#183C98" />
-                <Text style={styles.alternativePaymentTitle}>Pagamento por boleto</Text>
+                <Icon name="barcode-outline" size={32} color={cor('#183C98')} />
+                <Text style={styles.alternativePaymentTitle}>{t('Pagamento por boleto')}</Text>
                 <Text style={styles.alternativePaymentText}>
-                  Ao continuar, a solicitação do boleto ficará aguardando
-                  confirmação. A linha digitável e o PDF precisam ser fornecidos
-                  pelo sistema de pagamento integrado.
+                  
+                  {t('Ao continuar, a solicitação do boleto ficará aguardando confirmação. A linha digitável e o PDF precisam ser fornecidos pelo sistema de pagamento integrado.')}
                 </Text>
                 <Text style={styles.alternativePaymentNote}>
-                  Esta versão de demonstração ainda não gera um boleto válido.
+                  
+                  {t('Esta versão de demonstração ainda não gera um boleto válido.')}
                 </Text>
               </View>
             )}
 
             <View style={styles.summaryCard}>
               <Text style={styles.summaryTitle}>
-                Resumo do pagamento
+                
+                {t('Resumo do pagamento')}
               </Text>
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>
-                  Pet
+                  
+                  {t('Pet')}
                 </Text>
 
                 <Text style={styles.summaryValue}>
-                  {selectedPet?.name}
+                  {t(selectedPet?.name)}
                 </Text>
               </View>
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>
-                  Plano
+                  
+                  {t('Plano')}
                 </Text>
 
                 <Text style={styles.summaryValue}>
-                  {activePlanObj.title}
+                  {t(activePlanObj.title)}
                 </Text>
               </View>
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>
-                  Ciclo
+                  
+                  {t('Ciclo')}
                 </Text>
 
                 <Text style={styles.summaryValue}>
-                  {billingCycle === 'yearly' ? 'Anual' : 'Mensal'}
+                  {t(billingCycle === 'yearly' ? 'Anual' : 'Mensal')}
                 </Text>
               </View>
 
@@ -1234,11 +1259,12 @@ export default function PrivatePlansScreen({
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>
-                  Total
+                  
+                  {t('Total')}
                 </Text>
 
                 <Text style={styles.summaryValueBold}>
-                  {formatCurrency(finalPaymentTotal)}
+                  {t(formatCurrency(finalPaymentTotal))}
                 </Text>
               </View>
             </View>
@@ -1249,7 +1275,8 @@ export default function PrivatePlansScreen({
               activeOpacity={0.85}
             >
               <Text style={styles.primaryButtonText}>
-                CONFIRMAR PAGAMENTO
+                
+                {t('CONFIRMAR PAGAMENTO')}
               </Text>
             </TouchableOpacity>
           </>
@@ -1260,19 +1287,20 @@ export default function PrivatePlansScreen({
           <View style={styles.loadingContainer}>
             <ActivityIndicator
               size="large"
-              color="#183C98"
+              color={cor('#183C98')}
             />
 
             <Text style={styles.loadingTitle}>
-              {paymentMethod === 'pix'
+              {t(paymentMethod === 'pix'
                 ? 'Aguardando confirmação do Pix'
                 : paymentMethod === 'boleto'
                   ? 'Aguardando compensação do boleto'
-                  : 'Preparando sua contratação'}
+                  : 'Preparando sua contratação')}
             </Text>
 
             <Text style={styles.loadingText}>
-              Aguarde enquanto confirmamos o pagamento. Não feche esta tela.
+              
+              {t('Aguarde enquanto confirmamos o pagamento. Não feche esta tela.')}
             </Text>
           </View>
         )}
@@ -1284,22 +1312,22 @@ export default function PrivatePlansScreen({
               <SuccessCheck />
             ) : (
               <View style={styles.pendingIcon}>
-                <Icon name="time-outline" size={40} color="#FFFFFF" />
+                <Icon name="time-outline" size={40} color={cor('#FFFFFF')} />
               </View>
             )}
 
             <Text style={styles.successTitle}>
-              {paymentStatus === 'paid' ? 'Pagamento concluído!' : 'Pagamento em análise'}
+              {t(paymentStatus === 'paid' ? 'Pagamento concluído!' : 'Pagamento em análise')}
             </Text>
 
             <Text style={styles.successDescription}>
-              {paymentStatus === 'paid'
+              {t(paymentStatus === 'paid'
                 ? `O ${activePlanObj.title} já está ativo para ${selectedPet?.name}.`
-                : `A contratação para ${selectedPet?.name} foi registrada e será ativada após a confirmação do pagamento.`}
+                : `A contratação para ${selectedPet?.name} foi registrada e será ativada após a confirmação do pagamento.`)}
             </Text>
 
             <View style={styles.successSummary}>
-              <Text style={styles.successSummaryTitle}>Resumo da contratação</Text>
+              <Text style={styles.successSummaryTitle}>{t('Resumo da contratação')}</Text>
               {[
                 { icon: 'paw-outline' as const, label: 'Pet', value: selectedPet?.name ?? '' },
                 { icon: 'ribbon-outline' as const, label: 'Plano', value: activePlanObj.title },
@@ -1312,15 +1340,15 @@ export default function PrivatePlansScreen({
               ].map((row) => (
                 <View key={row.label} style={styles.successRow}>
                   <View style={styles.successRowIcon}>
-                    <Icon name={row.icon} size={15} color={theme.colors.primary} />
+                    <Icon name={row.icon} size={15} color={cor(theme.colors.primary)} />
                   </View>
-                  <Text style={styles.successRowLabel}>{row.label}</Text>
-                  <Text style={styles.successRowValue} numberOfLines={1}>{row.value}</Text>
+                  <Text style={styles.successRowLabel}>{t(row.label)}</Text>
+                  <Text style={styles.successRowValue} numberOfLines={1}>{t(row.value)}</Text>
                 </View>
               ))}
               <View style={styles.successTotal}>
-                <Text style={styles.successTotalLabel}>{paymentStatus === 'paid' ? 'Total pago' : 'Total a pagar'}</Text>
-                <Text style={styles.successTotalValue}>{formatCurrency(finalPaymentTotal)}</Text>
+                <Text style={styles.successTotalLabel}>{t(paymentStatus === 'paid' ? 'Total pago' : 'Total a pagar')}</Text>
+                <Text style={styles.successTotalValue}>{t(formatCurrency(finalPaymentTotal))}</Text>
               </View>
             </View>
 
@@ -1330,12 +1358,12 @@ export default function PrivatePlansScreen({
               onPress={() => (onNavigateToMyPlan ? onNavigateToMyPlan() : onNavigateToHome?.())}
             >
               <Text style={styles.successButtonText}>
-                {paymentStatus === 'paid' ? 'Ver meu plano' : 'Voltar ao meu plano'}
+                {t(paymentStatus === 'paid' ? 'Ver meu plano' : 'Voltar ao meu plano')}
               </Text>
-              <Icon name="arrow-forward" size={17} color="#FFFFFF" />
+              <Icon name="arrow-forward" size={17} color={cor('#FFFFFF')} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.successLink} activeOpacity={0.7} onPress={onNavigateToHome}>
-              <Text style={styles.successLinkText}>Voltar para o início</Text>
+              <Text style={styles.successLinkText}>{t('Voltar para o início')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -1354,7 +1382,7 @@ export default function PrivatePlansScreen({
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   // ---- Vitrine (padrão novo) ----
   vtPetList: { gap: 8, paddingBottom: 12 },
   vtPetLine: {
@@ -2127,4 +2155,4 @@ const styles = StyleSheet.create({
   successButtonText: { color: '#FFFFFF', fontSize: 14, fontFamily: theme.fonts.bold },
   successLink: { paddingVertical: 14 },
   successLinkText: { fontSize: 13, fontFamily: theme.fonts.bold, color: theme.colors.primary },
-});
+}, ['vtRibbonText']);

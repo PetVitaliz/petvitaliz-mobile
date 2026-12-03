@@ -22,7 +22,9 @@ import {
   type PlanId,
 } from '../../data/planCoverage';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t, locale } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 type PaymentMethod = 'card' | 'pix' | 'boleto';
 
 type PlanSubscription = {
@@ -58,11 +60,11 @@ const C = theme.colors;
 const F = theme.fonts;
 
 const money = (value: number) =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  value.toLocaleString(locale(), { style: 'currency', currency: 'BRL' });
 
 const shortDate = (date: Date) =>
   date
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+    .toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' })
     .replace(/\./g, '')
     .replace(/ de /g, ' ');
 
@@ -130,27 +132,27 @@ export default function PrivateManagePlanScreen({
 
   const confirmCancel = () => {
     Alert.alert(
-      'Cancelar plano',
-      'O cancelamento encerra a renovação. O acesso aos benefícios continua até o fim do ciclo já pago. Deseja continuar?',
+      t('Cancelar plano'),
+      t('O cancelamento encerra a renovação. O acesso aos benefícios continua até o fim do ciclo já pago. Deseja continuar?'),
       [
-        { text: 'Manter plano', style: 'cancel' },
-        { text: 'Continuar', style: 'destructive', onPress: () => onCancelSubscription?.(pet?.id) },
+        { text: t('Manter plano'), style: 'cancel' },
+        { text: t('Continuar'), style: 'destructive', onPress: () => onCancelSubscription?.(pet?.id) },
       ],
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Gerenciar plano" onBack={onBack} />
+      <PrivateHeader title={t('Gerenciar plano')} onBack={onBack} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {!pet || !planId || !subscription ? (
           <View style={[styles.card, styles.emptyCard]}>
             <PetAvatar size={64} />
-            <Text style={styles.emptyTitle}>Nenhum plano para gerenciar</Text>
-            <Text style={styles.emptyText}>Contrate um plano para um dos seus pets e ele aparece aqui.</Text>
+            <Text style={styles.emptyTitle}>{t('Nenhum plano para gerenciar')}</Text>
+            <Text style={styles.emptyText}>{t('Contrate um plano para um dos seus pets e ele aparece aqui.')}</Text>
             <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToPlans} activeOpacity={0.85}>
-              <Text style={styles.primaryButtonText}>Ver planos</Text>
+              <Text style={styles.primaryButtonText}>{t('Ver planos')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -158,55 +160,56 @@ export default function PrivateManagePlanScreen({
             {/* Resumo */}
             <View style={[styles.card, styles.summaryCard]}>
               <PetAvatar species={pet.species} avatar={pet.avatar} size={46} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eyebrow}>Plano {pet.gender === 'Macho' ? 'do' : 'da'} {pet.name}</Text>
-                <Text style={styles.planName}>{PLAN_NAMES[planId]}</Text>
+              <View style={ajustarEstilo({ flex: 1 })}>
+                <Text style={styles.eyebrow}>{t('Plano')} {t(pet.gender === 'Macho' ? 'do' : 'da')} {t(pet.name)}</Text>
+                <Text style={styles.planName}>{t(PLAN_NAMES[planId])}</Text>
                 <Text style={styles.planPrice}>
-                  {money(getMonthlyPrice(planId, cycle))}/mês · {cycle === 'yearly' ? 'anual' : 'mensal'}
+                  {t(money(getMonthlyPrice(planId, cycle)))}{t('/mês ·')} {t(cycle === 'yearly' ? 'anual' : 'mensal')}
                 </Text>
               </View>
-              <View style={[styles.statusBadge, subscription.status !== 'paid' && { backgroundColor: '#FFF4DE' }]}>
-                <Text style={[styles.statusText, subscription.status !== 'paid' && { color: C.warning }]}>
-                  {subscription.status === 'paid' ? 'Ativo' : 'Pendente'}
+              <View style={[styles.statusBadge, subscription.status !== 'paid' && ajustarEstilo({ backgroundColor: '#FFF4DE' })]}>
+                <Text style={[styles.statusText, subscription.status !== 'paid' && ajustarEstilo({ color: C.warning })]}>
+                  {t(subscription.status === 'paid' ? 'Ativo' : 'Pendente')}
                 </Text>
               </View>
             </View>
 
             {subscription.scheduledChange && (
               <View style={styles.infoBox}>
-                <Feather name="clock" size={14} color={C.navy} />
+                <Feather name="clock" size={14} color={cor(C.navy)} />
                 <Text style={styles.infoText}>
-                  Muda para o {subscription.scheduledChange.planName} em{' '}
-                  {shortDate(new Date(subscription.scheduledChange.effectiveDate))}
+                  
+                  {t('Muda para o')} {t(subscription.scheduledChange.planName)} {t('em')}{t(' ')}
+                  {t(shortDate(new Date(subscription.scheduledChange.effectiveDate)))}
                 </Text>
               </View>
             )}
 
             {/* Forma de pagamento usada na contratação */}
-            <Text style={styles.sectionTitle}>Forma de pagamento</Text>
+            <Text style={styles.sectionTitle}>{t('Forma de pagamento')}</Text>
             <View style={styles.card}>
               <View style={styles.paymentRow}>
-                <View style={[styles.paymentIcon, { backgroundColor: payment.bg }]}>
-                  <IconMC name={payment.icon} size={20} color={payment.color} />
+                <View style={[styles.paymentIcon, ajustarEstilo({ backgroundColor: payment.bg })]}>
+                  <IconMC name={payment.icon} size={20} color={cor(payment.color)} />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.paymentLabel}>{payment.label}</Text>
-                  <Text style={styles.paymentDetail}>{paymentDetail}</Text>
+                <View style={ajustarEstilo({ flex: 1 })}>
+                  <Text style={styles.paymentLabel}>{t(payment.label)}</Text>
+                  <Text style={styles.paymentDetail}>{t(paymentDetail)}</Text>
                 </View>
               </View>
               {nextCharge && (
                 <View style={styles.nextCharge}>
-                  <Text style={styles.nextChargeLabel}>Próxima cobrança</Text>
-                  <Text style={styles.nextChargeValue}>{shortDate(nextCharge)}</Text>
+                  <Text style={styles.nextChargeLabel}>{t('Próxima cobrança')}</Text>
+                  <Text style={styles.nextChargeValue}>{t(shortDate(nextCharge))}</Text>
                 </View>
               )}
               <TouchableOpacity style={styles.outlineButton} onPress={onNavigateToPaymentMethods} activeOpacity={0.8}>
-                <Text style={styles.outlineButtonText}>Alterar para a próxima cobrança</Text>
+                <Text style={styles.outlineButtonText}>{t('Alterar para a próxima cobrança')}</Text>
               </TouchableOpacity>
             </View>
 
             {/* Ciclo de cobrança */}
-            <Text style={styles.sectionTitle}>Ciclo de cobrança</Text>
+            <Text style={styles.sectionTitle}>{t('Ciclo de cobrança')}</Text>
             <View style={styles.card}>
               <View style={styles.cycleRow}>
                 {(['monthly', 'yearly'] as BillingCycle[]).map((option) => {
@@ -220,18 +223,18 @@ export default function PrivateManagePlanScreen({
                     >
                       {isCurrent && (
                         <View style={styles.currentTag}>
-                          <Text style={styles.currentTagText}>Atual</Text>
+                          <Text style={styles.currentTagText}>{t('Atual')}</Text>
                         </View>
                       )}
-                      <Text style={styles.cycleTitle}>{option === 'yearly' ? 'Anual' : 'Mensal'}</Text>
-                      <Text style={styles.cyclePrice}>{money(getMonthlyPrice(planId, option))}/mês</Text>
+                      <Text style={styles.cycleTitle}>{t(option === 'yearly' ? 'Anual' : 'Mensal')}</Text>
+                      <Text style={styles.cyclePrice}>{t(money(getMonthlyPrice(planId, option)))}{t('/mês')}</Text>
                     </TouchableOpacity>
                   );
                 })}
               </View>
               <View style={styles.cycleNote}>
-                <Feather name="info" size={13} color={C.muted} />
-                <Text style={styles.cycleNoteText}>A troca de ciclo vale a partir da próxima renovação.</Text>
+                <Feather name="info" size={13} color={cor(C.muted)} />
+                <Text style={styles.cycleNoteText}>{t('A troca de ciclo vale a partir da próxima renovação.')}</Text>
               </View>
             </View>
 
@@ -242,14 +245,14 @@ export default function PrivateManagePlanScreen({
                 onPress={() => onNavigateToChangePlan?.(pet.id)}
                 activeOpacity={0.75}
               >
-                <Feather name="repeat" size={19} color={C.primary} />
-                <Text style={styles.actionTitle}>Mudar de plano</Text>
-                <Feather name="chevron-right" size={19} color="#9AA6B8" />
+                <Feather name="repeat" size={19} color={cor(C.primary)} />
+                <Text style={styles.actionTitle}>{t('Mudar de plano')}</Text>
+                <Feather name="chevron-right" size={19} color={cor('#9AA6B8')} />
               </TouchableOpacity>
               <TouchableOpacity style={styles.actionRow} onPress={confirmCancel} activeOpacity={0.75}>
-                <Feather name="x-circle" size={19} color={C.danger} />
-                <Text style={[styles.actionTitle, { color: C.danger }]}>Cancelar plano</Text>
-                <Feather name="chevron-right" size={19} color="#9AA6B8" />
+                <Feather name="x-circle" size={19} color={cor(C.danger)} />
+                <Text style={[styles.actionTitle, ajustarEstilo({ color: C.danger })]}>{t('Cancelar plano')}</Text>
+                <Feather name="chevron-right" size={19} color={cor('#9AA6B8')} />
               </TouchableOpacity>
             </View>
           </>
@@ -267,7 +270,7 @@ export default function PrivateManagePlanScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
 

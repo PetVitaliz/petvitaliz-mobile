@@ -12,7 +12,10 @@ import {
 } from 'react-native';
 import BottomNavigation from '../../components/BottomNavigation';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface FaqScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -34,7 +37,7 @@ export default function FaqScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Topo / Header */}
       <View style={styles.header}>
@@ -43,10 +46,10 @@ export default function FaqScreen({
           onPress={onBack || onNavigateToProfile}
           activeOpacity={0.7}
         >
-          <Icon name="chevron-back" size={24} color="#21479B" />
+          <Icon name="chevron-back" size={24} color={cor('#21479B')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>FAQ</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>{t('FAQ')}</Text>
+        <View style={ajustarEstilo({ width: 24 })} />
       </View>
 
       <ScrollView
@@ -55,18 +58,18 @@ export default function FaqScreen({
       >
         {/* Barra de Pesquisa */}
         <View style={styles.searchContainer}>
-          <Icon name="search-outline" size={18} color="#94A3B8" style={styles.searchIcon} />
+          <Icon name="search-outline" size={18} color={cor('#94A3B8')} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Buscar dúvidas..."
-            placeholderTextColor="#94A3B8"
+            placeholder={t('Buscar dúvidas...')}
+            placeholderTextColor={cor('#94A3B8')}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
         </View>
 
         {/* Categorias */}
-        <Text style={styles.sectionTitle}>Categorias</Text>
+        <Text style={styles.sectionTitle}>{t('Categorias')}</Text>
         <View style={styles.categoriesContainer}>
           {[
             { title: 'Planos', desc: 'Dúvidas sobre planos e benefícios', icon: 'cube-outline' },
@@ -77,19 +80,19 @@ export default function FaqScreen({
           ].map((cat, index) => (
             <TouchableOpacity key={index} style={styles.categoryCard} activeOpacity={0.7}>
               <View style={styles.categoryIconBadge}>
-                <Icon name={cat.icon as any} size={20} color="#21479B" />
+                <Icon name={cat.icon as any} size={20} color={cor('#21479B')} />
               </View>
               <View style={styles.categoryInfo}>
-                <Text style={styles.categoryTitle}>{cat.title}</Text>
-                <Text style={styles.categoryDesc}>{cat.desc}</Text>
+                <Text style={styles.categoryTitle}>{t(cat.title)}</Text>
+                <Text style={styles.categoryDesc}>{t(cat.desc)}</Text>
               </View>
-              <Icon name="chevron-forward" size={18} color="#94A3B8" />
+              <Icon name="chevron-forward" size={18} color={cor('#94A3B8')} />
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Perguntas Frequentes */}
-        <Text style={styles.sectionTitle}>Perguntas frequentes</Text>
+        <Text style={styles.sectionTitle}>{t('Perguntas frequentes')}</Text>
         <View style={styles.faqList}>
           {[
             'Como funciona o PetVitaliz?',
@@ -98,8 +101,8 @@ export default function FaqScreen({
             'Como cancelar meu plano?',
           ].map((faq, index) => (
             <TouchableOpacity key={index} style={styles.faqItem} activeOpacity={0.7}>
-              <Text style={styles.faqText}>{faq}</Text>
-              <Icon name="chevron-down" size={18} color="#21479B" />
+              <Text style={styles.faqText}>{t(faq)}</Text>
+              <Icon name="chevron-down" size={18} color={cor('#21479B')} />
             </TouchableOpacity>
           ))}
         </View>
@@ -118,7 +121,7 @@ export default function FaqScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 8 : 12,
@@ -130,7 +133,7 @@ const styles = StyleSheet.create({
   },
   backButton: { padding: 4 },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#21479B' },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 130 },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',

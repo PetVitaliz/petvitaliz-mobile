@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { theme } from '../theme/privateTheme';
 import type { PlanId } from '../data/planCoverage';
-
+
+import { criarEstilos } from '../preferencias/tema';
 // Carrossel de banners dos planos, usado na home pública e na home logada.
 // As imagens já trazem nome do plano, preço e botão: são mostradas inteiras, sem nada por cima.
 
@@ -70,7 +71,7 @@ export default function PlanBannerCarousel({ onPressPlan }: PlanBannerCarouselPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   bannerRow: { paddingHorizontal: 18, gap: BANNER_GAP },
   banner: { width: BANNER_WIDTH, height: BANNER_WIDTH / 2, borderRadius: 18 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5, marginTop: 10 },

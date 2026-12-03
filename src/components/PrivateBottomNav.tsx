@@ -6,7 +6,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Icon, IconMC } from './AppIcon';
-
+
+import { t } from '../i18n';
+import { irPara } from '../navigation/atalhos';
+import { criarEstilos, cor } from '../preferencias/tema';
 type PrivateRoute =
   | 'PrivateHome'
   | 'PrivateExplore'
@@ -15,6 +18,7 @@ type PrivateRoute =
   | 'PrivateManagePlan'
   | 'PrivateInvoices'
   | 'PrivateBenefits'
+  | 'PrivatePetsFlow'
   | 'PrivateProfile';
 
 interface PrivateBottomNavProps {
@@ -53,7 +57,7 @@ function Tab({
           style={active ? styles.activeTabText : styles.tabText}
           numberOfLines={1}
         >
-          {label}
+          {t(label)}
         </Text>
       </View>
     </TouchableOpacity>
@@ -77,7 +81,8 @@ export default function PrivateBottomNav({
     'PrivateInvoices',
   ].includes(currentRoute);
 
-  const isBenefitsActive = currentRoute === 'PrivateBenefits';
+  // "Meus pets" fica ativo na lista de pets e na aba de benefícios
+  const isPetsActive = currentRoute === 'PrivatePetsFlow' || currentRoute === 'PrivateBenefits';
   const isProfileActive = currentRoute === 'PrivateProfile';
 
   return (
@@ -86,52 +91,52 @@ export default function PrivateBottomNav({
         {/* Início */}
         <Tab
           active={isHomeActive}
-          label="Início"
+          label={t('Início')}
           onPress={onNavigateToHome}
         >
           <Icon
             name={isHomeActive ? 'home' : 'home-outline'}
             size={20}
-            color={isHomeActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR}
+            color={cor(isHomeActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR)}
           />
         </Tab>
 
         {/* Plano */}
         <Tab
           active={isPlanActive}
-          label="Plano"
+          label={t('Plano')}
           onPress={onNavigateToPlans}
         >
           <IconMC
             name={isPlanActive ? 'crown' : 'crown-outline'}
             size={24} // a coroa é um desenho menor; 24 fica do tamanho visual dos outros ícones de 20
-            color={isPlanActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR}
+            color={cor(isPlanActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR)}
           />
         </Tab>
 
-        {/* Benefícios */}
+        {/* Meus pets (benefícios ficam numa aba dentro dele) */}
         <Tab
-          active={isBenefitsActive}
-          label="Benefícios"
-          onPress={onNavigateToBenefits}
+          active={isPetsActive}
+          label={t('Meus pets')}
+          onPress={() => irPara('pets')}
         >
-          <Icon
-            name={isBenefitsActive ? 'gift' : 'gift-outline'}
-            size={20}
-            color={isBenefitsActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR}
+          <IconMC
+            name={isPetsActive ? 'paw' : 'paw-outline'}
+            size={21}
+            color={cor(isPetsActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR)}
           />
         </Tab>
 
         {/* Perfil */}
         <Tab
           active={isProfileActive}
-          label="Perfil"
+          label={t('Perfil')}
           onPress={onNavigateToProfile}
         >
           <Icon
             name={isProfileActive ? 'person' : 'person-outline'}
             size={20}
-            color={isProfileActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR}
+            color={cor(isProfileActive ? ACTIVE_ICON_COLOR : INACTIVE_ICON_COLOR)}
           />
         </Tab>
       </View>
@@ -139,7 +144,7 @@ export default function PrivateBottomNav({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   bottomBarWrapper: {
     position: 'absolute',
     bottom: 0,

@@ -13,11 +13,14 @@ import {
 import { PLAN_NAMES, PLAN_ORDER, getMonthlyPrice } from '../../data/planCoverage';
 import { usePlanCatalog } from '../../data/planCatalog';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t, locale } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 const HIGHLIGHTED_PLAN = 'ouro';
 
 const formatMonthlyPrice = (value: number) =>
-  `${value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`;
+  `${value.toLocaleString(locale(), { style: 'currency', currency: 'BRL' })}/mês`;
 
 interface ServicesScreenProps {
   onBack?: () => void;
@@ -35,15 +38,15 @@ export default function ServicesScreen({
   usePlanCatalog();
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Topo / Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={onBack} activeOpacity={0.7}>
-          <Icon name="chevron-back" size={24} color="#21479B" />
+          <Icon name="chevron-back" size={24} color={cor('#21479B')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Nossos Serviços</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>{t('Nossos Serviços')}</Text>
+        <View style={ajustarEstilo({ width: 24 })} />
       </View>
 
       {/* Conteúdo com Rolagem Vertical */}
@@ -53,12 +56,12 @@ export default function ServicesScreen({
       >
         {/* Título e Subtítulo Principal */}
         <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>Cuide do seu Pet com a PetVitaliz</Text>
-          <Text style={styles.mainSubtitle}>Conheça nossos planos completos.</Text>
+          <Text style={styles.mainTitle}>{t('Cuide do seu Pet com a PetVitaliz')}</Text>
+          <Text style={styles.mainSubtitle}>{t('Conheça nossos planos completos.')}</Text>
         </View>
 
         {/* Seção PLANOS */}
-        <Text style={styles.sectionLabel}>PLANOS</Text>
+        <Text style={styles.sectionLabel}>{t('PLANOS')}</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -68,9 +71,9 @@ export default function ServicesScreen({
             const active = id === HIGHLIGHTED_PLAN;
             return (
               <View key={id} style={[styles.planBadgeCard, active && styles.planBadgeCardActive]}>
-                <Text style={[styles.planCardTitle, active && styles.planCardTitleActive]}>{PLAN_NAMES[id]}</Text>
+                <Text style={[styles.planCardTitle, active && styles.planCardTitleActive]}>{t(PLAN_NAMES[id])}</Text>
                 <Text style={[styles.planCardPrice, active && styles.planCardPriceActive]}>
-                  {formatMonthlyPrice(getMonthlyPrice(id, 'monthly'))}
+                  {t(formatMonthlyPrice(getMonthlyPrice(id, 'monthly')))}
                 </Text>
               </View>
             );
@@ -78,48 +81,49 @@ export default function ServicesScreen({
         </ScrollView>
 
         {/* Seção BENEFÍCIOS INCLUSOS */}
-        <Text style={styles.sectionLabel}>BENEFÍCIOS INCLUSOS</Text>
+        <Text style={styles.sectionLabel}>{t('BENEFÍCIOS INCLUSOS')}</Text>
         <View style={styles.benefitsRow}>
           <View style={styles.benefitItem}>
-            <View style={[styles.benefitCircle, { backgroundColor: '#80D8B6' }]} />
-            <Text style={styles.benefitLabel}>Banho e Tosa</Text>
+            <View style={[styles.benefitCircle, ajustarEstilo({ backgroundColor: '#80D8B6' })]} />
+            <Text style={styles.benefitLabel}>{t('Banho e Tosa')}</Text>
           </View>
 
           <View style={styles.benefitItem}>
-            <View style={[styles.benefitCircle, { backgroundColor: '#7FB3E8' }]} />
-            <Text style={styles.benefitLabel}>Exames</Text>
+            <View style={[styles.benefitCircle, ajustarEstilo({ backgroundColor: '#7FB3E8' })]} />
+            <Text style={styles.benefitLabel}>{t('Exames')}</Text>
           </View>
 
           <View style={styles.benefitItem}>
-            <View style={[styles.benefitCircle, { backgroundColor: '#F0937A' }]} />
-            <Text style={styles.benefitLabel}>Vacina</Text>
+            <View style={[styles.benefitCircle, ajustarEstilo({ backgroundColor: '#F0937A' })]} />
+            <Text style={styles.benefitLabel}>{t('Vacina')}</Text>
           </View>
 
           <View style={styles.benefitItem}>
-            <View style={[styles.benefitCircle, { backgroundColor: '#E88DA3' }]} />
-            <Text style={styles.benefitLabel}>Emerg.</Text>
+            <View style={[styles.benefitCircle, ajustarEstilo({ backgroundColor: '#E88DA3' })]} />
+            <Text style={styles.benefitLabel}>{t('Emerg.')}</Text>
           </View>
         </View>
 
         {/* Seção COMO FUNCIONA */}
-        <Text style={styles.sectionLabel}>COMO FUNCIONA</Text>
+        <Text style={styles.sectionLabel}>{t('COMO FUNCIONA')}</Text>
         <View style={styles.stepsRow}>
           <View style={styles.stepPill}>
-            <Text style={styles.stepPillText}>1. Escolha o plano</Text>
+            <Text style={styles.stepPillText}>{t('1. Escolha o plano')}</Text>
           </View>
           <View style={styles.stepPill}>
-            <Text style={styles.stepPillText}>2. Agende</Text>
+            <Text style={styles.stepPillText}>{t('2. Agende')}</Text>
           </View>
           <View style={styles.stepPill}>
-            <Text style={styles.stepPillText}>3. Aproveite</Text>
+            <Text style={styles.stepPillText}>{t('3. Aproveite')}</Text>
           </View>
         </View>
 
         {/* Seção Por que escolher o PetVitaliz */}
         <View style={styles.whyUsSection}>
-          <Text style={styles.whyUsTitle}>Por que escolher o PetVitaliz</Text>
+          <Text style={styles.whyUsTitle}>{t('Por que escolher o PetVitaliz')}</Text>
           <Text style={styles.whyUsSubtitle}>
-            Rede credenciada ampla, atendimento 24h e planos sem carência.
+            
+            {t('Rede credenciada ampla, atendimento 24h e planos sem carência.')}
           </Text>
         </View>
 
@@ -129,21 +133,21 @@ export default function ServicesScreen({
           onPress={onNavigateToPlans}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryButtonText}>Conheça os planos</Text>
+          <Text style={styles.primaryButtonText}>{t('Conheça os planos')}</Text>
         </TouchableOpacity>
 
         {/* Link Dúvidas */}
         <TouchableOpacity style={styles.helpLinkContainer} activeOpacity={0.7}>
-          <Icon name="time-outline" size={16} color="#7B8497" />
-          <Text style={styles.helpLinkText}>Ficou com dúvidas? Fale conosco</Text>
+          <Icon name="time-outline" size={16} color={cor('#7B8497')} />
+          <Text style={styles.helpLinkText}>{t('Ficou com dúvidas? Fale conosco')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
       {/* Menu de Navegação Inferior (Bottom Bar) */}
       <View style={styles.bottomBar}>
         <TouchableOpacity style={styles.bottomTab} onPress={onBack} activeOpacity={0.7}>
-          <Icon name="home-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Início</Text>
+          <Icon name="home-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Início')}</Text>
         </TouchableOpacity>
 
         {/* Botão Explorar chama a função de navegação para a tela de Explorar */}
@@ -152,8 +156,8 @@ export default function ServicesScreen({
           onPress={onNavigateToExplore}
           activeOpacity={0.7}
         >
-          <Icon name="search-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Explorar</Text>
+          <Icon name="search-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Explorar')}</Text>
         </TouchableOpacity>
 
         {/* Botão Central com coroa.png */}
@@ -166,20 +170,20 @@ export default function ServicesScreen({
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bottomTab} activeOpacity={0.7}>
-          <Icon name="gift-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Benefícios</Text>
+          <Icon name="gift-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Benefícios')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bottomTab} onPress={onNavigateToLogin} activeOpacity={0.7}>
-          <Icon name="person-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Perfil</Text>
+          <Icon name="person-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Perfil')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',

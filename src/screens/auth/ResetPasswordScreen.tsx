@@ -14,7 +14,9 @@ import {
 } from 'react-native';
 import { errorMessage, notify } from '../../utils/notify';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface ResetPasswordScreenProps {
   onNavigateToLogin?: () => void;
   onSubmitPassword?: (password: string) => Promise<void>;
@@ -41,15 +43,15 @@ export default function ResetPasswordScreen({
 
   const handleSavePassword = async () => {
     if (!newPassword || !confirmPassword) {
-      Alert.alert('Campos obrigatórios', 'Preencha e confirme a nova senha.');
+      Alert.alert(t('Campos obrigatórios'), t('Preencha e confirme a nova senha.'));
       return;
     }
     if (!isPasswordValid) {
-      Alert.alert('Senha fraca', 'Sua senha deve atender a todos os requisitos.');
+      Alert.alert(t('Senha fraca'), t('Sua senha deve atender a todos os requisitos.'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      Alert.alert('Erro', 'As senhas não coincidem.');
+      Alert.alert(t('Erro'), t('As senhas não coincidem.'));
       return;
     }
     if (onSubmitPassword) {
@@ -57,7 +59,7 @@ export default function ResetPasswordScreen({
       try {
         await onSubmitPassword(newPassword);
       } catch (error) {
-        notify('Não foi possível alterar a senha', errorMessage(error, 'Peça um novo código e tente novamente.'));
+        notify(t('Não foi possível alterar a senha'), t(errorMessage(error, 'Peça um novo código e tente novamente.')));
         return;
       } finally {
         setLoading(false);
@@ -78,7 +80,7 @@ export default function ResetPasswordScreen({
             onPress={onBack}
             activeOpacity={0.7}
           >
-            <Icon name="chevron-back" size={26} color="#FFFFFF" />
+            <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
           </TouchableOpacity>
         )}
 
@@ -91,12 +93,12 @@ export default function ResetPasswordScreen({
         </View>
 
         <Text style={styles.title}>
-          {isSuccess ? 'Senha alterada!' : 'Crie sua nova senha'}
+          {t(isSuccess ? 'Senha alterada!' : 'Crie sua nova senha')}
         </Text>
         <Text style={styles.subtitle}>
-          {isSuccess
+          {t(isSuccess
             ? 'Sua nova senha foi alterada com sucesso.'
-            : 'Escolha uma senha segura para proteger a sua conta.'}
+            : 'Escolha uma senha segura para proteger a sua conta.')}
         </Text>
       </View>
 
@@ -109,12 +111,12 @@ export default function ResetPasswordScreen({
           {!isSuccess ? (
             <>
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Nova senha</Text>
+                <Text style={styles.label}>{t('Nova senha')}</Text>
                 <View style={styles.inputContainer}>
                   <TextInput
                     style={styles.input}
-                    placeholder="Digite sua nova senha"
-                    placeholderTextColor="#AAB1BF"
+                    placeholder={t('Digite sua nova senha')}
+                    placeholderTextColor={cor('#AAB1BF')}
                     value={newPassword}
                     onChangeText={setNewPassword}
                     secureTextEntry={!showNewPassword}
@@ -125,19 +127,19 @@ export default function ResetPasswordScreen({
                     <Icon
                       name={showNewPassword ? 'eye-outline' : 'eye-off-outline'}
                       size={20}
-                      color="#7B8497"
+                      color={cor('#7B8497')}
                     />
                   </TouchableOpacity>
                 </View>
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Confirmar nova senha</Text>
+                <Text style={styles.label}>{t('Confirmar nova senha')}</Text>
                 <View style={styles.inputContainer}>
                   <TextInput
                     style={styles.input}
-                    placeholder="Digite novamente"
-                    placeholderTextColor="#AAB1BF"
+                    placeholder={t('Digite novamente')}
+                    placeholderTextColor={cor('#AAB1BF')}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry={!showConfirmPassword}
@@ -150,21 +152,22 @@ export default function ResetPasswordScreen({
                         showConfirmPassword ? 'eye-outline' : 'eye-off-outline'
                       }
                       size={20}
-                      color="#7B8497"
+                      color={cor('#7B8497')}
                     />
                   </TouchableOpacity>
                 </View>
               </View>
 
               <Text style={styles.requirementsTitle}>
-                Sua senha deve conter:
+                
+                {t('Sua senha deve conter:')}
               </Text>
               <View style={styles.requirementsGrid}>
                 <View style={styles.reqItem}>
                   <Icon
                     name="checkmark-circle"
                     size={16}
-                    color={hasMinLen ? '#2E7D32' : '#CBD5E1'}
+                    color={cor(hasMinLen ? '#2E7D32' : '#CBD5E1')}
                   />
                   <Text
                     style={[
@@ -172,14 +175,15 @@ export default function ResetPasswordScreen({
                       hasMinLen ? styles.reqValid : null,
                     ]}
                   >
-                    8 ou mais caracteres
+                    
+                    {t('8 ou mais caracteres')}
                   </Text>
                 </View>
                 <View style={styles.reqItem}>
                   <Icon
                     name="checkmark-circle"
                     size={16}
-                    color={hasNumber ? '#2E7D32' : '#CBD5E1'}
+                    color={cor(hasNumber ? '#2E7D32' : '#CBD5E1')}
                   />
                   <Text
                     style={[
@@ -187,14 +191,15 @@ export default function ResetPasswordScreen({
                       hasNumber ? styles.reqValid : null,
                     ]}
                   >
-                    Um número
+                    
+                    {t('Um número')}
                   </Text>
                 </View>
                 <View style={styles.reqItem}>
                   <Icon
                     name="checkmark-circle"
                     size={16}
-                    color={hasUpper ? '#2E7D32' : '#CBD5E1'}
+                    color={cor(hasUpper ? '#2E7D32' : '#CBD5E1')}
                   />
                   <Text
                     style={[
@@ -202,14 +207,15 @@ export default function ResetPasswordScreen({
                       hasUpper ? styles.reqValid : null,
                     ]}
                   >
-                    Uma letra maiúscula
+                    
+                    {t('Uma letra maiúscula')}
                   </Text>
                 </View>
                 <View style={styles.reqItem}>
                   <Icon
                     name="checkmark-circle"
                     size={16}
-                    color={hasLower ? '#2E7D32' : '#CBD5E1'}
+                    color={cor(hasLower ? '#2E7D32' : '#CBD5E1')}
                   />
                   <Text
                     style={[
@@ -217,7 +223,8 @@ export default function ResetPasswordScreen({
                       hasLower ? styles.reqValid : null,
                     ]}
                   >
-                    Uma letra minúscula
+                    
+                    {t('Uma letra minúscula')}
                   </Text>
                 </View>
               </View>
@@ -228,18 +235,19 @@ export default function ResetPasswordScreen({
                 disabled={loading}
                 activeOpacity={0.85}
               >
-                <Text style={styles.primaryButtonText}>Salvar nova senha</Text>
+                <Text style={styles.primaryButtonText}>{t('Salvar nova senha')}</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
               <View style={styles.centerIconContainer}>
                 <View style={styles.checkCircle}>
-                  <Icon name="checkmark" size={36} color="#FFFFFF" />
+                  <Icon name="checkmark" size={36} color={cor('#FFFFFF')} />
                 </View>
-                <Text style={styles.innerTitle}>Senha alterada!</Text>
+                <Text style={styles.innerTitle}>{t('Senha alterada!')}</Text>
                 <Text style={styles.innerSubtitle}>
-                  Sua nova senha foi criada com sucesso.
+                  
+                  {t('Sua nova senha foi criada com sucesso.')}
                 </Text>
               </View>
 
@@ -248,7 +256,7 @@ export default function ResetPasswordScreen({
                 onPress={onNavigateToLogin}
                 activeOpacity={0.85}
               >
-                <Text style={styles.primaryButtonText}>Ir para o login</Text>
+                <Text style={styles.primaryButtonText}>{t('Ir para o login')}</Text>
               </TouchableOpacity>
 
               <View style={styles.infoCard}>
@@ -256,12 +264,12 @@ export default function ResetPasswordScreen({
                   <Icon
                     name="shield-checkmark-outline"
                     size={22}
-                    color="#21479B"
+                    color={cor('#21479B')}
                   />
                 </View>
                 <Text style={styles.infoText}>
-                  Por segurança, os outros acessos à sua conta poderão ser
-                  encerrados.
+                  
+                  {t('Por segurança, os outros acessos à sua conta poderão ser encerrados.')}
                 </Text>
               </View>
             </>
@@ -269,11 +277,11 @@ export default function ResetPasswordScreen({
 
           <View style={styles.footerLinks}>
             <TouchableOpacity activeOpacity={0.7}>
-              <Text style={styles.legalLink}>Termos de Uso</Text>
+              <Text style={styles.legalLink}>{t('Termos de Uso')}</Text>
             </TouchableOpacity>
             <Text style={styles.legalBullet}> • </Text>
             <TouchableOpacity activeOpacity={0.7}>
-              <Text style={styles.legalLink}>Política de Privacidade</Text>
+              <Text style={styles.legalLink}>{t('Política de Privacidade')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -282,7 +290,7 @@ export default function ResetPasswordScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#21479B' },
   header: {
     paddingTop:

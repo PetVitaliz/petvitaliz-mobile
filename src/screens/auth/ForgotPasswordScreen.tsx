@@ -13,7 +13,9 @@ import {
 } from 'react-native';
 import { errorMessage, notify } from '../../utils/notify';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface ForgotPasswordScreenProps {
   registeredEmails?: string[];
   onNavigateToLogin?: () => void;
@@ -48,12 +50,12 @@ export default function ForgotPasswordScreen({
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail) {
-      Alert.alert('Campo obrigatório', 'Informe o seu e-mail para continuar.');
+      Alert.alert(t('Campo obrigatório'), t('Informe o seu e-mail para continuar.'));
       return;
     }
 
     if (emailError) {
-      Alert.alert('E-mail inválido', 'Por favor, insira um e-mail válido.');
+      Alert.alert(t('E-mail inválido'), t('Por favor, insira um e-mail válido.'));
       return;
     }
 
@@ -62,7 +64,7 @@ export default function ForgotPasswordScreen({
       try {
         await onRequestCode(cleanEmail);
       } catch (error) {
-        notify('Não foi possível enviar o código', errorMessage(error, 'Tente novamente em instantes.'));
+        notify(t('Não foi possível enviar o código'), t(errorMessage(error, 'Tente novamente em instantes.')));
         return;
       } finally {
         setLoading(false);
@@ -79,8 +81,8 @@ export default function ForgotPasswordScreen({
     if (!emailExists) {
       setEmailError('Nenhuma conta encontrada com este e-mail.');
       Alert.alert(
-        'Conta não encontrada',
-        'Não encontramos nenhuma conta cadastrada com este e-mail. Verifique a digitação ou crie uma nova conta.'
+        t('Conta não encontrada'),
+        t('Não encontramos nenhuma conta cadastrada com este e-mail. Verifique a digitação ou crie uma nova conta.')
       );
       return;
     }
@@ -92,11 +94,11 @@ export default function ForgotPasswordScreen({
     }
 
     Alert.alert(
-      'Código enviado!',
-      `Enviamos o código de recuperação para: ${cleanEmail}`,
+      t('Código enviado!'),
+      t(`Enviamos o código de recuperação para: ${cleanEmail}`),
       [
         {
-          text: 'Continuar',
+          text: t('Continuar'),
           onPress: () => {
             if (onCodeSent) onCodeSent(cleanEmail);
           },
@@ -117,7 +119,7 @@ export default function ForgotPasswordScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Icon name="chevron-back" size={26} color="#FFFFFF" />
+          <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
@@ -128,16 +130,17 @@ export default function ForgotPasswordScreen({
           />
         </View>
 
-        <Text style={styles.title}>Recupere sua senha</Text>
+        <Text style={styles.title}>{t('Recupere sua senha')}</Text>
         <Text style={styles.subtitle}>
-          Informe o e-mail da sua conta para receber o código de recuperação.
+          
+          {t('Informe o e-mail da sua conta para receber o código de recuperação.')}
         </Text>
       </View>
 
       {/* Card Branco com Formulário */}
       <View style={styles.card}>
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>E-mail</Text>
+          <Text style={styles.label}>{t('E-mail')}</Text>
           <View
             style={[
               styles.inputContainer,
@@ -147,20 +150,20 @@ export default function ForgotPasswordScreen({
             <Icon
               name="mail-outline"
               size={20}
-              color="#7B8497"
+              color={cor('#7B8497')}
               style={styles.inputLeftIcon}
             />
             <TextInput
               style={styles.input}
-              placeholder="voce@email.com"
-              placeholderTextColor="#AAB1BF"
+              placeholder={t('voce@email.com')}
+              placeholderTextColor={cor('#AAB1BF')}
               value={email}
               onChangeText={handleEmailChange}
               keyboardType="email-address"
               autoCapitalize="none"
             />
           </View>
-          {!!emailError && <Text style={styles.errorText}>{emailError}</Text>}
+          {!!emailError && <Text style={styles.errorText}>{t(emailError)}</Text>}
         </View>
 
         <TouchableOpacity
@@ -169,32 +172,33 @@ export default function ForgotPasswordScreen({
           disabled={loading}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryButtonText}>Enviar código</Text>
+          <Text style={styles.primaryButtonText}>{t('Enviar código')}</Text>
         </TouchableOpacity>
 
         <View style={styles.loginRow}>
-          <Text style={styles.mutedText}>Lembrou sua senha? </Text>
+          <Text style={styles.mutedText}>{t('Lembrou sua senha?')} </Text>
           <TouchableOpacity onPress={onNavigateToLogin} activeOpacity={0.7}>
-            <Text style={styles.linkText}>Entrar</Text>
+            <Text style={styles.linkText}>{t('Entrar')}</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.infoCard}>
           <View style={styles.infoIconBadge}>
-            <Icon name="mail-outline" size={22} color="#21479B" />
+            <Icon name="mail-outline" size={22} color={cor('#21479B')} />
           </View>
           <Text style={styles.infoText}>
-            Não recebeu o e-mail? Verifique também a caixa de spam.
+            
+            {t('Não recebeu o e-mail? Verifique também a caixa de spam.')}
           </Text>
         </View>
 
         <View style={styles.footerLinks}>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Termos de Uso</Text>
+            <Text style={styles.legalLink}>{t('Termos de Uso')}</Text>
           </TouchableOpacity>
           <Text style={styles.legalBullet}> • </Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Política de Privacidade</Text>
+            <Text style={styles.legalLink}>{t('Política de Privacidade')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -202,7 +206,7 @@ export default function ForgotPasswordScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#21479B',

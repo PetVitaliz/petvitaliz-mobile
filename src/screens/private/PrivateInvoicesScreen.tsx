@@ -10,7 +10,11 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
-
+
+import Paginacao, { usePaginacao } from '../../components/Paginacao';
+import { t, locale } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 type Invoice = {
   id: string;
   description: string;
@@ -36,7 +40,7 @@ const MUTED = '#71809A';
 const GREEN = '#16865B';
 
 const money = (value: number) =>
-  value.toLocaleString('pt-BR', {
+  value.toLocaleString(locale(), {
     style: 'currency',
     currency: 'BRL',
   });
@@ -58,6 +62,7 @@ export default function PrivateInvoicesScreen({
   const paidInvoices = invoices.filter(
     (invoice) => invoice.status === 'Paga'
   );
+  const pagPagas = usePaginacao(paidInvoices);
 
   const renderInvoice = (invoice: Invoice) => {
     const isPaid = invoice.status === 'Paga';
@@ -69,18 +74,18 @@ export default function PrivateInvoicesScreen({
             <Feather
               name="file-text"
               size={20}
-              color={BLUE}
+              color={cor(BLUE)}
             />
           </View>
 
-          <View style={{ flex: 1 }}>
+          <View style={ajustarEstilo({ flex: 1 })}>
             <Text style={styles.invoiceDescription}>
-              {invoice.description}
+              {t(invoice.description)}
             </Text>
 
             <Text style={styles.invoiceDate}>
-              {isPaid ? 'Data de pagamento: ' : 'Vencimento: '}
-              {invoice.dueDate}
+              {t(isPaid ? 'Data de pagamento: ' : 'Vencimento: ')}
+              {t(invoice.dueDate)}
             </Text>
           </View>
 
@@ -93,10 +98,10 @@ export default function PrivateInvoicesScreen({
             <Text
               style={[
                 styles.statusText,
-                { color: isPaid ? GREEN : '#9A6200' },
+                ajustarEstilo({ color: isPaid ? GREEN : '#9A6200' }),
               ]}
             >
-              {invoice.status}
+              {t(invoice.status)}
             </Text>
           </View>
         </View>
@@ -105,8 +110,8 @@ export default function PrivateInvoicesScreen({
 
         <View style={styles.invoiceBottom}>
           <View>
-            <Text style={styles.amountLabel}>Valor da fatura</Text>
-            <Text style={styles.amount}>{money(invoice.amount)}</Text>
+            <Text style={styles.amountLabel}>{t('Valor da fatura')}</Text>
+            <Text style={styles.amount}>{t(money(invoice.amount))}</Text>
           </View>
 
           {!isPaid && (
@@ -119,7 +124,7 @@ export default function PrivateInvoicesScreen({
                 }
               }}
             >
-              <Text style={styles.payButtonText}>PAGAR</Text>
+              <Text style={styles.payButtonText}>{t('PAGAR')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -129,7 +134,7 @@ export default function PrivateInvoicesScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -137,18 +142,19 @@ export default function PrivateInvoicesScreen({
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={onBack} style={styles.backButton}>
-            <Feather name="arrow-left" size={22} color={NAVY} />
+            <Feather name="arrow-left" size={22} color={cor(NAVY)} />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>Faturas</Text>
+          <Text style={styles.headerTitle}>{t('Faturas')}</Text>
 
-          <View style={{ width: 40 }} />
+          <View style={ajustarEstilo({ width: 40 })} />
         </View>
 
         <View style={styles.intro}>
-          <Text style={styles.title}>Suas faturas</Text>
+          <Text style={styles.title}>{t('Suas faturas')}</Text>
           <Text style={styles.subtitle}>
-            Consulte os pagamentos do seu plano PetVitaliz.
+            
+            {t('Consulte os pagamentos do seu plano PetVitaliz.')}
           </Text>
         </View>
 
@@ -157,10 +163,10 @@ export default function PrivateInvoicesScreen({
             {pendingInvoices.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeading}>
-                  <Text style={styles.sectionTitle}>Em aberto</Text>
+                  <Text style={styles.sectionTitle}>{t('Em aberto')}</Text>
                   <View style={styles.pendingCount}>
                     <Text style={styles.pendingCountText}>
-                      {pendingInvoices.length}
+                      {t(pendingInvoices.length)}
                     </Text>
                   </View>
                 </View>
@@ -171,25 +177,27 @@ export default function PrivateInvoicesScreen({
 
             {paidInvoices.length > 0 && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Histórico de pagamentos</Text>
+                <Text style={styles.sectionTitle}>{t('Histórico de pagamentos')}</Text>
 
-                {paidInvoices.map(renderInvoice)}
+                {pagPagas.itens.map(renderInvoice)}
+                <Paginacao pagina={pagPagas.pagina} total={pagPagas.total} onChange={pagPagas.setPagina} />
               </View>
             )}
           </>
         ) : (
           <View style={styles.emptyCard}>
             <View style={styles.emptyIcon}>
-              <Feather name="file-text" size={35} color={BLUE} />
+              <Feather name="file-text" size={35} color={cor(BLUE)} />
             </View>
 
             <Text style={styles.emptyTitle}>
-              Nenhuma fatura disponível
+              
+              {t('Nenhuma fatura disponível')}
             </Text>
 
             <Text style={styles.emptyDescription}>
-              Quando houver cobranças do seu plano, as faturas aparecerão
-              nesta página.
+              
+              {t('Quando houver cobranças do seu plano, as faturas aparecerão nesta página.')}
             </Text>
           </View>
         )}
@@ -207,7 +215,7 @@ export default function PrivateInvoicesScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#F6F8FC',

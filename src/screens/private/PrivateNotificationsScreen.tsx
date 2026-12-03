@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,10 @@ import { theme } from '../../theme/privateTheme';
 import type { Pet } from './PrivatePetsFlowScreen';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
 import { SERVICES } from '../../data/planCoverage';
-
+
+import { t, locale } from '../../i18n';
+import { avisosDoTutor, listarProntuarios, type Prontuario } from '../../services/prontuario';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 export type NotificationPrefs = { consultas: boolean; vacinas: boolean; ofertas: boolean };
 
 type NotificationSubscription = {
@@ -74,7 +77,7 @@ const dayLabel = (date: Date) => {
   const diff = Math.round((startOfDay(date).getTime() - today) / 86400000);
   if (diff === 0) return 'hoje';
   if (diff === 1) return 'amanhã';
-  return date.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  return date.toLocaleDateString(locale(), { weekday: 'long', day: '2-digit', month: '2-digit' });
 };
 
 export default function PrivateNotificationsScreen({
@@ -91,6 +94,18 @@ export default function PrivateNotificationsScreen({
   onPrefsChange,
 }: PrivateNotificationsScreenProps) {
   const [readIds, setReadIds] = useState<string[]>([]);
+  const [prontuarios, setProntuarios] = useState<Prontuario[]>([]);
+
+  // Retorno e vacinas marcados pelo veterinário no prontuário
+  useEffect(() => {
+    let ativo = true;
+    listarProntuarios()
+      .then((lista) => ativo && setProntuarios(lista))
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   // Avisos montados a partir das consultas e do plano.
   const items = useMemo(() => {
@@ -139,14 +154,27 @@ export default function PrivateNotificationsScreen({
         title: 'Mudança de plano agendada',
         text: `${subscription.petName} passa para o ${subscription.scheduledChange.planName} em ${new Date(
           subscription.scheduledChange.effectiveDate,
-        ).toLocaleDateString('pt-BR')}`,
+        ).toLocaleDateString(locale())}`,
         date: now,
         target: 'plano',
       });
     }
 
+    for (const aviso of avisosDoTutor(prontuarios, { vacinas: prefs.vacinas })) {
+      const quando = parseIso(aviso.data);
+      list.push({
+        id: `pront-${aviso.tipo}-${aviso.idPet}-${aviso.data}`,
+        icon: aviso.tipo === 'retorno' ? 'rotate-ccw' : 'shield',
+        tone: aviso.tipo === 'retorno' ? 'yellow' : 'blue',
+        title: aviso.titulo,
+        text: `${dayLabel(quando)} · ${aviso.texto}`,
+        date: now,
+        target: 'consultas',
+      });
+    }
+
     return list.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [appointments, subscription, prefs.consultas]);
+  }, [appointments, subscription, prefs.consultas, prefs.vacinas, prontuarios]);
 
   const today = startOfDay(new Date()).getTime();
   const todayItems = items.filter((item) => startOfDay(item.date).getTime() === today);
@@ -161,7 +189,7 @@ export default function PrivateNotificationsScreen({
   const renderGroup = (title: string, group: Item[]) =>
     group.length > 0 && (
       <>
-        <Text style={styles.groupTitle}>{title}</Text>
+        <Text style={styles.groupTitle}>{t(title)}</Text>
         <View style={styles.listCard}>
           {group.map((item, index) => {
             const unread = !readIds.includes(item.id);
@@ -173,12 +201,12 @@ export default function PrivateNotificationsScreen({
                 onPress={() => openItem(item)}
                 activeOpacity={0.75}
               >
-                <View style={[styles.itemIcon, { backgroundColor: tone.bg }]}>
-                  <Feather name={item.icon} size={16} color={tone.color} />
+                <View style={[styles.itemIcon, ajustarEstilo({ backgroundColor: tone.bg })]}>
+                  <Feather name={item.icon} size={16} color={cor(tone.color)} />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, !unread && { fontFamily: F.semibold }]}>{item.title}</Text>
-                  <Text style={styles.itemText}>{item.text}</Text>
+                <View style={ajustarEstilo({ flex: 1 })}>
+                  <Text style={[styles.itemTitle, !unread && ajustarEstilo({ fontFamily: F.semibold })]}>{t(item.title)}</Text>
+                  <Text style={styles.itemText}>{t(item.text)}</Text>
                 </View>
                 {unread && <View style={styles.unreadDot} />}
               </TouchableOpacity>
@@ -196,16 +224,16 @@ export default function PrivateNotificationsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Notificações" onBack={onBack} />
+      <PrivateHeader title={t('Notificações')} onBack={onBack} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {items.length === 0 ? (
           <View style={[styles.listCard, styles.emptyCard]}>
             <View style={styles.emptyIcon}>
-              <Feather name="bell" size={24} color={C.primary} />
+              <Feather name="bell" size={24} color={cor(C.primary)} />
             </View>
-            <Text style={styles.emptyTitle}>Tudo em dia por aqui</Text>
-            <Text style={styles.emptyText}>Avisos de consultas, vacinas e pagamentos aparecem aqui.</Text>
+            <Text style={styles.emptyTitle}>{t('Tudo em dia por aqui')}</Text>
+            <Text style={styles.emptyText}>{t('Avisos de consultas, vacinas e pagamentos aparecem aqui.')}</Text>
           </View>
         ) : (
           <>
@@ -214,19 +242,19 @@ export default function PrivateNotificationsScreen({
           </>
         )}
 
-        <Text style={styles.groupTitle}>Avisos que você recebe</Text>
+        <Text style={styles.groupTitle}>{t('Avisos que você recebe')}</Text>
         <View style={styles.listCard}>
           {toggles.map((toggle, index) => (
             <View key={toggle.key} style={[styles.toggleRow, index < toggles.length - 1 && styles.divider]}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.toggleTitle}>{toggle.title}</Text>
-                <Text style={styles.itemText}>{toggle.text}</Text>
+              <View style={ajustarEstilo({ flex: 1 })}>
+                <Text style={styles.toggleTitle}>{t(toggle.title)}</Text>
+                <Text style={styles.itemText}>{t(toggle.text)}</Text>
               </View>
               <Switch
                 value={prefs[toggle.key]}
                 onValueChange={(value) => onPrefsChange({ ...prefs, [toggle.key]: value })}
                 trackColor={{ false: '#CBD5E1', true: C.primary }}
-                thumbColor="#FFFFFF"
+                thumbColor={cor('#FFFFFF')}
               />
             </View>
           ))}
@@ -244,7 +272,7 @@ export default function PrivateNotificationsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 130 },
   groupTitle: { fontSize: 15, fontFamily: F.bold, color: C.navy, marginTop: 16, marginBottom: 9 },

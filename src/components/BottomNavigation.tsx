@@ -6,7 +6,9 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Icon, IconMC } from './AppIcon';
-
+
+import { t } from '../i18n';
+import { criarEstilos, cor } from '../preferencias/tema';
 interface BottomNavigationProps {
   currentRoute: 'Home' | 'Explore' | 'Plans' | 'Benefits' | 'Profile';
   onNavigateToHome?: () => void;
@@ -43,7 +45,7 @@ function Tab({
           style={active ? styles.activeTabText : styles.tabText}
           numberOfLines={1}
         >
-          {label}
+          {t(label)}
         </Text>
       </View>
     </TouchableOpacity>
@@ -69,66 +71,68 @@ export default function BottomNavigation({
       {/* INÍCIO */}
       <Tab
         active={currentRoute === 'Home'}
-        label="Início"
+        label={t('Início')}
         onPress={onNavigateToHome}
       >
         <Icon
           name={currentRoute === 'Home' ? 'home' : 'home-outline'}
           size={20}
-          color={color('Home')}
+          color={cor(color('Home'))}
         />
       </Tab>
 
       {/* PLANO */}
       <Tab
         active={currentRoute === 'Plans'}
-        label="Plano"
+        label={t('Plano')}
         onPress={onNavigateToPlans}
       >
         <IconMC
           name={currentRoute === 'Plans' ? 'crown' : 'crown-outline'}
           size={24}
-          color={color('Plans')}
+          color={cor(color('Plans'))}
         />
       </Tab>
 
       {/* BENEFÍCIOS */}
       <Tab
         active={currentRoute === 'Benefits'}
-        label="Benefícios"
+        label={t('Benefícios')}
         onPress={onNavigateToBenefits}
       >
         <Icon
           name={currentRoute === 'Benefits' ? 'gift' : 'gift-outline'}
           size={20}
-          color={color('Benefits')}
+          color={cor(color('Benefits'))}
         />
       </Tab>
 
       {/* PERFIL */}
       <Tab
         active={currentRoute === 'Profile'}
-        label="Perfil"
+        label={t('Perfil')}
         onPress={onNavigateToProfile}
       >
         <Icon
           name={currentRoute === 'Profile' ? 'person' : 'person-outline'}
           size={20}
-          color={color('Profile')}
+          color={cor(color('Profile'))}
         />
       </Tab>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   bottomBar: {
     flexDirection: 'row',
     height: 72,
     backgroundColor: '#FFFFFF',
-    width: '92%',
-    alignSelf: 'center',
-    marginBottom: 28, // folga da barrinha de gestos do celular
+    // flutua sobre o conteúdo (sem faixa de fundo atrás, igual à barra da área logada)
+    position: 'absolute',
+    left: '4%',
+    right: '4%',
+    bottom: 28, // folga da barrinha de gestos do celular
     borderRadius: 28,
     alignItems: 'center',
     paddingHorizontal: 10,
