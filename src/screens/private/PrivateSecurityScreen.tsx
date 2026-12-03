@@ -16,7 +16,9 @@ import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PrivateHeader from '../../components/PrivateHeader';
 import Toast from '../../components/Toast';
 import { theme } from '../../theme/privateTheme';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface PrivateSecurityScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -48,13 +50,13 @@ function PasswordInput({
         style={styles.passwordInput}
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor="#9AA6B8"
+        placeholder={t(placeholder)}
+        placeholderTextColor={cor('#9AA6B8')}
         secureTextEntry={!visible}
         autoCapitalize="none"
       />
       <TouchableOpacity onPress={() => setVisible((v) => !v)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Feather name={visible ? 'eye-off' : 'eye'} size={18} color={C.muted} />
+        <Feather name={visible ? 'eye-off' : 'eye'} size={18} color={cor(C.muted)} />
       </TouchableOpacity>
     </View>
   );
@@ -95,19 +97,19 @@ export default function PrivateSecurityScreen({
 
   const savePassword = () => {
     if (!current) {
-      Alert.alert('Senha atual', 'Digite sua senha atual.');
+      Alert.alert(t('Senha atual'), t('Digite sua senha atual.'));
       return;
     }
     if (rules.some((rule) => !rule.ok)) {
-      Alert.alert('Senha fraca', 'A nova senha precisa cumprir todos os requisitos.');
+      Alert.alert(t('Senha fraca'), t('A nova senha precisa cumprir todos os requisitos.'));
       return;
     }
     if (next !== confirm) {
-      Alert.alert('Senhas diferentes', 'A confirmação não é igual à nova senha.');
+      Alert.alert(t('Senhas diferentes'), t('A confirmação não é igual à nova senha.'));
       return;
     }
     if (next === current) {
-      Alert.alert('Mesma senha', 'A nova senha precisa ser diferente da atual.');
+      Alert.alert(t('Mesma senha'), t('A nova senha precisa ser diferente da atual.'));
       return;
     }
     goMain();
@@ -116,50 +118,50 @@ export default function PrivateSecurityScreen({
 
   const deleteAccount = () => {
     if (deletePassword.length < 6) {
-      Alert.alert('Senha obrigatória', 'Digite sua senha para confirmar a exclusão.');
+      Alert.alert(t('Senha obrigatória'), t('Digite sua senha para confirmar a exclusão.'));
       return;
     }
-    Alert.alert('Excluir conta', 'Essa ação não pode ser desfeita. Excluir sua conta agora?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: () => onDeleteAccount?.() },
+    Alert.alert(t('Excluir conta'), t('Essa ação não pode ser desfeita. Excluir sua conta agora?'), [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Excluir'), style: 'destructive', onPress: () => onDeleteAccount?.() },
     ]);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <PrivateHeader
-        title={mode === 'changePassword' ? 'Alterar senha' : mode === 'deleteAccount' ? 'Excluir conta' : 'Segurança'}
+        title={t(mode === 'changePassword' ? 'Alterar senha' : mode === 'deleteAccount' ? 'Excluir conta' : 'Segurança')}
         onBack={mode === 'main' ? onBack : goMain}
       />
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={ajustarEstilo({ flex: 1 })} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           {mode === 'main' && (
             <>
               <View style={styles.card}>
                 <TouchableOpacity style={styles.row} onPress={() => setMode('changePassword')} activeOpacity={0.75}>
                   <View style={styles.rowIcon}>
-                    <Feather name="key" size={17} color={C.primary} />
+                    <Feather name="key" size={17} color={cor(C.primary)} />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.rowTitle}>Alterar senha</Text>
-                    <Text style={styles.rowText}>Troque a senha de acesso ao app</Text>
+                  <View style={ajustarEstilo({ flex: 1 })}>
+                    <Text style={styles.rowTitle}>{t('Alterar senha')}</Text>
+                    <Text style={styles.rowText}>{t('Troque a senha de acesso ao app')}</Text>
                   </View>
-                  <Feather name="chevron-right" size={18} color="#9AA6B8" />
+                  <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
                 </TouchableOpacity>
               </View>
 
-              <Text style={styles.sectionTitle}>Zona de perigo</Text>
+              <Text style={styles.sectionTitle}>{t('Zona de perigo')}</Text>
               <TouchableOpacity style={[styles.card, styles.dangerCard]} onPress={() => setMode('deleteAccount')} activeOpacity={0.8}>
                 <View style={styles.row}>
-                  <View style={[styles.rowIcon, { backgroundColor: '#FDECEC' }]}>
-                    <Feather name="trash-2" size={17} color={C.danger} />
+                  <View style={[styles.rowIcon, ajustarEstilo({ backgroundColor: '#FDECEC' })]}>
+                    <Feather name="trash-2" size={17} color={cor(C.danger)} />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.rowTitle, { color: C.danger }]}>Excluir conta</Text>
-                    <Text style={styles.rowText}>Cancela os planos e apaga pets e agendamentos</Text>
+                  <View style={ajustarEstilo({ flex: 1 })}>
+                    <Text style={[styles.rowTitle, ajustarEstilo({ color: C.danger })]}>{t('Excluir conta')}</Text>
+                    <Text style={styles.rowText}>{t('Cancela os planos e apaga pets e agendamentos')}</Text>
                   </View>
-                  <Feather name="chevron-right" size={18} color="#9AA6B8" />
+                  <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
                 </View>
               </TouchableOpacity>
             </>
@@ -168,24 +170,24 @@ export default function PrivateSecurityScreen({
           {mode === 'changePassword' && (
             <>
               <View style={[styles.card, styles.form]}>
-                <Text style={styles.label}>Senha atual</Text>
-                <PasswordInput value={current} onChangeText={setCurrent} placeholder="Sua senha atual" />
-                <Text style={styles.label}>Nova senha</Text>
-                <PasswordInput value={next} onChangeText={setNext} placeholder="Crie uma nova senha" />
+                <Text style={styles.label}>{t('Senha atual')}</Text>
+                <PasswordInput value={current} onChangeText={setCurrent} placeholder={t('Sua senha atual')} />
+                <Text style={styles.label}>{t('Nova senha')}</Text>
+                <PasswordInput value={next} onChangeText={setNext} placeholder={t('Crie uma nova senha')} />
                 <View style={styles.rules}>
                   {rules.map((rule) => (
                     <View key={rule.text} style={styles.ruleRow}>
-                      <Feather name={rule.ok ? 'check-circle' : 'circle'} size={14} color={rule.ok ? C.success : '#A7B1C2'} />
-                      <Text style={[styles.ruleText, rule.ok && { color: C.success }]}>{rule.text}</Text>
+                      <Feather name={rule.ok ? 'check-circle' : 'circle'} size={14} color={cor(rule.ok ? C.success : '#A7B1C2')} />
+                      <Text style={[styles.ruleText, rule.ok && ajustarEstilo({ color: C.success })]}>{t(rule.text)}</Text>
                     </View>
                   ))}
                 </View>
-                <Text style={styles.label}>Confirmar nova senha</Text>
-                <PasswordInput value={confirm} onChangeText={setConfirm} placeholder="Repita a nova senha" />
-                {!!confirm && confirm !== next && <Text style={styles.errorText}>As senhas não são iguais.</Text>}
+                <Text style={styles.label}>{t('Confirmar nova senha')}</Text>
+                <PasswordInput value={confirm} onChangeText={setConfirm} placeholder={t('Repita a nova senha')} />
+                {!!confirm && confirm !== next && <Text style={styles.errorText}>{t('As senhas não são iguais.')}</Text>}
               </View>
               <TouchableOpacity style={styles.primaryButton} onPress={savePassword} activeOpacity={0.85}>
-                <Text style={styles.primaryButtonText}>Salvar nova senha</Text>
+                <Text style={styles.primaryButtonText}>{t('Salvar nova senha')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -194,27 +196,28 @@ export default function PrivateSecurityScreen({
             <>
               <View style={[styles.card, styles.form, styles.dangerCard]}>
                 <View style={styles.deleteIcon}>
-                  <Feather name="alert-triangle" size={24} color={C.danger} />
+                  <Feather name="alert-triangle" size={24} color={cor(C.danger)} />
                 </View>
-                <Text style={styles.deleteTitle}>Excluir sua conta?</Text>
+                <Text style={styles.deleteTitle}>{t('Excluir sua conta?')}</Text>
                 <Text style={styles.deleteText}>
-                  Seus planos são cancelados e todos os dados são apagados: pets, agendamentos, cartões e histórico. Isso não pode ser desfeito.
+                  
+                  {t('Seus planos são cancelados e todos os dados são apagados: pets, agendamentos, cartões e histórico. Isso não pode ser desfeito.')}
                 </Text>
-                <Text style={styles.label}>Confirme com sua senha</Text>
-                <PasswordInput value={deletePassword} onChangeText={setDeletePassword} placeholder="Sua senha" />
+                <Text style={styles.label}>{t('Confirme com sua senha')}</Text>
+                <PasswordInput value={deletePassword} onChangeText={setDeletePassword} placeholder={t('Sua senha')} />
               </View>
               <TouchableOpacity style={styles.dangerButton} onPress={deleteAccount} activeOpacity={0.85}>
-                <Text style={styles.primaryButtonText}>Excluir minha conta</Text>
+                <Text style={styles.primaryButtonText}>{t('Excluir minha conta')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.textButton} onPress={goMain}>
-                <Text style={styles.linkText}>Cancelar</Text>
+                <Text style={styles.linkText}>{t('Cancelar')}</Text>
               </TouchableOpacity>
             </>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Toast message={toast} onHide={() => setToast('')} />
+      <Toast message={t(toast)} onHide={() => setToast('')} />
 
       {mode === 'main' && (
         <PrivateBottomNav
@@ -229,7 +232,7 @@ export default function PrivateSecurityScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
   sectionTitle: { fontSize: 15, fontFamily: F.bold, color: C.navy, marginTop: 22, marginBottom: 9 },

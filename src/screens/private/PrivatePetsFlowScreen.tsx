@@ -20,12 +20,16 @@ import * as ImagePicker from 'expo-image-picker';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PrivateHeader from '../../components/PrivateHeader';
 import PetAvatar, { getSpeciesIcon } from '../../components/PetAvatar';
+import Paginacao, { ITENS_POR_PAGINA } from '../../components/Paginacao';
+import AbasMeusPets from '../../components/AbasMeusPets';
 import { theme } from '../../theme/privateTheme';
 import { PLAN_NAMES, PLAN_COVERAGE, SERVICES, getPlanId } from '../../data/planCoverage';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
 import { Icon, IconMC } from '../../components/AppIcon';
 import ProntuarioModal from '../../components/ProntuarioModal';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 export interface Pet {
   id: string;
   name: string;
@@ -157,15 +161,15 @@ function BounceChip({
   const activeText = tone === 'blue' ? '#FFFFFF' : theme.colors.warning;
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }}>
+    <Animated.View style={ajustarEstilo({ transform: [{ scale }] })}>
       <TouchableOpacity
         style={[styles.chip, selected && activeStyle]}
         onPress={handlePress}
         activeOpacity={0.85}
       >
-        <Feather name={icon} size={13} color={selected ? activeText : theme.colors.textSecondary} />
-        <Text style={[styles.chipText, selected && { color: activeText, fontFamily: theme.fonts.bold }]}>
-          {label}
+        <Feather name={icon} size={13} color={cor(selected ? activeText : theme.colors.textSecondary)} />
+        <Text style={[styles.chipText, selected && ajustarEstilo({ color: activeText, fontFamily: theme.fonts.bold })]}>
+          {t(label)}
         </Text>
       </TouchableOpacity>
     </Animated.View>
@@ -177,10 +181,10 @@ function InfoRow({ icon, label, value, last }: { icon: React.ComponentProps<type
   return (
     <View style={[styles.infoRow, !last && styles.infoRowDivider]}>
       <View style={styles.infoRowIcon}>
-        <Icon name={icon} size={15} color={theme.colors.primary} />
+        <Icon name={icon} size={15} color={cor(theme.colors.primary)} />
       </View>
-      <Text style={styles.infoRowLabel}>{label}</Text>
-      <Text style={styles.infoRowValue} numberOfLines={2}>{value}</Text>
+      <Text style={styles.infoRowLabel}>{t(label)}</Text>
+      <Text style={styles.infoRowValue} numberOfLines={2}>{t(value)}</Text>
     </View>
   );
 }
@@ -188,8 +192,8 @@ function InfoRow({ icon, label, value, last }: { icon: React.ComponentProps<type
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+      <Text style={styles.detailLabel}>{t(label)}</Text>
+      <Text style={styles.detailValue}>{t(value)}</Text>
     </View>
   );
 }
@@ -213,6 +217,8 @@ export default function PrivatePetsFlowScreen({
 
   const [profileTab, setProfileTab] = useState<ProfileTab>('sobre');
   const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
+  const [paginaPets, setPaginaPets] = useState(1);
+  const [paginaHist, setPaginaHist] = useState(1);
   const [editingPetId, setEditingPetId] = useState<string | null>(null);
 
   const [petImage, setPetImage] = useState<string | null>(null);
@@ -275,6 +281,7 @@ export default function PrivatePetsFlowScreen({
   const startEditingPet = (pet: Pet) => {
     setEditingPetId(pet.id);
     setSelectedPet(pet);
+    setPaginaHist(1);
     setPetImage(pet.avatar);
     setPetName(pet.name);
     setPetSpecies(pet.species);
@@ -297,8 +304,8 @@ export default function PrivatePetsFlowScreen({
 
       if (!permission.granted) {
         Alert.alert(
-          'Permissão necessária',
-          'Precisamos de acesso à galeria para selecionar a foto do pet.',
+          t('Permissão necessária'),
+          t('Precisamos de acesso à galeria para selecionar a foto do pet.'),
         );
         return;
       }
@@ -314,7 +321,7 @@ export default function PrivatePetsFlowScreen({
         setPetImage(result.assets[0].uri);
       }
     } catch {
-      Alert.alert('Erro', 'Não foi possível abrir a galeria.');
+      Alert.alert(t('Erro'), t('Não foi possível abrir a galeria.'));
     }
   };
 
@@ -346,7 +353,7 @@ export default function PrivatePetsFlowScreen({
 
   const validateStep1 = () => {
     if (!petName.trim()) {
-      Alert.alert('Campo obrigatório', 'Informe o nome do seu pet.');
+      Alert.alert(t('Campo obrigatório'), t('Informe o nome do seu pet.'));
       return false;
     }
 
@@ -355,7 +362,7 @@ export default function PrivatePetsFlowScreen({
 
   const validateStep2 = () => {
     if (!petAge.trim() || Number(petAge) === 0) {
-      Alert.alert('Campo obrigatório', 'Informe a idade aproximada do pet.');
+      Alert.alert(t('Campo obrigatório'), t('Informe a idade aproximada do pet.'));
       return false;
     }
 
@@ -440,23 +447,23 @@ export default function PrivatePetsFlowScreen({
   const requestDeletePet = (pet: Pet) => {
     if (pet.hasActivePlan) {
       Alert.alert(
-        'Não é possível excluir',
-        'Este pet possui um plano ativo. Para excluí-lo, solicite o cancelamento do plano primeiro.',
-        [{ text: 'Entendi', style: 'cancel' }],
+        t('Não é possível excluir'),
+        t('Este pet possui um plano ativo. Para excluí-lo, solicite o cancelamento do plano primeiro.'),
+        [{ text: t('Entendi'), style: 'cancel' }],
       );
       return;
     }
 
     Alert.alert(
-      'Excluir pet',
-      `Tem certeza de que deseja excluir ${pet.name}? Essa ação não poderá ser desfeita.`,
+      t('Excluir pet'),
+      t(`Tem certeza de que deseja excluir ${pet.name}? Essa ação não poderá ser desfeita.`),
       [
         {
-          text: 'Cancelar',
+          text: t('Cancelar'),
           style: 'cancel',
         },
         {
-          text: 'Excluir',
+          text: t('Excluir'),
           style: 'destructive',
           onPress: () => {
             onPetsChange((previous) =>
@@ -482,11 +489,11 @@ export default function PrivatePetsFlowScreen({
       return (
         <Image
           source={{ uri: pet.avatar }}
-          style={{
+          style={ajustarEstilo({
             width: size,
             height: size,
             borderRadius: size / 4,
-          }}
+          })}
         />
       );
     }
@@ -495,14 +502,14 @@ export default function PrivatePetsFlowScreen({
       <View
         style={[
           styles.petAvatarFallback,
-          {
+          ajustarEstilo({
             width: size,
             height: size,
             borderRadius: size / 4,
-          },
+          }),
         ]}
       >
-        <IconMC name={getSpeciesIcon(pet.species)} size={size * 0.48} color="#183C98" />
+        <IconMC name={getSpeciesIcon(pet.species)} size={size * 0.48} color={cor('#183C98')} />
       </View>
     );
   };
@@ -517,9 +524,9 @@ export default function PrivatePetsFlowScreen({
       activeOpacity={0.75}
       onPress={onPress}
     >
-      <Icon name={icon} size={19} color="#183C98" />
-      <Text style={styles.menuButtonText}>{title}</Text>
-      <Icon name="chevron-forward" size={18} color="#94A3B8" />
+      <Icon name={icon} size={19} color={cor('#183C98')} />
+      <Text style={styles.menuButtonText}>{t(title)}</Text>
+      <Icon name="chevron-forward" size={18} color={cor('#94A3B8')} />
     </TouchableOpacity>
   );
 
@@ -527,32 +534,33 @@ export default function PrivatePetsFlowScreen({
     <SafeAreaView style={styles.container}>
       <PrivateHeader
         title={
-          mode === 'profile'
+          t(mode === 'profile'
             ? 'Perfil Pet'
             : mode === 'step1' || mode === 'step2' || mode === 'step3'
               ? editingPetId
                 ? 'Editar pet'
                 : 'Adicionar pet'
-              : 'Meus Pets'
+              : 'Meus Pets')
         }
         onBack={handleBack}
         right={
           mode === 'list' ? (
             <TouchableOpacity onPress={startNewPet} activeOpacity={0.7}>
-              <Feather name="plus" size={23} color={theme.colors.primary} />
+              <Feather name="plus" size={23} color={cor(theme.colors.primary)} />
             </TouchableOpacity>
           ) : mode === 'profile' && selectedPet ? (
             <TouchableOpacity
               onPress={() => setMenuPetAberto(true)}
               activeOpacity={0.7}
               style={styles.maisBotao}
-              accessibilityLabel="Mais opções"
+              accessibilityLabel={t('Mais opções')}
             >
-              <Feather name="more-vertical" size={21} color={theme.colors.primary} />
+              <Feather name="more-vertical" size={21} color={cor(theme.colors.primary)} />
             </TouchableOpacity>
           ) : undefined
         }
       />
+      {(mode === 'list' || mode === 'empty') && <AbasMeusPets atual="pets" />}
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -561,20 +569,21 @@ export default function PrivatePetsFlowScreen({
         {mode === 'empty' && (
           <View style={[styles.v2Card, styles.v2EmptyCard]}>
             <PetAvatar size={72} />
-            <Text style={styles.v2EmptyTitle}>Cadastre seu primeiro pet</Text>
+            <Text style={styles.v2EmptyTitle}>{t('Cadastre seu primeiro pet')}</Text>
             <Text style={styles.v2EmptyText}>
-              Leva menos de 1 minuto. Depois você escolhe um plano para ele.
+              
+              {t('Leva menos de 1 minuto. Depois você escolhe um plano para ele.')}
             </Text>
             <TouchableOpacity style={styles.v2PrimaryButton} onPress={startNewPet} activeOpacity={0.85}>
-              <Feather name="plus" size={17} color="#FFFFFF" />
-              <Text style={styles.v2PrimaryButtonText}>Adicionar pet</Text>
+              <Feather name="plus" size={17} color={cor('#FFFFFF')} />
+              <Text style={styles.v2PrimaryButtonText}>{t('Adicionar pet')}</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {mode === 'empty' && (
           <>
-            <Text style={styles.v2SectionTitle}>Por que cadastrar?</Text>
+            <Text style={styles.v2SectionTitle}>{t('Por que cadastrar?')}</Text>
             <View style={[styles.v2Card, styles.v2ListCard]}>
               {[
                 { icon: 'award' as const, text: 'Contratar um plano para ele' },
@@ -582,8 +591,8 @@ export default function PrivatePetsFlowScreen({
                 { icon: 'shield' as const, text: 'Carteira de vacinação digital' },
               ].map((item, index) => (
                 <View key={item.text} style={[styles.v2ReasonRow, index < 2 && styles.v2Divider]}>
-                  <Feather name={item.icon} size={17} color={theme.colors.primary} />
-                  <Text style={styles.v2ReasonText}>{item.text}</Text>
+                  <Feather name={item.icon} size={17} color={cor(theme.colors.primary)} />
+                  <Text style={styles.v2ReasonText}>{t(item.text)}</Text>
                 </View>
               ))}
             </View>
@@ -593,10 +602,10 @@ export default function PrivatePetsFlowScreen({
         {mode === 'list' && (
           <>
             <Text style={styles.v2Count}>
-              {pets.length} {pets.length === 1 ? 'pet cadastrado' : 'pets cadastrados'}
+              {t(pets.length)} {t(pets.length === 1 ? 'pet cadastrado' : 'pets cadastrados')}
             </Text>
 
-            {pets.map((pet) => {
+            {pets.slice((Math.min(paginaPets, Math.ceil(pets.length / ITENS_POR_PAGINA) || 1) - 1) * ITENS_POR_PAGINA, Math.min(paginaPets, Math.ceil(pets.length / ITENS_POR_PAGINA) || 1) * ITENS_POR_PAGINA).map((pet) => {
               const planId = pet.hasActivePlan ? getPlanId(pet.plan) : null;
               const details = [pet.breed, pet.age, pet.gender].filter(Boolean).join(' · ');
 
@@ -605,14 +614,14 @@ export default function PrivatePetsFlowScreen({
                   <View style={styles.v2PetTop}>
                     <PetAvatar species={pet.species} avatar={pet.avatar} size={50} />
                     <View style={styles.v2PetInfo}>
-                      <Text style={styles.v2PetName}>{pet.name}</Text>
+                      <Text style={styles.v2PetName}>{t(pet.name)}</Text>
                       <Text style={styles.v2PetDetails} numberOfLines={1}>
-                        {details || pet.species}
+                        {t(details || pet.species)}
                       </Text>
                     </View>
                     <View style={[styles.v2Badge, planId ? styles.v2BadgeActive : styles.v2BadgeNoPlan]}>
-                      <Text style={[styles.v2BadgeText, { color: planId ? theme.colors.success : theme.colors.warning }]}>
-                        {planId ? PLAN_NAMES[planId].replace('Plano ', '') : 'Sem plano'}
+                      <Text style={[styles.v2BadgeText, ajustarEstilo({ color: planId ? theme.colors.success : theme.colors.warning })]}>
+                        {t(planId ? PLAN_NAMES[planId].replace('Plano ', '') : 'Sem plano')}
                       </Text>
                     </View>
                   </View>
@@ -624,7 +633,7 @@ export default function PrivatePetsFlowScreen({
                         onPress={() => openPetProfile(pet)}
                         activeOpacity={0.8}
                       >
-                        <Text style={[styles.v2MainActionText, { color: theme.colors.primary }]}>Ver perfil</Text>
+                        <Text style={[styles.v2MainActionText, ajustarEstilo({ color: theme.colors.primary })]}>{t('Ver perfil')}</Text>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
@@ -632,38 +641,39 @@ export default function PrivatePetsFlowScreen({
                         onPress={() => (onContractPlan ? onContractPlan(pet.id) : onNavigateToPlans?.())}
                         activeOpacity={0.85}
                       >
-                        <Text style={styles.v2MainActionText}>Contratar plano</Text>
+                        <Text style={styles.v2MainActionText}>{t('Contratar plano')}</Text>
                       </TouchableOpacity>
                     )}
 
                     {!planId && (
                       <TouchableOpacity style={styles.v2IconButton} onPress={() => openPetProfile(pet)}>
-                        <Feather name="eye" size={17} color={theme.colors.primary} />
+                        <Feather name="eye" size={17} color={cor(theme.colors.primary)} />
                       </TouchableOpacity>
                     )}
 
                     <TouchableOpacity style={styles.v2IconButton} onPress={() => startEditingPet(pet)}>
-                      <Feather name="edit-2" size={16} color={theme.colors.primary} />
+                      <Feather name="edit-2" size={16} color={cor(theme.colors.primary)} />
                     </TouchableOpacity>
 
                     {/* Pet com plano ativo não pode ser excluído (N10) */}
                     {planId ? (
                       <TouchableOpacity style={styles.v2IconButton} onPress={() => requestDeletePet(pet)}>
-                        <Feather name="trash-2" size={16} color="#A7B1C2" />
+                        <Feather name="trash-2" size={16} color={cor('#A7B1C2')} />
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity style={styles.v2IconButton} onPress={() => requestDeletePet(pet)}>
-                        <Feather name="trash-2" size={16} color={theme.colors.danger} />
+                        <Feather name="trash-2" size={16} color={cor(theme.colors.danger)} />
                       </TouchableOpacity>
                     )}
                   </View>
                 </View>
               );
             })}
+            <Paginacao pagina={Math.min(paginaPets, Math.ceil(pets.length / ITENS_POR_PAGINA) || 1)} total={Math.ceil(pets.length / ITENS_POR_PAGINA)} onChange={setPaginaPets} />
 
             <TouchableOpacity style={styles.v2AddCard} onPress={startNewPet} activeOpacity={0.8}>
-              <Feather name="plus" size={17} color={theme.colors.primary} />
-              <Text style={styles.v2AddText}>Adicionar outro pet</Text>
+              <Feather name="plus" size={17} color={cor(theme.colors.primary)} />
+              <Text style={styles.v2AddText}>{t('Adicionar outro pet')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -672,10 +682,11 @@ export default function PrivatePetsFlowScreen({
           <View style={styles.stepHeader}>
             <View style={styles.stepLabelRow}>
               <Text style={styles.stepLabel}>
-                Etapa {mode === 'step1' ? 1 : mode === 'step2' ? 2 : 3} de 3
+                
+                {t('Etapa')} {t(mode === 'step1' ? 1 : mode === 'step2' ? 2 : 3)} {t('de 3')}
               </Text>
               <Text style={styles.stepLabel}>
-                {mode === 'step1' ? 'Identificação' : mode === 'step2' ? 'Características' : 'Sobre o pet'}
+                {t(mode === 'step1' ? 'Identificação' : mode === 'step2' ? 'Características' : 'Sobre o pet')}
               </Text>
             </View>
             <View style={styles.stepBars}>
@@ -698,26 +709,26 @@ export default function PrivatePetsFlowScreen({
               <TouchableOpacity activeOpacity={0.85} onPress={handlePickPetImage}>
                 <PetAvatar species={petSpecies} avatar={petImage} size={84} />
                 <View style={styles.cameraBadge}>
-                  <Feather name="camera" size={13} color="#FFFFFF" />
+                  <Feather name="camera" size={13} color={cor('#FFFFFF')} />
                 </View>
               </TouchableOpacity>
               <Text style={styles.photoText}>
-                {petImage ? 'Toque para trocar a foto' : 'Adicionar foto (opcional)'}
+                {t(petImage ? 'Toque para trocar a foto' : 'Adicionar foto (opcional)')}
               </Text>
             </View>
 
             <View style={styles.formCard}>
-              <Text style={styles.fieldLabel}>Nome</Text>
+              <Text style={styles.fieldLabel}>{t('Nome')}</Text>
               <TextInput
                 style={styles.field}
-                placeholder="Ex.: Lua"
-                placeholderTextColor="#9AA6B8"
+                placeholder={t('Ex.: Lua')}
+                placeholderTextColor={cor('#9AA6B8')}
                 value={petName}
                 onChangeText={setPetName}
                 maxLength={30}
               />
 
-              <Text style={styles.fieldLabel}>Espécie</Text>
+              <Text style={styles.fieldLabel}>{t('Espécie')}</Text>
               <TouchableOpacity
                 style={[styles.field, styles.selectField]}
                 onPress={() => setIsSpeciesModalVisible(true)}
@@ -726,19 +737,20 @@ export default function PrivatePetsFlowScreen({
                 <IconMC
                   name={getSpeciesIcon(petSpecies)}
                   size={18}
-                  color={theme.colors.primary}
+                  color={cor(theme.colors.primary)}
                 />
-                <Text style={styles.selectFieldText}>{petSpecies}</Text>
-                <Feather name="chevron-down" size={18} color={theme.colors.muted} />
+                <Text style={styles.selectFieldText}>{t(petSpecies)}</Text>
+                <Feather name="chevron-down" size={18} color={cor(theme.colors.muted)} />
               </TouchableOpacity>
 
               <Text style={styles.fieldLabel}>
-                Raça <Text style={styles.fieldOptional}>(opcional)</Text>
+                
+                {t('Raça')} <Text style={styles.fieldOptional}>{t('(opcional)')}</Text>
               </Text>
               <TextInput
-                style={[styles.field, { marginBottom: 0 }]}
-                placeholder="Ex.: Golden Retriever ou SRD"
-                placeholderTextColor="#9AA6B8"
+                style={[styles.field, ajustarEstilo({ marginBottom: 0 })]}
+                placeholder={t('Ex.: Golden Retriever ou SRD')}
+                placeholderTextColor={cor('#9AA6B8')}
                 value={petBreed}
                 onChangeText={setPetBreed}
               />
@@ -751,7 +763,7 @@ export default function PrivatePetsFlowScreen({
               }}
               activeOpacity={0.85}
             >
-              <Text style={styles.v2PrimaryButtonText}>Continuar</Text>
+              <Text style={styles.v2PrimaryButtonText}>{t('Continuar')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -759,7 +771,7 @@ export default function PrivatePetsFlowScreen({
         {mode === 'step2' && (
           <>
             <View style={styles.formCard}>
-              <Text style={styles.fieldLabel}>Sexo</Text>
+              <Text style={styles.fieldLabel}>{t('Sexo')}</Text>
               <View style={styles.optionRow}>
                 {genderList.map((gender) => {
                   const selected = petGender === gender;
@@ -773,20 +785,20 @@ export default function PrivatePetsFlowScreen({
                       <IconMC
                         name={gender === 'Fêmea' ? 'gender-female' : 'gender-male'}
                         size={16}
-                        color={selected ? theme.colors.primary : theme.colors.textSecondary}
+                        color={cor(selected ? theme.colors.primary : theme.colors.textSecondary)}
                       />
-                      <Text style={[styles.optionText, selected && styles.optionTextActive]}>{gender}</Text>
+                      <Text style={[styles.optionText, selected && styles.optionTextActive]}>{t(gender)}</Text>
                     </TouchableOpacity>
                   );
                 })}
               </View>
 
-              <Text style={styles.fieldLabel}>Idade aproximada</Text>
+              <Text style={styles.fieldLabel}>{t('Idade aproximada')}</Text>
               <View style={styles.ageRow}>
                 <TextInput
                   style={[styles.field, styles.ageInput]}
-                  placeholder={ageUnit === 'anos' ? 'Ex.: 4' : 'Ex.: 6'}
-                  placeholderTextColor="#9AA6B8"
+                  placeholder={t(ageUnit === 'anos' ? 'Ex.: 4' : 'Ex.: 6')}
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="number-pad"
                   value={petAge}
                   onChangeText={(text) => setPetAge(text.replace(/[^0-9]/g, '').slice(0, 2))}
@@ -799,25 +811,26 @@ export default function PrivatePetsFlowScreen({
                       style={[styles.unitOption, ageUnit === unit && styles.unitOptionActive]}
                       onPress={() => setAgeUnit(unit)}
                     >
-                      <Text style={[styles.unitText, ageUnit === unit && styles.unitTextActive]}>{unit}</Text>
+                      <Text style={[styles.unitText, ageUnit === unit && styles.unitTextActive]}>{t(unit)}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
               </View>
 
               <Text style={styles.fieldLabel}>
-                Peso <Text style={styles.fieldOptional}>(opcional)</Text>
+                
+                {t('Peso')} <Text style={styles.fieldOptional}>{t('(opcional)')}</Text>
               </Text>
               <View style={[styles.field, styles.weightField]}>
                 <TextInput
                   style={styles.weightInput}
-                  placeholder="Ex.: 28,5"
-                  placeholderTextColor="#9AA6B8"
+                  placeholder={t('Ex.: 28,5')}
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="decimal-pad"
                   value={petWeight}
                   onChangeText={(text) => setPetWeight(sanitizeWeight(text))}
                 />
-                <Text style={styles.weightUnit}>kg</Text>
+                <Text style={styles.weightUnit}>{t('kg')}</Text>
               </View>
             </View>
 
@@ -828,7 +841,7 @@ export default function PrivatePetsFlowScreen({
               }}
               activeOpacity={0.85}
             >
-              <Text style={styles.v2PrimaryButtonText}>Continuar</Text>
+              <Text style={styles.v2PrimaryButtonText}>{t('Continuar')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -836,24 +849,25 @@ export default function PrivatePetsFlowScreen({
         {mode === 'step3' && (
           <>
             <View style={styles.aboutHeader}>
-              <Animated.View style={{ transform: [{ rotate: wiggle(avatarWiggle) }] }}>
+              <Animated.View style={ajustarEstilo({ transform: [{ rotate: wiggle(avatarWiggle) }] })}>
                 <PetAvatar species={petSpecies} avatar={petImage} size={50} />
               </Animated.View>
-              <View style={{ flex: 1 }}>
+              <View style={ajustarEstilo({ flex: 1 })}>
                 <Text style={styles.aboutTitle}>
-                  Conta pra gente sobre {petGender === 'Macho' ? 'o' : 'a'} {petName.trim() || 'seu pet'}
+                  
+                  {t('Conta pra gente sobre')} {t(petGender === 'Macho' ? 'o' : 'a')} {t(petName.trim() || 'seu pet')}
                 </Text>
-                <Text style={styles.aboutSubtitle}>Tudo opcional, toque para marcar</Text>
+                <Text style={styles.aboutSubtitle}>{t('Tudo opcional, toque para marcar')}</Text>
               </View>
             </View>
 
             <View style={styles.formCard}>
-              <Text style={styles.fieldLabel}>{petGender === 'Macho' ? 'Jeitinho dele' : 'Jeitinho dela'}</Text>
+              <Text style={styles.fieldLabel}>{t(petGender === 'Macho' ? 'Jeitinho dele' : 'Jeitinho dela')}</Text>
               <View style={styles.chipWrap}>
                 {PET_TRAITS.map((trait) => (
                   <BounceChip
                     key={trait.id}
-                    label={petGender === 'Macho' ? trait.male : trait.female}
+                    label={t(petGender === 'Macho' ? trait.male : trait.female)}
                     icon={trait.icon}
                     selected={petTraits.includes(trait.id)}
                     onPress={() => toggleItem(petTraits, setPetTraits, trait.id)}
@@ -861,12 +875,12 @@ export default function PrivatePetsFlowScreen({
                 ))}
               </View>
 
-              <Text style={styles.fieldLabel}>{petGender === 'Macho' ? 'Ele adora' : 'Ela adora'}</Text>
+              <Text style={styles.fieldLabel}>{t(petGender === 'Macho' ? 'Ele adora' : 'Ela adora')}</Text>
               <View style={styles.chipWrap}>
                 {PET_LOVES.map((love) => (
                   <BounceChip
                     key={love.id}
-                    label={love.label}
+                    label={t(love.label)}
                     icon={love.icon}
                     tone="orange"
                     selected={petLoves.includes(love.id)}
@@ -875,18 +889,18 @@ export default function PrivatePetsFlowScreen({
                 ))}
               </View>
 
-              <Text style={styles.fieldLabel}>Algo mais?</Text>
+              <Text style={styles.fieldLabel}>{t('Algo mais?')}</Text>
               <TextInput
                 style={[styles.field, styles.bioField]}
-                placeholder="Ex.: tem medo de trovão, não gosta de banho..."
-                placeholderTextColor="#9AA6B8"
+                placeholder={t('Ex.: tem medo de trovão, não gosta de banho...')}
+                placeholderTextColor={cor('#9AA6B8')}
                 multiline
                 maxLength={BIO_LIMIT}
                 value={petBio}
                 onChangeText={setPetBio}
               />
               <Text style={styles.bioCounter}>
-                {petBio.length}/{BIO_LIMIT}
+                {t(petBio.length)}/{t(BIO_LIMIT)}
               </Text>
             </View>
 
@@ -897,25 +911,25 @@ export default function PrivatePetsFlowScreen({
                 activeOpacity={0.8}
               >
                 <View style={[styles.checkbox, choosePlanNow && styles.checkboxActive]}>
-                  {choosePlanNow && <Feather name="check" size={14} color="#FFFFFF" />}
+                  {choosePlanNow && <Feather name="check" size={14} color={cor('#FFFFFF')} />}
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.planCheckTitle}>Escolher um plano agora</Text>
-                  <Text style={styles.planCheckText}>Opcional. Dá para contratar depois.</Text>
+                <View style={ajustarEstilo({ flex: 1 })}>
+                  <Text style={styles.planCheckTitle}>{t('Escolher um plano agora')}</Text>
+                  <Text style={styles.planCheckText}>{t('Opcional. Dá para contratar depois.')}</Text>
                 </View>
               </TouchableOpacity>
             )}
 
             <TouchableOpacity style={styles.v2PrimaryButton} onPress={finishWithWiggle} activeOpacity={0.85}>
-              <Animated.View style={{ transform: [{ rotate: wiggle(pawWiggle) }] }}>
-                <IconMC name="paw" size={18} color="#FFFFFF" />
+              <Animated.View style={ajustarEstilo({ transform: [{ rotate: wiggle(pawWiggle) }] })}>
+                <IconMC name="paw" size={18} color={cor('#FFFFFF')} />
               </Animated.View>
               <Text style={styles.v2PrimaryButtonText}>
-                {editingPetId
+                {t(editingPetId
                   ? 'Salvar alterações'
                   : choosePlanNow
                     ? 'Concluir e ver planos'
-                    : 'Concluir cadastro'}
+                    : 'Concluir cadastro')}
               </Text>
             </TouchableOpacity>
           </>
@@ -932,14 +946,14 @@ export default function PrivatePetsFlowScreen({
             {/* Cabeçalho */}
             <View style={styles.profilePetHeader}>
               {renderPetAvatar(selectedPet, 92)}
-              <Text style={styles.profilePetName}>{selectedPet.name}</Text>
+              <Text style={styles.profilePetName}>{t(selectedPet.name)}</Text>
               <Text style={styles.profilePetSubtitle}>
-                {selectedPet.species} · {selectedPet.breed}
+                {t(selectedPet.species)} · {t(selectedPet.breed)}
               </Text>
               {petPlanId ? (
                 <View style={styles.planPill}>
-                  <IconMC name="crown" size={13} color="#B7791F" />
-                  <Text style={styles.planPillText}>{PLAN_NAMES[petPlanId]}</Text>
+                  <IconMC name="crown" size={13} color={cor('#B7791F')} />
+                  <Text style={styles.planPillText}>{t(PLAN_NAMES[petPlanId])}</Text>
                 </View>
               ) : (
                 <TouchableOpacity
@@ -947,8 +961,8 @@ export default function PrivatePetsFlowScreen({
                   onPress={() => onContractPlan?.(selectedPet.id)}
                   activeOpacity={0.8}
                 >
-                  <IconMC name="crown-outline" size={13} color={T.primary} />
-                  <Text style={[styles.planPillText, { color: T.primary }]}>Sem plano · Contratar</Text>
+                  <IconMC name="crown-outline" size={13} color={cor(T.primary)} />
+                  <Text style={[styles.planPillText, ajustarEstilo({ color: T.primary })]}>{t('Sem plano · Contratar')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -961,9 +975,9 @@ export default function PrivatePetsFlowScreen({
                 { icon: 'barbell-outline' as const, label: 'Peso', value: selectedPet.weight || '—' },
               ].map((stat) => (
                 <View key={stat.label} style={styles.statTile}>
-                  <Icon name={stat.icon} size={17} color={T.primary} />
-                  <Text style={styles.statValue} numberOfLines={1}>{stat.value}</Text>
-                  <Text style={styles.statLabel}>{stat.label}</Text>
+                  <Icon name={stat.icon} size={17} color={cor(T.primary)} />
+                  <Text style={styles.statValue} numberOfLines={1}>{t(stat.value)}</Text>
+                  <Text style={styles.statLabel}>{t(stat.label)}</Text>
                 </View>
               ))}
             </View>
@@ -978,7 +992,7 @@ export default function PrivatePetsFlowScreen({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.profileTabText, profileTab === tab && styles.profileTabTextActive]}>
-                    {tab === 'sobre' ? 'Sobre' : tab === 'saude' ? 'Saúde' : 'Histórico'}
+                    {t(tab === 'sobre' ? 'Sobre' : tab === 'saude' ? 'Saúde' : 'Histórico')}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -987,72 +1001,74 @@ export default function PrivatePetsFlowScreen({
             {profileTab === 'sobre' && (
               <>
                 <View style={styles.detailCard}>
-                  <Text style={styles.detailTitle}>Sobre {selectedPet.name}</Text>
+                  <Text style={styles.detailTitle}>{t('Sobre')} {t(selectedPet.name)}</Text>
                   <Text style={styles.bioText}>
-                    {selectedPet.bio || 'Nenhuma descrição adicionada ainda. Toque em "Editar informações" para contar mais sobre o seu pet.'}
+                    {t(selectedPet.bio || 'Nenhuma descrição adicionada ainda. Toque em "Editar informações" para contar mais sobre o seu pet.')}
                   </Text>
                   {chips && (
-                    <View style={[styles.chipWrap, { marginTop: 12, marginBottom: 0 }]}>
+                    <View style={[styles.chipWrap, ajustarEstilo({ marginTop: 12, marginBottom: 0 })]}>
                       {(selectedPet.traits ?? []).map((id) => (
                         <View key={id} style={[styles.chip, styles.chipBlue]}>
-                          <Text style={[styles.chipText, { color: '#FFFFFF' }]}>{traitLabel(id, selectedPet.gender)}</Text>
+                          <Text style={[styles.chipText, ajustarEstilo({ color: '#FFFFFF' })]}>{t(traitLabel(id, selectedPet.gender))}</Text>
                         </View>
                       ))}
                       {(selectedPet.loves ?? []).map((id) => (
                         <View key={id} style={[styles.chip, styles.chipOrange]}>
-                          <Text style={[styles.chipText, { color: theme.colors.warning }]}>Adora {loveLabel(id).toLowerCase()}</Text>
+                          <Text style={[styles.chipText, ajustarEstilo({ color: theme.colors.warning })]}>{t('Adora')} {t(loveLabel(id).toLowerCase())}</Text>
                         </View>
                       ))}
                     </View>
                   )}
                 </View>
 
-                <View style={[styles.detailCard, { marginTop: 12 }]}>
-                  <Text style={styles.detailTitle}>Informações</Text>
-                  <InfoRow icon="paw-outline" label="Espécie" value={selectedPet.species} />
-                  <InfoRow icon="ribbon-outline" label="Raça" value={selectedPet.breed} />
-                  <InfoRow icon="calendar-outline" label="Idade" value={selectedPet.age || 'Não informada'} />
-                  <InfoRow icon={selectedPet.gender === 'Fêmea' ? 'female' : 'male'} label="Sexo" value={selectedPet.gender || 'Não informado'} />
-                  <InfoRow icon="barbell-outline" label="Peso" value={selectedPet.weight || 'Não informado'} last />
+                <View style={[styles.detailCard, ajustarEstilo({ marginTop: 12 })]}>
+                  <Text style={styles.detailTitle}>{t('Informações')}</Text>
+                  <InfoRow icon="paw-outline" label={t('Espécie')} value={selectedPet.species} />
+                  <InfoRow icon="ribbon-outline" label={t('Raça')} value={selectedPet.breed} />
+                  <InfoRow icon="calendar-outline" label={t('Idade')} value={selectedPet.age || 'Não informada'} />
+                  <InfoRow icon={selectedPet.gender === 'Fêmea' ? 'female' : 'male'} label={t('Sexo')} value={selectedPet.gender || 'Não informado'} />
+                  <InfoRow icon="barbell-outline" label={t('Peso')} value={selectedPet.weight || 'Não informado'} last />
                 </View>
+
               </>
             )}
 
             {profileTab === 'saude' && (
               petPlanId ? (
                 <View style={styles.detailCard}>
-                  <Text style={styles.detailTitle}>Cobertura do {PLAN_NAMES[petPlanId]}</Text>
+                  <Text style={styles.detailTitle}>{t('Cobertura do')} {t(PLAN_NAMES[petPlanId])}</Text>
                   {SERVICES.map((service, index) => {
                     const quota = PLAN_COVERAGE[petPlanId][service.id];
                     return (
                       <View key={service.id} style={[styles.infoRow, index < SERVICES.length - 1 && styles.infoRowDivider]}>
-                        <View style={[styles.infoRowIcon, !quota && { backgroundColor: '#F1F4F9' }]}>
-                          <Icon name={service.icon as any} size={15} color={quota ? T.primary : '#A7B1C2'} />
+                        <View style={[styles.infoRowIcon, !quota && ajustarEstilo({ backgroundColor: '#F1F4F9' })]}>
+                          <Icon name={service.icon as any} size={15} color={cor(quota ? T.primary : '#A7B1C2')} />
                         </View>
-                        <Text style={[styles.infoRowValue, { textAlign: 'left' }, !quota && { color: '#A7B1C2' }]}>{service.name}</Text>
-                        <Text style={[styles.quotaText, !quota && { color: '#A7B1C2' }]}>
-                          {!quota ? 'Não incluso' : quota === 'ilimitado' ? 'Ilimitado' : `${quota}x por mês`}
+                        <Text style={[styles.infoRowValue, ajustarEstilo({ textAlign: 'left' }), !quota && ajustarEstilo({ color: '#A7B1C2' })]}>{t(service.name)}</Text>
+                        <Text style={[styles.quotaText, !quota && ajustarEstilo({ color: '#A7B1C2' })]}>
+                          {t(!quota ? 'Não incluso' : quota === 'ilimitado' ? 'Ilimitado' : `${quota}x por mês`)}
                         </Text>
                       </View>
                     );
                   })}
                   <TouchableOpacity style={styles.inlineButton} onPress={() => onOpenConsultations?.(selectedPet.id)} activeOpacity={0.85}>
-                    <Icon name="calendar-outline" size={16} color="#FFFFFF" />
-                    <Text style={styles.inlineButtonText}>Agendar para {selectedPet.name}</Text>
+                    <Icon name="calendar-outline" size={16} color={cor('#FFFFFF')} />
+                    <Text style={styles.inlineButtonText}>{t('Agendar para')} {t(selectedPet.name)}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={styles.emptyDetailCard}>
                   <View style={styles.emptyIcon}>
-                    <Icon name="heart-outline" size={24} color={T.primary} />
+                    <Icon name="heart-outline" size={24} color={cor(T.primary)} />
                   </View>
-                  <Text style={styles.emptyDetailTitle}>Sem cobertura de saúde</Text>
+                  <Text style={styles.emptyDetailTitle}>{t('Sem cobertura de saúde')}</Text>
                   <Text style={styles.emptyDetailText}>
-                    Com um plano, {selectedPet.name} tem consultas, vacinas e emergência 24h.
+                    
+                    {t('Com um plano,')} {t(selectedPet.name)} {t('tem consultas, vacinas e emergência 24h.')}
                   </Text>
                   <TouchableOpacity style={styles.inlineButton} onPress={() => onContractPlan?.(selectedPet.id)} activeOpacity={0.85}>
-                    <IconMC name="crown-outline" size={16} color="#FFFFFF" />
-                    <Text style={styles.inlineButtonText}>Ver planos</Text>
+                    <IconMC name="crown-outline" size={16} color={cor('#FFFFFF')} />
+                    <Text style={styles.inlineButtonText}>{t('Ver planos')}</Text>
                   </TouchableOpacity>
                 </View>
               )
@@ -1061,41 +1077,43 @@ export default function PrivatePetsFlowScreen({
             {profileTab === 'historico' && (
               petAppointments.length > 0 ? (
                 <View style={styles.detailCard}>
-                  <Text style={styles.detailTitle}>Agendamentos de {selectedPet.name}</Text>
-                  {petAppointments.slice(0, 5).map((item, index, list) => {
+                  <Text style={styles.detailTitle}>{t('Agendamentos de')} {t(selectedPet.name)}</Text>
+                  {petAppointments.slice((paginaHist - 1) * ITENS_POR_PAGINA, paginaHist * ITENS_POR_PAGINA).map((item, index, list) => {
                     const status = APPOINTMENT_STATUS[item.status];
                     return (
                       <View key={item.id} style={[styles.infoRow, index < list.length - 1 && styles.infoRowDivider]}>
                         <View style={styles.infoRowIcon}>
-                          <Icon name="calendar-outline" size={15} color={T.primary} />
+                          <Icon name="calendar-outline" size={15} color={cor(T.primary)} />
                         </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.infoRowValue, { textAlign: 'left' }]} numberOfLines={1}>{item.service}</Text>
-                          <Text style={styles.infoRowLabel}>{brDate(item.date)} às {item.time}</Text>
+                        <View style={ajustarEstilo({ flex: 1 })}>
+                          <Text style={[styles.infoRowValue, ajustarEstilo({ textAlign: 'left' })]} numberOfLines={1}>{t(item.service)}</Text>
+                          <Text style={styles.infoRowLabel}>{t(brDate(item.date))} {t('às')} {t(item.time)}</Text>
                         </View>
-                        <View style={[styles.statusPill, { backgroundColor: status.bg }]}>
-                          <Text style={[styles.statusPillText, { color: status.color }]}>{status.label}</Text>
+                        <View style={[styles.statusPill, ajustarEstilo({ backgroundColor: status.bg })]}>
+                          <Text style={[styles.statusPillText, ajustarEstilo({ color: status.color })]}>{t(status.label)}</Text>
                         </View>
                       </View>
                     );
                   })}
+                  <Paginacao pagina={paginaHist} total={Math.ceil(petAppointments.length / ITENS_POR_PAGINA)} onChange={setPaginaHist} />
                   <TouchableOpacity style={styles.linkButton} onPress={() => onOpenConsultations?.()} activeOpacity={0.7}>
-                    <Text style={styles.linkButtonText}>Ver todos os agendamentos</Text>
-                    <Icon name="chevron-forward" size={15} color={T.primary} />
+                    <Text style={styles.linkButtonText}>{t('Ver todos os agendamentos')}</Text>
+                    <Icon name="chevron-forward" size={15} color={cor(T.primary)} />
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={styles.emptyDetailCard}>
                   <View style={styles.emptyIcon}>
-                    <Icon name="document-text-outline" size={24} color={T.primary} />
+                    <Icon name="document-text-outline" size={24} color={cor(T.primary)} />
                   </View>
-                  <Text style={styles.emptyDetailTitle}>Nenhum agendamento ainda</Text>
+                  <Text style={styles.emptyDetailTitle}>{t('Nenhum agendamento ainda')}</Text>
                   <Text style={styles.emptyDetailText}>
-                    As consultas e serviços de {selectedPet.name} vão aparecer aqui.
+                    
+                    {t('As consultas e serviços de')} {t(selectedPet.name)} {t('vão aparecer aqui.')}
                   </Text>
                   <TouchableOpacity style={styles.inlineButton} onPress={() => onOpenConsultations?.(selectedPet.id)} activeOpacity={0.85}>
-                    <Icon name="calendar-outline" size={16} color="#FFFFFF" />
-                    <Text style={styles.inlineButtonText}>Agendar agora</Text>
+                    <Icon name="calendar-outline" size={16} color={cor('#FFFFFF')} />
+                    <Text style={styles.inlineButtonText}>{t('Agendar agora')}</Text>
                   </TouchableOpacity>
                 </View>
               )
@@ -1111,7 +1129,7 @@ export default function PrivatePetsFlowScreen({
         <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={() => setMenuPetAberto(false)}>
           <TouchableOpacity activeOpacity={1} style={styles.sheet}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>{selectedPet?.name}</Text>
+            <Text style={styles.sheetTitle}>{t(selectedPet?.name)}</Text>
             <TouchableOpacity
               style={styles.menuOpcao}
               activeOpacity={0.8}
@@ -1120,14 +1138,14 @@ export default function PrivatePetsFlowScreen({
                 setProntuarioAberto(true);
               }}
             >
-              <View style={[styles.menuOpcaoIcone, { backgroundColor: T.primarySoft }]}>
-                <Feather name="file-text" size={19} color={T.primary} />
+              <View style={[styles.menuOpcaoIcone, ajustarEstilo({ backgroundColor: T.primarySoft })]}>
+                <Feather name="file-text" size={19} color={cor(T.primary)} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuOpcaoTitulo}>Ver prontuário completo</Text>
-                <Text style={styles.menuOpcaoTexto}>Anotações do veterinário e PDF</Text>
+              <View style={ajustarEstilo({ flex: 1 })}>
+                <Text style={styles.menuOpcaoTitulo}>{t('Ver prontuário completo')}</Text>
+                <Text style={styles.menuOpcaoTexto}>{t('Anotações do veterinário e PDF')}</Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#94A3B8" />
+              <Feather name="chevron-right" size={18} color={cor('#94A3B8')} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.menuOpcao}
@@ -1137,14 +1155,14 @@ export default function PrivatePetsFlowScreen({
                 if (selectedPet) startEditingPet(selectedPet);
               }}
             >
-              <View style={[styles.menuOpcaoIcone, { backgroundColor: '#F1ECFD' }]}>
-                <Feather name="edit-2" size={18} color="#6B46C1" />
+              <View style={[styles.menuOpcaoIcone, ajustarEstilo({ backgroundColor: '#F1ECFD' })]}>
+                <Feather name="edit-2" size={18} color={cor('#6B46C1')} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuOpcaoTitulo}>Editar perfil do pet</Text>
-                <Text style={styles.menuOpcaoTexto}>Nome, foto, peso e mais</Text>
+              <View style={ajustarEstilo({ flex: 1 })}>
+                <Text style={styles.menuOpcaoTitulo}>{t('Editar perfil do pet')}</Text>
+                <Text style={styles.menuOpcaoTexto}>{t('Nome, foto, peso e mais')}</Text>
               </View>
-              <Feather name="chevron-right" size={18} color="#94A3B8" />
+              <Feather name="chevron-right" size={18} color={cor('#94A3B8')} />
             </TouchableOpacity>
           </TouchableOpacity>
         </TouchableOpacity>
@@ -1180,7 +1198,7 @@ export default function PrivatePetsFlowScreen({
         >
           <TouchableOpacity activeOpacity={1} style={styles.sheet}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Qual é a espécie?</Text>
+            <Text style={styles.sheetTitle}>{t('Qual é a espécie?')}</Text>
             {speciesList.map((species) => {
               const selected = petSpecies === species;
               return (
@@ -1194,8 +1212,8 @@ export default function PrivatePetsFlowScreen({
                   activeOpacity={0.8}
                 >
                   <PetAvatar species={species} size={36} background={selected ? '#FFFFFF' : theme.colors.primarySoft} />
-                  <Text style={[styles.sheetOptionText, selected && { fontFamily: theme.fonts.bold }]}>{species}</Text>
-                  {selected && <Feather name="check-circle" size={20} color={theme.colors.primary} />}
+                  <Text style={[styles.sheetOptionText, selected && ajustarEstilo({ fontFamily: theme.fonts.bold })]}>{t(species)}</Text>
+                  {selected && <Feather name="check-circle" size={20} color={cor(theme.colors.primary)} />}
                 </TouchableOpacity>
               );
             })}
@@ -1205,15 +1223,15 @@ export default function PrivatePetsFlowScreen({
 
       {!!successMessage && (
         <View style={styles.toastCard}>
-          <Icon name="checkmark-circle" size={19} color="#10B981" />
-          <Text style={styles.toastText}>{successMessage}</Text>
+          <Icon name="checkmark-circle" size={19} color={cor('#10B981')} />
+          <Text style={styles.toastText}>{t(successMessage)}</Text>
         </View>
       )}
 
       {/* A barra some durante o cadastro, para focar em concluir */}
       {(mode === 'list' || mode === 'empty' || mode === 'profile') && (
       <PrivateBottomNav
-        currentRoute="PrivateProfile"
+        currentRoute="PrivatePetsFlow"
         onNavigateToHome={onNavigateToHome}
         onNavigateToExplore={onNavigateToExplore}
         onNavigateToPlans={onNavigateToPlans}
@@ -1228,7 +1246,7 @@ export default function PrivatePetsFlowScreen({
 const T = theme.colors;
 const TF = theme.fonts;
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   // ---- Cadastro de pet ----
   stepHeader: { marginBottom: 16 },
   stepLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 },

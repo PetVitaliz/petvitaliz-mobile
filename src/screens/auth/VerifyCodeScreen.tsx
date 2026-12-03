@@ -13,7 +13,9 @@ import {
 } from 'react-native';
 import { errorMessage, notify } from '../../utils/notify';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface VerifyCodeScreenProps {
   onNavigateToResetPassword?: () => void;
   onVerifyCode?: (code: string) => Promise<void>;
@@ -49,7 +51,7 @@ export default function VerifyCodeScreen({
   const handleVerifyCode = async () => {
     const fullCode = code.join('');
     if (fullCode.length < 6) {
-      Alert.alert('Código incompleto', 'Digite o código completo de 6 dígitos.');
+      Alert.alert(t('Código incompleto'), t('Digite o código completo de 6 dígitos.'));
       return;
     }
     if (onVerifyCode) {
@@ -57,7 +59,7 @@ export default function VerifyCodeScreen({
       try {
         await onVerifyCode(fullCode);
       } catch (error) {
-        notify('Código inválido', errorMessage(error, 'Confira o código e tente novamente.'));
+        notify(t('Código inválido'), t(errorMessage(error, 'Confira o código e tente novamente.')));
         return;
       } finally {
         setLoading(false);
@@ -78,7 +80,7 @@ export default function VerifyCodeScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Icon name="chevron-back" size={26} color="#FFFFFF" />
+          <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
@@ -89,16 +91,17 @@ export default function VerifyCodeScreen({
           />
         </View>
 
-        <Text style={styles.title}>Verifique seu e-mail</Text>
+        <Text style={styles.title}>{t('Verifique seu e-mail')}</Text>
         <Text style={styles.subtitle}>
-          Digite o código que enviamos para o seu e-mail.
+          
+          {t('Digite o código que enviamos para o seu e-mail.')}
         </Text>
       </View>
 
       {/* Card Branco */}
       <View style={styles.card}>
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Código de verificação</Text>
+          <Text style={styles.label}>{t('Código de verificação')}</Text>
           <View style={styles.codeInputsRow}>
             {code.map((digit, index) => (
               <TextInput
@@ -118,11 +121,11 @@ export default function VerifyCodeScreen({
             ))}
           </View>
           <View style={styles.resendCodeRow}>
-            <Text style={styles.mutedText}>Não recebeu o código? </Text>
+            <Text style={styles.mutedText}>{t('Não recebeu o código?')} </Text>
             <TouchableOpacity
-              onPress={() => Alert.alert('Reenviado', 'Um novo código foi enviado.')}
+              onPress={() => Alert.alert(t('Reenviado'), t('Um novo código foi enviado.'))}
             >
-              <Text style={styles.linkText}>Reenviar</Text>
+              <Text style={styles.linkText}>{t('Reenviar')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -133,25 +136,26 @@ export default function VerifyCodeScreen({
           disabled={loading}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryButtonText}>Verificar código</Text>
+          <Text style={styles.primaryButtonText}>{t('Verificar código')}</Text>
         </TouchableOpacity>
 
         <View style={styles.infoCard}>
           <View style={styles.infoIconBadge}>
-            <Icon name="mail-outline" size={22} color="#21479B" />
+            <Icon name="mail-outline" size={22} color={cor('#21479B')} />
           </View>
           <Text style={styles.infoText}>
-            Não encontrou o e-mail? Verifique também a caixa de spam.
+            
+            {t('Não encontrou o e-mail? Verifique também a caixa de spam.')}
           </Text>
         </View>
 
         <View style={styles.footerLinks}>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Termos de Uso</Text>
+            <Text style={styles.legalLink}>{t('Termos de Uso')}</Text>
           </TouchableOpacity>
           <Text style={styles.legalBullet}> • </Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Política de Privacidade</Text>
+            <Text style={styles.legalLink}>{t('Política de Privacidade')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -159,7 +163,7 @@ export default function VerifyCodeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#21479B',

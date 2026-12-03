@@ -11,7 +11,10 @@ import {
 } from 'react-native';
 import BottomNavigation from '../../components/BottomNavigation';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface TermsScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -31,7 +34,7 @@ export default function TermsScreen({
 }: TermsScreenProps) {
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Topo / Header */}
       <View style={styles.header}>
@@ -40,10 +43,10 @@ export default function TermsScreen({
           onPress={onBack || onNavigateToProfile}
           activeOpacity={0.7}
         >
-          <Icon name="chevron-back" size={24} color="#21479B" />
+          <Icon name="chevron-back" size={24} color={cor('#21479B')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Termos de Uso</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>{t('Termos de Uso')}</Text>
+        <View style={ajustarEstilo({ width: 24 })} />
       </View>
 
       <ScrollView
@@ -52,7 +55,7 @@ export default function TermsScreen({
       >
         {/* Índice Card */}
         <View style={styles.indexCard}>
-          <Text style={styles.indexTitle}>Índice</Text>
+          <Text style={styles.indexTitle}>{t('Índice')}</Text>
           {[
             '1. Aceitação dos Termos',
             '2. Sobre o PetVitaliz',
@@ -65,28 +68,30 @@ export default function TermsScreen({
             '9. Lei Aplicável',
             '10. Contato',
           ].map((item, index) => (
-            <Text key={index} style={styles.indexItem}>{item}</Text>
+            <Text key={index} style={styles.indexItem}>{t(item)}</Text>
           ))}
         </View>
 
         {/* Conteúdo Seções */}
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionHeader}>1. Aceitação dos Termos</Text>
+          <Text style={styles.sectionHeader}>{t('1. Aceitação dos Termos')}</Text>
           <Text style={styles.sectionBody}>
-            Ao acessar e utilizar o aplicativo PetVitaliz, você concorda com os presentes Termos de Uso e com todas as condições aqui estabelecidas.
+            
+            {t('Ao acessar e utilizar o aplicativo PetVitaliz, você concorda com os presentes Termos de Uso e com todas as condições aqui estabelecidas.')}
           </Text>
         </View>
 
         <View style={styles.sectionBlock}>
-          <Text style={styles.sectionHeader}>2. Sobre o PetVitaliz</Text>
+          <Text style={styles.sectionHeader}>{t('2. Sobre o PetVitaliz')}</Text>
           <Text style={styles.sectionBody}>
-            O PetVitaliz é uma plataforma que conecta você a serviços de saúde e bem-estar para o seu pet, oferecendo planos e benefícios exclusivos.
+            
+            {t('O PetVitaliz é uma plataforma que conecta você a serviços de saúde e bem-estar para o seu pet, oferecendo planos e benefícios exclusivos.')}
           </Text>
         </View>
 
         <TouchableOpacity style={styles.moreButton} activeOpacity={0.8}>
-          <Text style={styles.moreButtonText}>Ver todos os termos</Text>
-          <Icon name="chevron-down" size={16} color="#21479B" />
+          <Text style={styles.moreButtonText}>{t('Ver todos os termos')}</Text>
+          <Icon name="chevron-down" size={16} color={cor('#21479B')} />
         </TouchableOpacity>
       </ScrollView>
 
@@ -103,7 +108,7 @@ export default function TermsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 8 : 12,
@@ -115,7 +120,7 @@ const styles = StyleSheet.create({
   },
   backButton: { padding: 4 },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#21479B' },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 130 },
   indexCard: {
     borderWidth: 1,
     borderColor: '#E2E8F0',

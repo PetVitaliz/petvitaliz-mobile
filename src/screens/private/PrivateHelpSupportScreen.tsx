@@ -18,7 +18,9 @@ import PrivateBottomNav from '../../components/PrivateBottomNav';
 import PrivateHeader from '../../components/PrivateHeader';
 import { theme } from '../../theme/privateTheme';
 import { IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 // Número do WhatsApp do atendimento (DDI + DDD + número, só dígitos).
 // TROQUE pelo número real da PetVitaliz.
 const WHATSAPP_NUMBER = '5511999999999';
@@ -158,13 +160,13 @@ export default function PrivateHelpSupportScreen({
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert('WhatsApp', 'Não foi possível abrir o WhatsApp agora. Tente novamente.');
+      Alert.alert(t('WhatsApp'), t('Não foi possível abrir o WhatsApp agora. Tente novamente.'));
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Ajuda e suporte" onBack={onBack} />
+      <PrivateHeader title={t('Ajuda e suporte')} onBack={onBack} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -174,15 +176,15 @@ export default function PrivateHelpSupportScreen({
         {/* Topo: busca e WhatsApp */}
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
-          <Text style={styles.heroTitle}>Como podemos ajudar?</Text>
-          <Text style={styles.heroSubtitle}>Atendimento todos os dias, 24h.</Text>
+          <Text style={styles.heroTitle}>{t('Como podemos ajudar?')}</Text>
+          <Text style={styles.heroSubtitle}>{t('Atendimento todos os dias, 24h.')}</Text>
 
           <View style={styles.searchBox}>
-            <Feather name="search" size={16} color="#9AA6B8" />
+            <Feather name="search" size={16} color={cor('#9AA6B8')} />
             <TextInput
               style={styles.searchInput}
-              placeholder="Buscar uma dúvida"
-              placeholderTextColor="#9AA6B8"
+              placeholder={t('Buscar uma dúvida')}
+              placeholderTextColor={cor('#9AA6B8')}
               value={search}
               onChangeText={(text) => {
                 setSearch(text);
@@ -191,19 +193,19 @@ export default function PrivateHelpSupportScreen({
             />
             {!!search && (
               <TouchableOpacity onPress={() => setSearch('')}>
-                <Feather name="x" size={16} color="#9AA6B8" />
+                <Feather name="x" size={16} color={cor('#9AA6B8')} />
               </TouchableOpacity>
             )}
           </View>
 
           <TouchableOpacity style={styles.whatsButton} onPress={openWhatsApp} activeOpacity={0.85}>
-            <IconMC name="whatsapp" size={18} color={C.navy} />
-            <Text style={styles.whatsText}>Falar no WhatsApp</Text>
+            <IconMC name="whatsapp" size={18} color="#183B72" />
+            <Text style={styles.whatsText}>{t('Falar no WhatsApp')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Assuntos */}
-        <Text style={styles.sectionTitle}>Assuntos</Text>
+        <Text style={styles.sectionTitle}>{t('Assuntos')}</Text>
         <View style={styles.grid}>
           {CATEGORIES.map((item) => {
             const active = category === item.id;
@@ -218,10 +220,10 @@ export default function PrivateHelpSupportScreen({
                 activeOpacity={0.8}
               >
                 <View style={[styles.categoryIcon, active && styles.categoryIconActive]}>
-                  <Feather name={item.icon} size={15} color={active ? '#FFFFFF' : C.primary} />
+                  <Feather name={item.icon} size={15} color={cor(active ? '#FFFFFF' : C.primary)} />
                 </View>
-                <Text style={[styles.categoryText, active && { color: '#FFFFFF' }]} numberOfLines={1}>
-                  {item.label}
+                <Text style={[styles.categoryText, active && ajustarEstilo({ color: '#FFFFFF' })]} numberOfLines={1}>
+                  {t(item.label)}
                 </Text>
               </TouchableOpacity>
             );
@@ -229,12 +231,12 @@ export default function PrivateHelpSupportScreen({
         </View>
 
         {/* Perguntas frequentes */}
-        <Text style={styles.sectionTitle}>Perguntas frequentes</Text>
+        <Text style={styles.sectionTitle}>{t('Perguntas frequentes')}</Text>
         <View style={styles.faqCard}>
           {visibleFaq.length === 0 ? (
             <View style={styles.emptyFaq}>
-              <Text style={styles.emptyTitle}>Não achamos essa dúvida</Text>
-              <Text style={styles.emptyText}>Fale com a gente pelo WhatsApp que respondemos rapidinho.</Text>
+              <Text style={styles.emptyTitle}>{t('Não achamos essa dúvida')}</Text>
+              <Text style={styles.emptyText}>{t('Fale com a gente pelo WhatsApp que respondemos rapidinho.')}</Text>
             </View>
           ) : (
             visibleFaq.map((item, index) => {
@@ -247,10 +249,10 @@ export default function PrivateHelpSupportScreen({
                   activeOpacity={0.75}
                 >
                   <View style={styles.faqRow}>
-                    <Text style={styles.faqQuestion}>{item.question}</Text>
-                    <Feather name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.muted} />
+                    <Text style={styles.faqQuestion}>{t(item.question)}</Text>
+                    <Feather name={open ? 'chevron-up' : 'chevron-down'} size={18} color={cor(C.muted)} />
                   </View>
-                  {open && <Text style={styles.faqAnswer}>{item.answer}</Text>}
+                  {open && <Text style={styles.faqAnswer}>{t(item.answer)}</Text>}
                 </TouchableOpacity>
               );
             })
@@ -258,8 +260,8 @@ export default function PrivateHelpSupportScreen({
         </View>
 
         <TouchableOpacity style={styles.termsLink} onPress={onNavigateToTerms} activeOpacity={0.7}>
-          <Feather name="file-text" size={15} color={C.primary} />
-          <Text style={styles.termsText}>Termos de uso e privacidade</Text>
+          <Feather name="file-text" size={15} color={cor(C.primary)} />
+          <Text style={styles.termsText}>{t('Termos de uso e privacidade')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -274,7 +276,7 @@ export default function PrivateHelpSupportScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
 
@@ -355,4 +357,4 @@ const styles = StyleSheet.create({
 
   termsLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 18 },
   termsText: { fontSize: 13, fontFamily: F.bold, color: C.primary },
-});
+}, ['whatsText']);

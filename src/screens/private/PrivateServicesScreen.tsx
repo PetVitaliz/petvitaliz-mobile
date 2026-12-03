@@ -26,7 +26,10 @@ import {
   type ServiceId,
 } from '../../data/planCoverage';
 import { Icon, IconMC } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface PrivateServicesScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -78,32 +81,33 @@ export default function PrivateServicesScreen({
       <Image source={{ uri: pet.avatar }} style={styles.petAvatar} />
     ) : (
       <View style={styles.petAvatarPlaceholder}>
-        <IconMC name={getSpeciesIcon(pet.species)} size={24} color="#183C98" />
+        <IconMC name={getSpeciesIcon(pet.species)} size={24} color={cor('#183C98')} />
       </View>
     );
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={onBack}>
-          <Icon name="chevron-back" size={24} color="#183C98" />
+          <Icon name="chevron-back" size={24} color={cor('#183C98')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Serviços</Text>
-        <View style={{ width: 30 }} />
+        <Text style={styles.headerTitle}>{t('Serviços')}</Text>
+        <View style={ajustarEstilo({ width: 30 })} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {pets.length === 0 ? (
           <View style={styles.noPetCard}>
-            <Icon name="paw-outline" size={30} color="#183C98" />
-            <Text style={styles.emptyTitle}>Nenhum pet cadastrado</Text>
+            <Icon name="paw-outline" size={30} color={cor('#183C98')} />
+            <Text style={styles.emptyTitle}>{t('Nenhum pet cadastrado')}</Text>
             <Text style={styles.emptyDescription}>
-              Cadastre um pet para ver os serviços disponíveis no plano dele.
+              
+              {t('Cadastre um pet para ver os serviços disponíveis no plano dele.')}
             </Text>
             <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToAddPet}>
-              <Text style={styles.primaryButtonText}>Adicionar pet</Text>
+              <Text style={styles.primaryButtonText}>{t('Adicionar pet')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -117,19 +121,19 @@ export default function PrivateServicesScreen({
             >
               {selectedPet && renderPetAvatar(selectedPet)}
               <View style={styles.petInfo}>
-                <Text style={styles.petName}>{selectedPet?.name}</Text>
+                <Text style={styles.petName}>{t(selectedPet?.name)}</Text>
                 <Text style={styles.petDescription}>
-                  {selectedPet?.species} · {selectedPet?.breed}
+                  {t(selectedPet?.species)} · {t(selectedPet?.breed)}
                 </Text>
                 <Text style={planId ? styles.planBadgeText : styles.noPlanBadgeText}>
-                  {planId ? PLAN_NAMES[planId].toUpperCase() : 'SEM PLANO'}
+                  {t(planId ? PLAN_NAMES[planId].toUpperCase() : 'SEM PLANO')}
                 </Text>
               </View>
               {pets.length > 1 && (
                 <Icon
                   name={petPickerOpen ? 'chevron-up' : 'chevron-down'}
                   size={21}
-                  color="#183C98"
+                  color={cor('#183C98')}
                 />
               )}
             </TouchableOpacity>
@@ -147,13 +151,13 @@ export default function PrivateServicesScreen({
                   >
                     {renderPetAvatar(pet)}
                     <View style={styles.petInfo}>
-                      <Text style={styles.petName}>{pet.name}</Text>
+                      <Text style={styles.petName}>{t(pet.name)}</Text>
                       <Text style={styles.petDescription}>
-                        {pet.hasActivePlan && pet.plan ? pet.plan : 'Sem plano'}
+                        {t(pet.hasActivePlan && pet.plan ? pet.plan : 'Sem plano')}
                       </Text>
                     </View>
                     {pet.id === selectedPet?.id && (
-                      <Icon name="checkmark-circle" size={20} color="#183C98" />
+                      <Icon name="checkmark-circle" size={20} color={cor('#183C98')} />
                     )}
                   </TouchableOpacity>
                 ))}
@@ -164,24 +168,25 @@ export default function PrivateServicesScreen({
             {!planId && (
               <View style={styles.noPlanCard}>
                 <Text style={styles.noPlanTitle}>
-                  {selectedPet?.name} ainda não tem plano
+                  {t(selectedPet?.name)} {t('ainda não tem plano')}
                 </Text>
                 <Text style={styles.noPlanText}>
-                  Contrate um plano para usar consultas, exames e banho e tosa.
+                  
+                  {t('Contrate um plano para usar consultas, exames e banho e tosa.')}
                 </Text>
                 <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToPlans}>
-                  <Text style={styles.primaryButtonText}>Contratar plano</Text>
+                  <Text style={styles.primaryButtonText}>{t('Contratar plano')}</Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {/* Busca */}
             <View style={styles.searchBox}>
-              <Icon name="search-outline" size={18} color="#94A3B8" />
+              <Icon name="search-outline" size={18} color={cor('#94A3B8')} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Buscar serviço"
-                placeholderTextColor="#94A3B8"
+                placeholder={t('Buscar serviço')}
+                placeholderTextColor={cor('#94A3B8')}
                 value={search}
                 onChangeText={setSearch}
               />
@@ -197,22 +202,22 @@ export default function PrivateServicesScreen({
                   <>
                     {!service.image && (
                       <View style={styles.cardIcon}>
-                        <Icon name={service.icon} size={40} color="#183C98" />
+                        <Icon name={service.icon} size={40} color={cor('#183C98')} />
                       </View>
                     )}
                     {locked && (
                       <View style={styles.lockBadge}>
-                        <Icon name="lock-closed" size={14} color="#FFFFFF" />
+                        <Icon name="lock-closed" size={14} color={cor('#FFFFFF')} />
                       </View>
                     )}
                     <View style={styles.cardOverlay}>
-                      <Text style={styles.cardTitle}>{service.name}</Text>
+                      <Text style={styles.cardTitle}>{t(service.name)}</Text>
                       <Text style={styles.cardSubtitle}>
-                        {locked
+                        {t(locked
                           ? 'Não incluso no plano'
                           : quota === 'ilimitado'
                             ? 'Ilimitado'
-                            : `${quota}x por mês`}
+                            : `${quota}x por mês`)}
                       </Text>
                     </View>
                   </>
@@ -243,7 +248,8 @@ export default function PrivateServicesScreen({
 
             {filteredServices.length === 0 && (
               <Text style={styles.emptyDescription}>
-                Nenhum serviço encontrado para “{search}”.
+                
+                {t('Nenhum serviço encontrado para “')}{t(search)}”.
               </Text>
             )}
           </>
@@ -260,13 +266,13 @@ export default function PrivateServicesScreen({
         <View style={styles.sheetOverlay}>
           <View style={styles.sheet}>
             <View style={styles.sheetIcon}>
-              <Icon name="lock-closed" size={26} color="#183C98" />
+              <Icon name="lock-closed" size={26} color={cor('#183C98')} />
             </View>
-            <Text style={styles.sheetTitle}>{lockedService?.name}</Text>
+            <Text style={styles.sheetTitle}>{t(lockedService?.name)}</Text>
             <Text style={styles.sheetText}>
-              {minimumPlan
+              {t(minimumPlan
                 ? `Não está incluso ${planId ? 'no seu plano' : 'para pets sem plano'}. Disponível a partir do ${PLAN_NAMES[minimumPlan]}.`
-                : 'Este serviço não está disponível nos planos atuais.'}
+                : 'Este serviço não está disponível nos planos atuais.')}
             </Text>
             {minimumPlan && (
               <TouchableOpacity
@@ -276,11 +282,11 @@ export default function PrivateServicesScreen({
                   onNavigateToPlans?.();
                 }}
               >
-                <Text style={styles.primaryButtonText}>Ver {PLAN_NAMES[minimumPlan]}</Text>
+                <Text style={styles.primaryButtonText}>{t('Ver')} {t(PLAN_NAMES[minimumPlan])}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={styles.secondaryButton} onPress={() => setLockedService(null)}>
-              <Text style={styles.secondaryButtonText}>Agora não</Text>
+              <Text style={styles.secondaryButtonText}>{t('Agora não')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -297,7 +303,7 @@ export default function PrivateServicesScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 8 : 12,

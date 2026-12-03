@@ -22,7 +22,9 @@ import {
   getPlanId,
   type ServiceId,
 } from '../../data/planCoverage';
-
+
+import { t, locale } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 type PaymentMethod = 'card' | 'pix' | 'boleto';
 type BillingCycle = 'monthly' | 'yearly';
 type PaymentStatus = 'paid' | 'pending';
@@ -76,7 +78,7 @@ const C = theme.colors;
 const F = theme.fonts;
 
 const money = (value: number) =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  value.toLocaleString(locale(), { style: 'currency', currency: 'BRL' });
 
 const paymentLabel = (method: PaymentMethod) => {
   if (method === 'pix') return 'Pix';
@@ -86,7 +88,7 @@ const paymentLabel = (method: PaymentMethod) => {
 
 const shortDate = (date: Date) =>
   date
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+    .toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' })
     .replace(/\./g, '')
     .replace(/ de /g, ' ');
 
@@ -118,9 +120,9 @@ function ActionRow({
       activeOpacity={0.75}
       onPress={onPress}
     >
-      <Feather name={icon} size={19} color={danger ? C.danger : C.primary} />
-      <Text style={[styles.actionTitle, danger && { color: C.danger }]}>{title}</Text>
-      <Feather name="chevron-right" size={19} color="#9AA6B8" />
+      <Feather name={icon} size={19} color={cor(danger ? C.danger : C.primary)} />
+      <Text style={[styles.actionTitle, danger && ajustarEstilo({ color: C.danger })]}>{t(title)}</Text>
+      <Feather name="chevron-right" size={19} color={cor('#9AA6B8')} />
     </TouchableOpacity>
   );
 }
@@ -227,35 +229,36 @@ export default function PrivateMyPlanScreen({
 
   const confirmCancel = () => {
     Alert.alert(
-      'Cancelar plano',
-      'O cancelamento encerra a renovação. O acesso aos benefícios continua até o fim do ciclo já pago. Deseja continuar?',
+      t('Cancelar plano'),
+      t('O cancelamento encerra a renovação. O acesso aos benefícios continua até o fim do ciclo já pago. Deseja continuar?'),
       [
-        { text: 'Manter plano', style: 'cancel' },
-        { text: 'Continuar', style: 'destructive', onPress: () => onCancelSubscription?.(selectedPet?.id) },
+        { text: t('Manter plano'), style: 'cancel' },
+        { text: t('Continuar'), style: 'destructive', onPress: () => onCancelSubscription?.(selectedPet?.id) },
       ],
     );
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Meu Plano" onBack={onBack || onNavigateToHome} />
+      <PrivateHeader title={t('Meu Plano')} onBack={onBack || onNavigateToHome} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {pets.length === 0 ? (
           <View style={[styles.card, styles.emptyCard]}>
             <PetAvatar size={72} />
-            <Text style={styles.emptyTitle}>Você ainda não tem pets cadastrados</Text>
+            <Text style={styles.emptyTitle}>{t('Você ainda não tem pets cadastrados')}</Text>
             <Text style={styles.emptyText}>
-              Para consultar ou contratar um plano, primeiro cadastre seu pet.
+              
+              {t('Para consultar ou contratar um plano, primeiro cadastre seu pet.')}
             </Text>
             <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToPets} activeOpacity={0.85}>
-              <Text style={styles.primaryButtonText}>Cadastrar meu pet</Text>
+              <Text style={styles.primaryButtonText}>{t('Cadastrar meu pet')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <>
             {/* Seletor de pets */}
-            <Text style={styles.sectionTitle}>Seus pets</Text>
+            <Text style={styles.sectionTitle}>{t('Seus pets')}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -279,10 +282,10 @@ export default function PrivateMyPlanScreen({
                     />
                     <View>
                       <Text style={styles.petPillName} numberOfLines={1}>
-                        {pet.name}
+                        {t(pet.name)}
                       </Text>
-                      <Text style={[styles.petPillPlan, { color: petPlan ? C.success : C.warning }]}>
-                        {petPlan ? PLAN_NAMES[petPlan].replace('Plano ', '') : 'Sem plano'}
+                      <Text style={[styles.petPillPlan, ajustarEstilo({ color: petPlan ? C.success : C.warning })]}>
+                        {t(petPlan ? PLAN_NAMES[petPlan].replace('Plano ', '') : 'Sem plano')}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -295,17 +298,18 @@ export default function PrivateMyPlanScreen({
               <View style={[styles.card, styles.emptyCard]}>
                 <PetAvatar species={selectedPet.species} avatar={selectedPet.avatar} size={72} />
                 <View style={styles.noPlanBadge}>
-                  <Text style={styles.noPlanBadgeText}>Sem plano</Text>
+                  <Text style={styles.noPlanBadgeText}>{t('Sem plano')}</Text>
                 </View>
-                <Text style={styles.emptyTitle}>{selectedPet.name} ainda não tem plano</Text>
+                <Text style={styles.emptyTitle}>{t(selectedPet.name)} {t('ainda não tem plano')}</Text>
                 <Text style={styles.emptyText}>
-                  Contrate um plano para usar consultas, exames e banho e tosa.
+                  
+                  {t('Contrate um plano para usar consultas, exames e banho e tosa.')}
                 </Text>
                 <TouchableOpacity style={styles.primaryButton} onPress={onNavigateToPlans} activeOpacity={0.85}>
-                  <Text style={styles.primaryButtonText}>Contratar plano</Text>
+                  <Text style={styles.primaryButtonText}>{t('Contratar plano')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.textButton} onPress={onNavigateToPlans}>
-                  <Text style={styles.textButtonLabel}>Comparar planos</Text>
+                  <Text style={styles.textButtonLabel}>{t('Comparar planos')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -315,13 +319,13 @@ export default function PrivateMyPlanScreen({
                 {/* Card do plano */}
                 <View style={styles.card}>
                   <View style={styles.planTop}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.eyebrow}>Plano de {selectedPet.name}</Text>
-                      <Text style={styles.planName}>{PLAN_NAMES[planId]}</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={styles.eyebrow}>{t('Plano de')} {t(selectedPet.name)}</Text>
+                      <Text style={styles.planName}>{t(PLAN_NAMES[planId])}</Text>
                     </View>
                     <View style={[styles.statusBadge, !isActive && styles.pendingBadge]}>
-                      <Text style={[styles.statusText, !isActive && { color: C.warning }]}>
-                        {isActive ? 'Ativo' : 'Pendente'}
+                      <Text style={[styles.statusText, !isActive && ajustarEstilo({ color: C.warning })]}>
+                        {t(isActive ? 'Ativo' : 'Pendente')}
                       </Text>
                     </View>
                   </View>
@@ -329,25 +333,25 @@ export default function PrivateMyPlanScreen({
                   {monthlyPrice !== null && details && (
                     <>
                       <Text style={styles.price}>
-                        {money(monthlyPrice)}
-                        <Text style={styles.priceUnit}> /mês</Text>
+                        {t(money(monthlyPrice))}
+                        <Text style={styles.priceUnit}> {t('/mês')}</Text>
                       </Text>
                       <Text style={styles.priceNote}>
-                        {details.billingCycle === 'yearly'
+                        {t(details.billingCycle === 'yearly'
                           ? `Plano anual · ${money(details.totalPrice)} cobrado ${paymentText}`
-                          : `Plano mensal · cobrado ${paymentText}`}
+                          : `Plano mensal · cobrado ${paymentText}`)}
                       </Text>
 
                       <View style={styles.planInfo}>
                         {renewalDate && (
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.infoLabel}>Renova em</Text>
-                            <Text style={styles.infoValue}>{renewalDate}</Text>
+                          <View style={ajustarEstilo({ flex: 1 })}>
+                            <Text style={styles.infoLabel}>{t('Renova em')}</Text>
+                            <Text style={styles.infoValue}>{t(renewalDate)}</Text>
                           </View>
                         )}
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.infoLabel}>Pagamento</Text>
-                          <Text style={styles.infoValue}>{paymentLabel(details.paymentMethod)}</Text>
+                        <View style={ajustarEstilo({ flex: 1 })}>
+                          <Text style={styles.infoLabel}>{t('Pagamento')}</Text>
+                          <Text style={styles.infoValue}>{t(paymentLabel(details.paymentMethod))}</Text>
                         </View>
                       </View>
                     </>
@@ -355,10 +359,11 @@ export default function PrivateMyPlanScreen({
 
                   {details?.scheduledChange && (
                     <View style={styles.scheduledBox}>
-                      <Feather name="clock" size={14} color={C.navy} />
+                      <Feather name="clock" size={14} color={cor(C.navy)} />
                       <Text style={styles.scheduledText}>
-                        Muda para o {details.scheduledChange.planName} em{' '}
-                        {shortDate(new Date(details.scheduledChange.effectiveDate))}
+                        
+                        {t('Muda para o')} {t(details.scheduledChange.planName)} {t('em')}{t(' ')}
+                        {t(shortDate(new Date(details.scheduledChange.effectiveDate)))}
                       </Text>
                     </View>
                   )}
@@ -369,16 +374,16 @@ export default function PrivateMyPlanScreen({
                     disabled={consultaExhausted}
                     activeOpacity={0.85}
                   >
-                    <Feather name="calendar" size={17} color="#FFFFFF" />
+                    <Feather name="calendar" size={17} color={cor('#FFFFFF')} />
                     <Text style={styles.primaryButtonText}>
-                      {consultaExhausted ? 'Cota de consultas esgotada' : 'Agendar consulta'}
+                      {t(consultaExhausted ? 'Cota de consultas esgotada' : 'Agendar consulta')}
                     </Text>
                   </TouchableOpacity>
                 </View>
 
                 {/* Uso do mês */}
-                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>Uso do mês</Text>
-                <Text style={styles.sectionSubtitle}>As cotas renovam todo dia 1º</Text>
+                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>{t('Uso do mês')}</Text>
+                <Text style={styles.sectionSubtitle}>{t('As cotas renovam todo dia 1º')}</Text>
                 <View style={[styles.card, styles.listCard]}>
                   {coveredServices.map((service, index) => {
                     const quota = coverage[service.id]!;
@@ -388,10 +393,10 @@ export default function PrivateMyPlanScreen({
                     return (
                       <View key={service.id} style={[styles.usageRow, !isLast && styles.rowDivider]}>
                         <View style={styles.usageTop}>
-                          <Feather name={SERVICE_ICONS[service.id]} size={15} color={C.primary} />
-                          <Text style={styles.usageName}>{service.name}</Text>
+                          <Feather name={SERVICE_ICONS[service.id]} size={15} color={cor(C.primary)} />
+                          <Text style={styles.usageName}>{t(service.name)}</Text>
                           <Text style={styles.usageCount}>
-                            {quota === 'ilimitado' ? 'Ilimitado' : `${Math.min(used, quota)} de ${quota}`}
+                            {t(quota === 'ilimitado' ? 'Ilimitado' : `${Math.min(used, quota)} de ${quota}`)}
                           </Text>
                         </View>
                         {typeof quota === 'number' && (
@@ -399,37 +404,37 @@ export default function PrivateMyPlanScreen({
                             <View
                               style={[
                                 styles.barFill,
-                                {
+                                ajustarEstilo({
                                   width: `${Math.max(Math.min(used / quota, 1) * 100, 4)}%` as `${number}%`,
                                   backgroundColor: exhausted ? C.warning : C.primary,
-                                },
+                                }),
                               ]}
                             />
                           </View>
                         )}
-                        {exhausted && <Text style={styles.exhaustedText}>Cota esgotada este mês</Text>}
+                        {exhausted && <Text style={styles.exhaustedText}>{t('Cota esgotada este mês')}</Text>}
                       </View>
                     );
                   })}
 
                   {lockedServices.length > 0 && (
                     <TouchableOpacity style={styles.lockedRow} onPress={goToChangePlan} activeOpacity={0.75}>
-                      <Feather name="lock" size={15} color={C.muted} />
+                      <Feather name="lock" size={15} color={cor(C.muted)} />
                       <Text style={styles.lockedText} numberOfLines={1}>
-                        {lockedText}
+                        {t(lockedText)}
                       </Text>
-                      <Text style={styles.lockedLink}>Mudar de plano</Text>
+                      <Text style={styles.lockedLink}>{t('Mudar de plano')}</Text>
                     </TouchableOpacity>
                   )}
                 </View>
 
                 {/* Gerenciar assinatura */}
-                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>Gerenciar assinatura</Text>
+                <Text style={[styles.sectionTitle, styles.sectionSpacing]}>{t('Gerenciar assinatura')}</Text>
                 <View style={[styles.card, styles.listCard]}>
-                  <ActionRow icon="repeat" title="Mudar de plano" onPress={goToChangePlan} />
-                  <ActionRow icon="sliders" title="Ciclo e forma de pagamento" onPress={onNavigateToManagePlan} />
-                  <ActionRow icon="file-text" title="Ver faturas" onPress={onNavigateToInvoices} />
-                  <ActionRow icon="x-circle" title="Cancelar plano" onPress={confirmCancel} danger last />
+                  <ActionRow icon="repeat" title={t('Mudar de plano')} onPress={goToChangePlan} />
+                  <ActionRow icon="sliders" title={t('Ciclo e forma de pagamento')} onPress={onNavigateToManagePlan} />
+                  <ActionRow icon="file-text" title={t('Ver faturas')} onPress={onNavigateToInvoices} />
+                  <ActionRow icon="x-circle" title={t('Cancelar plano')} onPress={confirmCancel} danger last />
                 </View>
               </>
             )}
@@ -448,7 +453,7 @@ export default function PrivateMyPlanScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   // Espaço no fim para nada ficar escondido atrás da barra inferior.
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },

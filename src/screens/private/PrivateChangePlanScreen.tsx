@@ -22,7 +22,9 @@ import {
   type PlanId,
   type BillingCycle,
 } from '../../data/planCoverage';
-
+
+import { t, locale } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 type PaymentMethod = 'card' | 'pix' | 'boleto';
 
 export type ChangePlanResult = {
@@ -51,11 +53,11 @@ const F = theme.fonts;
 const RECOMMENDED: PlanId = 'ouro';
 
 const money = (value: number) =>
-  value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  value.toLocaleString(locale(), { style: 'currency', currency: 'BRL' });
 
 const shortDate = (date: Date) =>
   date
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+    .toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' })
     .replace(/\./g, '')
     .replace(/ de /g, ' ');
 
@@ -137,7 +139,7 @@ export default function PrivateChangePlanScreen({
   return (
     <SafeAreaView style={styles.container}>
       <PrivateHeader
-        title={step === 'choose' ? 'Mudar de plano' : 'Confirmar mudança'}
+        title={t(step === 'choose' ? 'Mudar de plano' : 'Confirmar mudança')}
         onBack={step === 'confirm' && !hasPreset ? () => setStep('choose') : onBack}
       />
 
@@ -147,7 +149,8 @@ export default function PrivateChangePlanScreen({
             <View style={styles.petLine}>
               <PetAvatar species={pet.species} avatar={pet.avatar} size={30} />
               <Text style={styles.petLineText}>
-                Plano de <Text style={styles.petLineName}>{pet.name}</Text>
+                
+                {t('Plano de')} <Text style={styles.petLineName}>{t(pet.name)}</Text>
               </Text>
             </View>
 
@@ -161,7 +164,7 @@ export default function PrivateChangePlanScreen({
                   activeOpacity={0.8}
                 >
                   <Text style={[styles.toggleText, cycle === option && styles.toggleTextActive]}>
-                    {option === 'monthly' ? 'Mensal' : 'Anual · até 18% off'}
+                    {t(option === 'monthly' ? 'Mensal' : 'Anual · até 18% off')}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -184,35 +187,35 @@ export default function PrivateChangePlanScreen({
                 >
                   <View style={styles.planRow}>
                     <View style={styles.planTitleRow}>
-                      <Text style={styles.planName}>{PLAN_NAMES[planId].replace('Plano ', '')}</Text>
+                      <Text style={styles.planName}>{t(PLAN_NAMES[planId].replace('Plano ', ''))}</Text>
                       {planId === RECOMMENDED && !isCurrent && (
                         <View style={styles.recommendedBadge}>
-                          <Text style={styles.recommendedText}>Recomendado</Text>
+                          <Text style={styles.recommendedText}>{t('Recomendado')}</Text>
                         </View>
                       )}
                     </View>
                     {isCurrent ? (
                       <View style={styles.currentBadge}>
-                        <Text style={styles.currentBadgeText}>Plano atual</Text>
+                        <Text style={styles.currentBadgeText}>{t('Plano atual')}</Text>
                       </View>
                     ) : (
-                      <Text style={[styles.diffText, diff < 0 && { color: C.muted }]}>
-                        {diff >= 0 ? '+ ' : '− '}
-                        {money(Math.abs(diff))}/mês
+                      <Text style={[styles.diffText, diff < 0 && ajustarEstilo({ color: C.muted })]}>
+                        {t(diff >= 0 ? '+ ' : '− ')}
+                        {t(money(Math.abs(diff)))}{t('/mês')}
                       </Text>
                     )}
                   </View>
 
                   <Text style={styles.planPrice}>
-                    {money(monthly)}/mês
-                    {cycle === 'yearly' ? ` · ${money(getCyclePrice(planId, 'yearly'))} por ano` : ''}
+                    {t(money(monthly))}{t('/mês')}
+                    {t(cycle === 'yearly' ? ` · ${money(getCyclePrice(planId, 'yearly'))} por ano` : '')}
                   </Text>
 
                   {!isCurrent && gains.length > 0 && (
-                    <Text style={styles.gainText}>+ {gains.join(' · ')}</Text>
+                    <Text style={styles.gainText}>+ {t(gains.join(' · '))}</Text>
                   )}
                   {!isCurrent && losses.length > 0 && (
-                    <Text style={styles.lossText}>− {losses.join(' · ')}</Text>
+                    <Text style={styles.lossText}>− {t(losses.join(' · '))}</Text>
                   )}
                 </TouchableOpacity>
               );
@@ -225,11 +228,11 @@ export default function PrivateChangePlanScreen({
               activeOpacity={0.85}
             >
               <Text style={styles.primaryButtonText}>
-                {isSameAsCurrent
+                {t(isSameAsCurrent
                   ? 'Este já é o seu plano'
                   : selected === currentPlan
                     ? `Mudar para ${cycle === 'yearly' ? 'anual' : 'mensal'}`
-                    : `Mudar para ${PLAN_NAMES[selected].replace('Plano ', '')}`}
+                    : `Mudar para ${PLAN_NAMES[selected].replace('Plano ', '')}`)}
               </Text>
             </TouchableOpacity>
           </>
@@ -239,25 +242,25 @@ export default function PrivateChangePlanScreen({
             <View style={styles.card}>
               <View style={styles.fromTo}>
                 <View style={styles.fromToSide}>
-                  <Text style={styles.fromToLabel}>De</Text>
-                  <Text style={styles.fromToPlan}>{PLAN_NAMES[currentPlan].replace('Plano ', '')}</Text>
-                  <Text style={styles.fromToPrice}>{money(getMonthlyPrice(currentPlan, currentCycle))}/mês</Text>
+                  <Text style={styles.fromToLabel}>{t('De')}</Text>
+                  <Text style={styles.fromToPlan}>{t(PLAN_NAMES[currentPlan].replace('Plano ', ''))}</Text>
+                  <Text style={styles.fromToPrice}>{t(money(getMonthlyPrice(currentPlan, currentCycle)))}{t('/mês')}</Text>
                 </View>
-                <Feather name="arrow-right" size={22} color={C.primary} />
+                <Feather name="arrow-right" size={22} color={cor(C.primary)} />
                 <View style={styles.fromToSide}>
-                  <Text style={styles.fromToLabel}>Para</Text>
-                  <Text style={styles.fromToPlan}>{PLAN_NAMES[selected].replace('Plano ', '')}</Text>
-                  <Text style={styles.fromToPrice}>{money(getMonthlyPrice(selected, cycle))}/mês</Text>
+                  <Text style={styles.fromToLabel}>{t('Para')}</Text>
+                  <Text style={styles.fromToPlan}>{t(PLAN_NAMES[selected].replace('Plano ', ''))}</Text>
+                  <Text style={styles.fromToPrice}>{t(money(getMonthlyPrice(selected, cycle)))}{t('/mês')}</Text>
                 </View>
               </View>
 
               <View style={styles.summary}>
-                <SummaryRow label="Pet" value={pet.name} />
-                <SummaryRow label="Ciclo" value={cycle === 'yearly' ? 'Anual' : 'Mensal'} />
-                <SummaryRow label="Vale a partir de" value={isUpgrade ? 'Hoje' : shortDate(renewalDate)} />
-                <SummaryRow label="Cobrado agora" value={money(chargeNow)} bold />
+                <SummaryRow label={t('Pet')} value={pet.name} />
+                <SummaryRow label={t('Ciclo')} value={cycle === 'yearly' ? 'Anual' : 'Mensal'} />
+                <SummaryRow label={t('Vale a partir de')} value={isUpgrade ? 'Hoje' : shortDate(renewalDate)} />
+                <SummaryRow label={t('Cobrado agora')} value={money(chargeNow)} bold />
                 <SummaryRow
-                  label="Próximas cobranças"
+                  label={t('Próximas cobranças')}
                   value={
                     cycle === 'yearly'
                       ? `${money(getCyclePrice(selected, 'yearly'))}/ano`
@@ -268,32 +271,32 @@ export default function PrivateChangePlanScreen({
             </View>
 
             <View style={styles.infoBox}>
-              <Feather name="info" size={15} color={C.navy} />
+              <Feather name="info" size={15} color={cor(C.navy)} />
               <Text style={styles.infoText}>
-                {isUpgrade
+                {t(isUpgrade
                   ? 'A mudança vale na hora: você paga só a diferença dos dias que faltam no ciclo atual.'
-                  : `Você continua com o plano atual até ${shortDate(renewalDate)}. A troca acontece na próxima renovação, sem cobrança agora.`}
+                  : `Você continua com o plano atual até ${shortDate(renewalDate)}. A troca acontece na próxima renovação, sem cobrança agora.`)}
               </Text>
             </View>
 
             {chargeNow > 0 && (
               <>
-                <Text style={styles.paymentLabel}>Pagamento</Text>
+                <Text style={styles.paymentLabel}>{t('Pagamento')}</Text>
                 <View style={styles.paymentRow}>
-                  <Feather name="credit-card" size={17} color={C.primary} />
-                  <Text style={styles.paymentText}>{paymentLabel(paymentMethod)}</Text>
+                  <Feather name="credit-card" size={17} color={cor(C.primary)} />
+                  <Text style={styles.paymentText}>{t(paymentLabel(paymentMethod))}</Text>
                   <TouchableOpacity onPress={onNavigateToPaymentMethods}>
-                    <Text style={styles.linkText}>Trocar</Text>
+                    <Text style={styles.linkText}>{t('Trocar')}</Text>
                   </TouchableOpacity>
                 </View>
               </>
             )}
 
             <TouchableOpacity style={styles.primaryButton} onPress={confirm} activeOpacity={0.85}>
-              <Text style={styles.primaryButtonText}>Confirmar mudança</Text>
+              <Text style={styles.primaryButtonText}>{t('Confirmar mudança')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.textButton} onPress={onBack}>
-              <Text style={styles.linkText}>Manter plano atual</Text>
+              <Text style={styles.linkText}>{t('Manter plano atual')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -305,13 +308,13 @@ export default function PrivateChangePlanScreen({
 function SummaryRow({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
   return (
     <View style={styles.summaryRow}>
-      <Text style={styles.summaryLabel}>{label}</Text>
-      <Text style={[styles.summaryValue, bold && { fontFamily: F.bold }]}>{value}</Text>
+      <Text style={styles.summaryLabel}>{t(label)}</Text>
+      <Text style={[styles.summaryValue, bold && ajustarEstilo({ fontFamily: F.bold })]}>{t(value)}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 40 },
 

@@ -11,7 +11,10 @@ import {
   Image,
 } from 'react-native';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface HowItWorksScreenProps {
   onBack?: () => void;
   onNavigateToRegister?: () => void;
@@ -27,15 +30,15 @@ export default function HowItWorksScreen({
 }: HowItWorksScreenProps) {
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Topo / Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={onBack} activeOpacity={0.7}>
-          <Icon name="chevron-back" size={24} color="#21479B" />
+          <Icon name="chevron-back" size={24} color={cor('#21479B')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Como funciona</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>{t('Como funciona')}</Text>
+        <View style={ajustarEstilo({ width: 24 })} />
       </View>
 
       {/* Conteúdo com Rolagem Vertical */}
@@ -45,9 +48,10 @@ export default function HowItWorksScreen({
       >
         {/* Título Principal */}
         <View style={styles.titleSection}>
-          <Text style={styles.mainTitle}>A PetVitaliz facilita a sua vida</Text>
+          <Text style={styles.mainTitle}>{t('A PetVitaliz facilita a sua vida')}</Text>
           <Text style={styles.mainSubtitle}>
-            Assine, agende e aproveite o cuidado completo para o seu pet.
+            
+            {t('Assine, agende e aproveite o cuidado completo para o seu pet.')}
           </Text>
         </View>
 
@@ -62,9 +66,10 @@ export default function HowItWorksScreen({
               <Text style={styles.stepBadgeText}>1</Text>
             </View>
             <View style={styles.stepContent}>
-              <Text style={styles.stepTitle}>Escolha seu plano</Text>
+              <Text style={styles.stepTitle}>{t('Escolha seu plano')}</Text>
               <Text style={styles.stepDescription}>
-                Compare benefícios e escolha o ideal para o seu pet.
+                
+                {t('Compare benefícios e escolha o ideal para o seu pet.')}
               </Text>
             </View>
           </View>
@@ -75,9 +80,10 @@ export default function HowItWorksScreen({
               <Text style={styles.stepBadgeText}>2</Text>
             </View>
             <View style={styles.stepContent}>
-              <Text style={styles.stepTitle}>Agende os serviços</Text>
+              <Text style={styles.stepTitle}>{t('Agende os serviços')}</Text>
               <Text style={styles.stepDescription}>
-                Marque banho, exames e vacinas direto pelo app.
+                
+                {t('Marque banho, exames e vacinas direto pelo app.')}
               </Text>
             </View>
           </View>
@@ -88,9 +94,10 @@ export default function HowItWorksScreen({
               <Text style={styles.stepBadgeText}>3</Text>
             </View>
             <View style={styles.stepContent}>
-              <Text style={styles.stepTitle}>Leve seu pet ou peça busca</Text>
+              <Text style={styles.stepTitle}>{t('Leve seu pet ou peça busca')}</Text>
               <Text style={styles.stepDescription}>
-                Use a rede credenciada ou o serviço leva e traz.
+                
+                {t('Use a rede credenciada ou o serviço leva e traz.')}
               </Text>
             </View>
           </View>
@@ -101,22 +108,23 @@ export default function HowItWorksScreen({
               <Text style={styles.stepBadgeText}>4</Text>
             </View>
             <View style={styles.stepContent}>
-              <Text style={styles.stepTitle}>Acompanhe pelo app</Text>
+              <Text style={styles.stepTitle}>{t('Acompanhe pelo app')}</Text>
               <Text style={styles.stepDescription}>
-                Veja histórico, próximos cuidados e receba lembretes.
+                
+                {t('Veja histórico, próximos cuidados e receba lembretes.')}
               </Text>
             </View>
           </View>
         </View>
 
         {/* Seção Sem Burocracia */}
-        <Text style={styles.sectionTitle}>Sem burocracia</Text>
+        <Text style={styles.sectionTitle}>{t('Sem burocracia')}</Text>
         <View style={styles.pillsRow}>
           <View style={styles.pillCard}>
-            <Text style={styles.pillText}>Sem carência</Text>
+            <Text style={styles.pillText}>{t('Sem carência')}</Text>
           </View>
           <View style={styles.pillCard}>
-            <Text style={styles.pillText}>Cancele quando quiser</Text>
+            <Text style={styles.pillText}>{t('Cancele quando quiser')}</Text>
           </View>
         </View>
 
@@ -126,20 +134,20 @@ export default function HowItWorksScreen({
           onPress={onNavigateToRegister}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryButtonText}>Começar agora</Text>
+          <Text style={styles.primaryButtonText}>{t('Começar agora')}</Text>
         </TouchableOpacity>
       </ScrollView>
 
       {/* Bottom Bar */}
       <View style={styles.bottomBar}>
         <TouchableOpacity style={styles.bottomTab} onPress={onBack} activeOpacity={0.7}>
-          <Icon name="home-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Início</Text>
+          <Icon name="home-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Início')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bottomTab} onPress={onNavigateToServices} activeOpacity={0.7}>
-          <Icon name="search-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Explorar</Text>
+          <Icon name="search-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Explorar')}</Text>
         </TouchableOpacity>
 
         {/* Botão Central com coroa.png */}
@@ -152,20 +160,20 @@ export default function HowItWorksScreen({
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bottomTab} activeOpacity={0.7}>
-          <Icon name="gift-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Benefícios</Text>
+          <Icon name="gift-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Benefícios')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.bottomTab} onPress={onNavigateToLogin} activeOpacity={0.7}>
-          <Icon name="person-outline" size={22} color="#94A3B8" />
-          <Text style={styles.bottomTabText}>Perfil</Text>
+          <Icon name="person-outline" size={22} color={cor('#94A3B8')} />
+          <Text style={styles.bottomTabText}>{t('Perfil')}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',

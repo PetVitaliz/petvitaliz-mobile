@@ -13,7 +13,10 @@ import {
 } from 'react-native';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface PrivateExploreScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -41,25 +44,25 @@ export default function PrivateExploreScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Cabeçalho */}
       <View style={styles.header}>
         {onBack && (
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
-            <Icon name="chevron-back" size={24} color="#183C98" />
+            <Icon name="chevron-back" size={24} color={cor('#183C98')} />
           </TouchableOpacity>
         )}
-        <Text style={styles.headerTitle}>Explorar</Text>
+        <Text style={styles.headerTitle}>{t('Explorar')}</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Campo de Pesquisa */}
         <View style={styles.searchContainer}>
-          <Icon name="search-outline" size={18} color="#94A3B8" style={styles.searchIcon} />
+          <Icon name="search-outline" size={18} color={cor('#94A3B8')} style={styles.searchIcon} />
           <TextInput
-            placeholder="Buscar dúvidas..."
-            placeholderTextColor="#94A3B8"
+            placeholder={t('Buscar dúvidas...')}
+            placeholderTextColor={cor('#94A3B8')}
             style={styles.searchInput}
           />
         </View>
@@ -75,9 +78,9 @@ export default function PrivateExploreScreen({
 
         {/* Seção Categorias */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Categorias</Text>
+          <Text style={styles.sectionTitle}>{t('Categorias')}</Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.seeAllLink}>Ver todas</Text>
+            <Text style={styles.seeAllLink}>{t('Ver todas')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -85,18 +88,18 @@ export default function PrivateExploreScreen({
           {categories.map((cat) => (
             <TouchableOpacity key={cat.id} style={styles.categoryCard} activeOpacity={0.8}>
               <View style={styles.categoryIconCircle}>
-                <Icon name={cat.icon as any} size={22} color="#183C98" />
+                <Icon name={cat.icon as any} size={22} color={cor('#183C98')} />
               </View>
-              <Text style={styles.categoryName}>{cat.name}</Text>
+              <Text style={styles.categoryName}>{t(cat.name)}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
         {/* Seção Artigos em Destaque */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Artigos em destaque</Text>
+          <Text style={styles.sectionTitle}>{t('Artigos em destaque')}</Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.seeAllLink}>Ver todos</Text>
+            <Text style={styles.seeAllLink}>{t('Ver todos')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -108,9 +111,10 @@ export default function PrivateExploreScreen({
           />
           <View style={styles.articleContent}>
             <Text style={styles.articleTitle} numberOfLines={2}>
-              Vacinas: por que manter em dia é essencial
+              
+              {t('Vacinas: por que manter em dia é essencial')}
             </Text>
-            <Text style={styles.articleReadTime}>5 min de leitura</Text>
+            <Text style={styles.articleReadTime}>{t('5 min de leitura')}</Text>
           </View>
         </TouchableOpacity>
 
@@ -122,9 +126,10 @@ export default function PrivateExploreScreen({
           />
           <View style={styles.articleContent}>
             <Text style={styles.articleTitle} numberOfLines={2}>
-              Como adaptar sua casa para o seu pet
+              
+              {t('Como adaptar sua casa para o seu pet')}
             </Text>
-            <Text style={styles.articleReadTime}>4 min de leitura</Text>
+            <Text style={styles.articleReadTime}>{t('4 min de leitura')}</Text>
           </View>
         </TouchableOpacity>
       </ScrollView>
@@ -142,7 +147,7 @@ export default function PrivateExploreScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',

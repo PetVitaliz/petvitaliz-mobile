@@ -14,6 +14,7 @@ import PrivateHeader from '../../components/PrivateHeader';
 import PetAvatar from '../../components/PetAvatar';
 import SuccessCheck from '../../components/SuccessCheck';
 import ProntuarioModal from '../../components/ProntuarioModal';
+import Paginacao, { usePaginacao } from '../../components/Paginacao';
 import { theme } from '../../theme/privateTheme';
 import { getAvailability } from '../../services/api';
 import { apiServiceFor } from '../../services/mappers';
@@ -26,7 +27,9 @@ import {
   getMinimumPlan,
   type ServiceId,
 } from '../../data/planCoverage';
-
+
+import { t, locale } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 export type ConsultationAppointment = {
   id: string;
   code: string;
@@ -87,13 +90,13 @@ const parseIso = (iso: string) => {
 };
 
 const monthShort = (iso: string) =>
-  parseIso(iso).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+  parseIso(iso).toLocaleDateString(locale(), { month: 'short' }).replace('.', '').toUpperCase();
 
 const weekdayShort = (iso: string) =>
-  parseIso(iso).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+  parseIso(iso).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '');
 
 const longDate = (iso: string) =>
-  parseIso(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  parseIso(iso).toLocaleDateString(locale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 
 const serviceName = (id?: ServiceId) => SERVICES.find((s) => s.id === (id ?? 'consulta'))?.name ?? 'Consulta';
 
@@ -157,6 +160,8 @@ export default function PrivateConsultationsScreen({
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
   const upcoming = petAppointments.filter((item) => effectiveStatus(item) === 'scheduled');
   const history = petAppointments.filter((item) => effectiveStatus(item) !== 'scheduled').reverse();
+  const pagProximas = usePaginacao(upcoming);
+  const pagHistorico = usePaginacao(history);
 
   // Uso do mês por serviço (sem cancelados).
   const usedThisMonth = (serviceId: ServiceId) =>
@@ -261,9 +266,9 @@ export default function PrivateConsultationsScreen({
   const startBooking = (serviceId?: ServiceId) => {
     if (!selectedPet) return;
     if (!planId) {
-      Alert.alert('Pet sem plano', `${selectedPet.name} ainda não tem um plano ativo.`, [
-        { text: 'Agora não', style: 'cancel' },
-        { text: 'Contratar plano', onPress: () => (onContractPlan ? onContractPlan(selectedPet.id) : onNavigateToPlans?.()) },
+      Alert.alert(t('Pet sem plano'), t(`${selectedPet.name} ainda não tem um plano ativo.`), [
+        { text: t('Agora não'), style: 'cancel' },
+        { text: t('Contratar plano'), onPress: () => (onContractPlan ? onContractPlan(selectedPet.id) : onNavigateToPlans?.()) },
       ]);
       return;
     }
@@ -279,7 +284,7 @@ export default function PrivateConsultationsScreen({
 
   const startReschedule = (item: ConsultationAppointment) => {
     if (!canManage(item)) {
-      Alert.alert('Prazo encerrado', 'Só é possível reagendar até 24 horas antes do horário marcado.');
+      Alert.alert(t('Prazo encerrado'), t('Só é possível reagendar até 24 horas antes do horário marcado.'));
       return;
     }
     setSelectedAppointmentId(item.id);
@@ -292,13 +297,13 @@ export default function PrivateConsultationsScreen({
 
   const cancelAppointment = (item: ConsultationAppointment) => {
     if (!canManage(item)) {
-      Alert.alert('Prazo encerrado', 'Só é possível cancelar até 24 horas antes do horário marcado.');
+      Alert.alert(t('Prazo encerrado'), t('Só é possível cancelar até 24 horas antes do horário marcado.'));
       return;
     }
-    Alert.alert('Cancelar consulta', 'Cancelamento gratuito até 24h antes. Sua cota não é consumida.', [
-      { text: 'Voltar', style: 'cancel' },
+    Alert.alert(t('Cancelar consulta'), t('Cancelamento gratuito até 24h antes. Sua cota não é consumida.'), [
+      { text: t('Voltar'), style: 'cancel' },
       {
-        text: 'Cancelar consulta',
+        text: t('Cancelar consulta'),
         style: 'destructive',
         onPress: () => {
           onAppointmentsChange((current) =>
@@ -315,19 +320,19 @@ export default function PrivateConsultationsScreen({
     if (coverage[serviceId] === undefined) {
       const minimum = getMinimumPlan(serviceId);
       Alert.alert(
-        serviceName(serviceId),
-        minimum
+        t(serviceName(serviceId)),
+        t(minimum
           ? `Não está incluso no seu plano. Disponível a partir do ${PLAN_NAMES[minimum]}.`
-          : 'Este serviço não está disponível nos planos atuais.',
+          : 'Este serviço não está disponível nos planos atuais.'),
         [
-          { text: 'Agora não', style: 'cancel' },
+          { text: t('Agora não'), style: 'cancel' },
           ...(minimum ? [{ text: 'Ver planos', onPress: onNavigateToPlans }] : []),
         ],
       );
       return;
     }
     if (isExhausted(serviceId)) {
-      Alert.alert('Cota esgotada', `A cota mensal de ${serviceName(serviceId).toLowerCase()} já foi usada. Ela renova no dia 1º.`);
+      Alert.alert(t('Cota esgotada'), t(`A cota mensal de ${serviceName(serviceId).toLowerCase()} já foi usada. Ela renova no dia 1º.`));
       return;
     }
     setBookingService(serviceId);
@@ -397,20 +402,20 @@ export default function PrivateConsultationsScreen({
           }}
         >
           <View style={[styles.dateBox, inHistory && styles.dateBoxMuted]}>
-            <Text style={[styles.dateBoxMonth, inHistory && { color: C.muted }]}>{monthShort(item.date)}</Text>
-            <Text style={[styles.dateBoxDay, inHistory && { color: C.muted }]}>{parseIso(item.date).getDate()}</Text>
-            <Text style={[styles.dateBoxWeek, inHistory && { color: C.muted }]}>{weekdayShort(item.date)}</Text>
+            <Text style={[styles.dateBoxMonth, inHistory && ajustarEstilo({ color: C.muted })]}>{t(monthShort(item.date))}</Text>
+            <Text style={[styles.dateBoxDay, inHistory && ajustarEstilo({ color: C.muted })]}>{t(parseIso(item.date).getDate())}</Text>
+            <Text style={[styles.dateBoxWeek, inHistory && ajustarEstilo({ color: C.muted })]}>{t(weekdayShort(item.date))}</Text>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={ajustarEstilo({ flex: 1 })}>
             <View style={styles.appointmentTitleRow}>
-              <Text style={styles.appointmentTitle}>{serviceName(item.serviceId)}</Text>
+              <Text style={styles.appointmentTitle}>{t(serviceName(item.serviceId))}</Text>
               <StatusBadge status={status} />
             </View>
             <Text style={styles.appointmentMeta}>
-              <Feather name="clock" size={11} color={C.muted} /> {item.time} · {item.petName}
+              <Feather name="clock" size={11} color={cor(C.muted)} /> {t(item.time)} · {t(item.petName)}
             </Text>
             <Text style={styles.appointmentMeta}>
-              <Feather name="hash" size={11} color={C.muted} /> {item.code}
+              <Feather name="hash" size={11} color={cor(C.muted)} /> {t(item.code)}
             </Text>
           </View>
         </TouchableOpacity>
@@ -422,8 +427,8 @@ export default function PrivateConsultationsScreen({
               onPress={() => setProntuarioConsulta(item)}
               activeOpacity={0.7}
             >
-              <Feather name="file-text" size={14} color={C.primary} />
-              <Text style={[styles.cardActionText, { color: C.primary }]}>Ver prontuário</Text>
+              <Feather name="file-text" size={14} color={cor(C.primary)} />
+              <Text style={[styles.cardActionText, ajustarEstilo({ color: C.primary })]}>{t('Ver prontuário')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -431,10 +436,10 @@ export default function PrivateConsultationsScreen({
         {status === 'scheduled' && (
           <View style={styles.cardActions}>
             <TouchableOpacity style={[styles.cardAction, styles.cardActionDivider]} onPress={() => startReschedule(item)}>
-              <Text style={[styles.cardActionText, { color: manageable ? C.primary : '#A7B1C2' }]}>Reagendar</Text>
+              <Text style={[styles.cardActionText, ajustarEstilo({ color: manageable ? C.primary : '#A7B1C2' })]}>{t('Reagendar')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.cardAction} onPress={() => cancelAppointment(item)}>
-              <Text style={[styles.cardActionText, { color: manageable ? C.danger : '#A7B1C2' }]}>Cancelar</Text>
+              <Text style={[styles.cardActionText, ajustarEstilo({ color: manageable ? C.danger : '#A7B1C2' })]}>{t('Cancelar')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -446,10 +451,11 @@ export default function PrivateConsultationsScreen({
     <View style={styles.stepHeader}>
       <View style={styles.stepLabelRow}>
         <Text style={styles.stepLabel}>
-          Etapa {stepNumber} de 3
+          
+          {t('Etapa')} {t(stepNumber)} {t('de 3')}
         </Text>
         <Text style={styles.stepLabel}>
-          {stepNumber === 1 ? 'Serviço' : stepNumber === 2 ? 'Data e horário' : 'Resumo'}
+          {t(stepNumber === 1 ? 'Serviço' : stepNumber === 2 ? 'Data e horário' : 'Resumo')}
         </Text>
       </View>
       <View style={styles.stepBars}>
@@ -464,7 +470,7 @@ export default function PrivateConsultationsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title={headerTitle} onBack={handleBack} />
+      <PrivateHeader title={t(headerTitle)} onBack={handleBack} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* LISTA */}
@@ -473,12 +479,12 @@ export default function PrivateConsultationsScreen({
             {pets.length === 0 ? (
               <View style={[styles.card, styles.emptyCard]}>
                 <PetAvatar size={64} />
-                <Text style={styles.emptyTitle}>Nenhum pet cadastrado</Text>
-                <Text style={styles.emptyText}>Cadastre um pet no seu perfil para marcar consultas.</Text>
+                <Text style={styles.emptyTitle}>{t('Nenhum pet cadastrado')}</Text>
+                <Text style={styles.emptyText}>{t('Cadastre um pet no seu perfil para marcar consultas.')}</Text>
               </View>
             ) : (
               <>
-                <Text style={styles.sectionTitle}>Seus pets</Text>
+                <Text style={styles.sectionTitle}>{t('Seus pets')}</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.petList}>
                   {pets.map((pet) => {
                     const isSelected = pet.id === selectedPet?.id;
@@ -497,9 +503,9 @@ export default function PrivateConsultationsScreen({
                           background={isSelected ? C.card : C.primarySoft}
                         />
                         <View>
-                          <Text style={styles.petPillName} numberOfLines={1}>{pet.name}</Text>
-                          <Text style={[styles.petPillPlan, { color: petPlan ? C.success : C.warning }]}>
-                            {petPlan ? PLAN_NAMES[petPlan].replace('Plano ', '') : 'Sem plano'}
+                          <Text style={styles.petPillName} numberOfLines={1}>{t(pet.name)}</Text>
+                          <Text style={[styles.petPillPlan, ajustarEstilo({ color: petPlan ? C.success : C.warning })]}>
+                            {t(petPlan ? PLAN_NAMES[petPlan].replace('Plano ', '') : 'Sem plano')}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -511,43 +517,43 @@ export default function PrivateConsultationsScreen({
                 {planId ? (
                   <View style={[styles.card, styles.quotaCard]}>
                     <View style={styles.quotaTop}>
-                      <Feather name="heart" size={17} color={C.primary} />
-                      <Text style={styles.quotaTitle}>Consultas do mês</Text>
+                      <Feather name="heart" size={17} color={cor(C.primary)} />
+                      <Text style={styles.quotaTitle}>{t('Consultas do mês')}</Text>
                       {typeof consultaQuota === 'number' && (
                         <Text style={styles.quotaCount}>
-                          {Math.min(consultaUsed, consultaQuota)} de {consultaQuota}
+                          {t(Math.min(consultaUsed, consultaQuota))} {t('de')} {t(consultaQuota)}
                         </Text>
                       )}
                     </View>
                     {consultaQuota === 'ilimitado' ? (
-                      <Text style={styles.quotaNote}>Ilimitadas no {PLAN_NAMES[planId]}</Text>
+                      <Text style={styles.quotaNote}>{t('Ilimitadas no')} {t(PLAN_NAMES[planId])}</Text>
                     ) : typeof consultaQuota === 'number' ? (
                       <>
                         <View style={styles.barTrack}>
                           <View
                             style={[
                               styles.barFill,
-                              {
+                              ajustarEstilo({
                                 width: `${Math.max(Math.min(consultaUsed / consultaQuota, 1) * 100, 4)}%` as `${number}%`,
                                 backgroundColor: consultaExhausted ? C.warning : C.primary,
-                              },
+                              }),
                             ]}
                           />
                         </View>
-                        {consultaExhausted && <Text style={styles.quotaWarning}>Cota esgotada. Renova dia 1º.</Text>}
+                        {consultaExhausted && <Text style={styles.quotaWarning}>{t('Cota esgotada. Renova dia 1º.')}</Text>}
                       </>
                     ) : null}
                   </View>
                 ) : (
                   <View style={[styles.card, styles.noPlanCard]}>
-                    <Text style={styles.noPlanTitle}>{selectedPet?.name} ainda não tem plano</Text>
-                    <Text style={styles.noPlanText}>Contrate um plano para marcar consultas e outros serviços.</Text>
+                    <Text style={styles.noPlanTitle}>{t(selectedPet?.name)} {t('ainda não tem plano')}</Text>
+                    <Text style={styles.noPlanText}>{t('Contrate um plano para marcar consultas e outros serviços.')}</Text>
                     <TouchableOpacity
                       style={styles.primaryButton}
                       onPress={() => selectedPet && (onContractPlan ? onContractPlan(selectedPet.id) : onNavigateToPlans?.())}
                       activeOpacity={0.85}
                     >
-                      <Text style={styles.primaryButtonText}>Contratar plano</Text>
+                      <Text style={styles.primaryButtonText}>{t('Contratar plano')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -561,9 +567,9 @@ export default function PrivateConsultationsScreen({
                       onPress={() => setTab(option)}
                     >
                       <Text style={[styles.tabText, tab === option && styles.tabTextActive]}>
-                        {option === 'proximas'
+                        {t(option === 'proximas'
                           ? `Próximas${upcoming.length ? ` (${upcoming.length})` : ''}`
-                          : 'Histórico'}
+                          : 'Histórico')}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -571,27 +577,34 @@ export default function PrivateConsultationsScreen({
 
                 {tab === 'proximas' ? (
                   upcoming.length > 0 ? (
-                    upcoming.map((item) => renderAppointmentCard(item))
+                    <>
+                      {pagProximas.itens.map((item) => renderAppointmentCard(item))}
+                      <Paginacao pagina={pagProximas.pagina} total={pagProximas.total} onChange={pagProximas.setPagina} />
+                    </>
                   ) : (
                     <View style={[styles.card, styles.emptyCard]}>
                       <View style={styles.emptyIcon}>
-                        <Feather name="calendar" size={26} color={C.primary} />
+                        <Feather name="calendar" size={26} color={cor(C.primary)} />
                       </View>
-                      <Text style={styles.emptyTitle}>Nenhuma consulta marcada</Text>
+                      <Text style={styles.emptyTitle}>{t('Nenhuma consulta marcada')}</Text>
                       <Text style={styles.emptyText}>
-                        Marque uma consulta para {selectedPet?.gender === 'Macho' ? 'o' : 'a'} {selectedPet?.name} em poucos toques.
+                        
+                        {t('Marque uma consulta para')} {t(selectedPet?.gender === 'Macho' ? 'o' : 'a')} {t(selectedPet?.name)} {t('em poucos toques.')}
                       </Text>
                     </View>
                   )
                 ) : history.length > 0 ? (
-                  history.map((item) => renderAppointmentCard(item, true))
+                  <>
+                    {pagHistorico.itens.map((item) => renderAppointmentCard(item, true))}
+                    <Paginacao pagina={pagHistorico.pagina} total={pagHistorico.total} onChange={pagHistorico.setPagina} />
+                  </>
                 ) : (
                   <View style={[styles.card, styles.emptyCard]}>
                     <View style={styles.emptyIcon}>
-                      <Feather name="clock" size={26} color={C.primary} />
+                      <Feather name="clock" size={26} color={cor(C.primary)} />
                     </View>
-                    <Text style={styles.emptyTitle}>Sem histórico ainda</Text>
-                    <Text style={styles.emptyText}>As consultas concluídas e canceladas aparecem aqui.</Text>
+                    <Text style={styles.emptyTitle}>{t('Sem histórico ainda')}</Text>
+                    <Text style={styles.emptyText}>{t('As consultas concluídas e canceladas aparecem aqui.')}</Text>
                   </View>
                 )}
 
@@ -602,9 +615,9 @@ export default function PrivateConsultationsScreen({
                     disabled={consultaExhausted}
                     activeOpacity={0.85}
                   >
-                    <Feather name="calendar" size={17} color="#FFFFFF" />
+                    <Feather name="calendar" size={17} color={cor('#FFFFFF')} />
                     <Text style={styles.primaryButtonText}>
-                      {consultaExhausted ? 'Cota de consultas esgotada' : 'Agendar consulta'}
+                      {t(consultaExhausted ? 'Cota de consultas esgotada' : 'Agendar consulta')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -618,26 +631,26 @@ export default function PrivateConsultationsScreen({
           <>
             <View style={styles.card}>
               <View style={styles.appointmentTitleRow}>
-                <Text style={styles.detailsTitle}>{serviceName(selectedAppointment.serviceId)}</Text>
+                <Text style={styles.detailsTitle}>{t(serviceName(selectedAppointment.serviceId))}</Text>
                 <StatusBadge status={effectiveStatus(selectedAppointment)} />
               </View>
-              <Text style={styles.detailsCode}>{selectedAppointment.code}</Text>
+              <Text style={styles.detailsCode}>{t(selectedAppointment.code)}</Text>
               <View style={styles.summary}>
-                <SummaryRow label="Pet" value={selectedAppointment.petName} />
-                <SummaryRow label="Data" value={longDate(selectedAppointment.date)} />
-                <SummaryRow label="Horário" value={selectedAppointment.time} />
-                <SummaryRow label="Profissional" value={selectedAppointment.professional ?? 'Atribuído pela clínica'} />
+                <SummaryRow label={t('Pet')} value={selectedAppointment.petName} />
+                <SummaryRow label={t('Data')} value={longDate(selectedAppointment.date)} />
+                <SummaryRow label={t('Horário')} value={selectedAppointment.time} />
+                <SummaryRow label={t('Profissional')} value={selectedAppointment.professional ?? 'Atribuído pela clínica'} />
               </View>
             </View>
 
             {effectiveStatus(selectedAppointment) === 'scheduled' && (
               <>
                 <View style={styles.infoBox}>
-                  <Feather name="info" size={15} color={C.navy} />
+                  <Feather name="info" size={15} color={cor(C.navy)} />
                   <Text style={styles.infoText}>
-                    {canManage(selectedAppointment)
+                    {t(canManage(selectedAppointment)
                       ? 'Você pode reagendar ou cancelar sem custo até 24h antes do horário.'
-                      : 'Faltam menos de 24h: não é mais possível reagendar ou cancelar.'}
+                      : 'Faltam menos de 24h: não é mais possível reagendar ou cancelar.')}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -645,15 +658,16 @@ export default function PrivateConsultationsScreen({
                   disabled={!canManage(selectedAppointment)}
                   onPress={() => startReschedule(selectedAppointment)}
                 >
-                  <Text style={styles.primaryButtonText}>Reagendar</Text>
+                  <Text style={styles.primaryButtonText}>{t('Reagendar')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.dangerButton, !canManage(selectedAppointment) && { borderColor: '#CBD5E1' }]}
+                  style={[styles.dangerButton, !canManage(selectedAppointment) && ajustarEstilo({ borderColor: '#CBD5E1' })]}
                   disabled={!canManage(selectedAppointment)}
                   onPress={() => cancelAppointment(selectedAppointment)}
                 >
-                  <Text style={[styles.dangerButtonText, !canManage(selectedAppointment) && { color: '#A7B1C2' }]}>
-                    Cancelar consulta
+                  <Text style={[styles.dangerButtonText, !canManage(selectedAppointment) && ajustarEstilo({ color: '#A7B1C2' })]}>
+                    
+                    {t('Cancelar consulta')}
                   </Text>
                 </TouchableOpacity>
               </>
@@ -665,7 +679,7 @@ export default function PrivateConsultationsScreen({
         {mode === 'step1' && (
           <>
             {renderStepHeader()}
-            <Text style={styles.stepTitle}>O que {selectedPet?.name} precisa?</Text>
+            <Text style={styles.stepTitle}>{t('O que')} {t(selectedPet?.name)} {t('precisa?')}</Text>
             <View style={[styles.card, styles.listCard]}>
               {SERVICES.map((service, index) => {
                 const quota = coverage[service.id];
@@ -678,26 +692,26 @@ export default function PrivateConsultationsScreen({
                     onPress={() => chooseService(service.id)}
                     activeOpacity={0.75}
                   >
-                    <View style={[styles.serviceIcon, (locked || exhausted) && { backgroundColor: C.divider }]}>
+                    <View style={[styles.serviceIcon, (locked || exhausted) && ajustarEstilo({ backgroundColor: C.divider })]}>
                       <Feather
                         name={locked ? 'lock' : SERVICE_ICONS[service.id]}
                         size={17}
-                        color={locked || exhausted ? C.muted : C.primary}
+                        color={cor(locked || exhausted ? C.muted : C.primary)}
                       />
                     </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.serviceName, (locked || exhausted) && { color: C.muted }]}>{service.name}</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={[styles.serviceName, (locked || exhausted) && ajustarEstilo({ color: C.muted })]}>{t(service.name)}</Text>
                       <Text style={styles.serviceNote}>
-                        {locked
+                        {t(locked
                           ? 'Não incluso no seu plano'
                           : exhausted
                             ? 'Cota do mês esgotada'
                             : quota === 'ilimitado'
                               ? 'Ilimitado'
-                              : `${(quota as number) - usedThisMonth(service.id)} de ${quota} disponíveis no mês`}
+                              : `${(quota as number) - usedThisMonth(service.id)} de ${quota} disponíveis no mês`)}
                       </Text>
                     </View>
-                    <Feather name="chevron-right" size={18} color="#9AA6B8" />
+                    <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
                   </TouchableOpacity>
                 );
               })}
@@ -710,16 +724,16 @@ export default function PrivateConsultationsScreen({
           <>
             {!isRescheduling && renderStepHeader()}
             <Text style={styles.stepTitle}>
-              {isRescheduling ? 'Escolha a nova data' : 'Quando fica melhor?'}
+              {t(isRescheduling ? 'Escolha a nova data' : 'Quando fica melhor?')}
             </Text>
             <Text style={styles.stepSubtitle}>
-              {serviceName(bookingService)} · {selectedPet?.name}
+              {t(serviceName(bookingService))} · {t(selectedPet?.name)}
             </Text>
 
             <Text style={styles.fieldLabel}>
-              {selectedDate
+              {t(selectedDate
                 ? parseIso(selectedDate).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-                : parseIso(dates[0]).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                : parseIso(dates[0]).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }))}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateList}>
               {dates.map((iso) => {
@@ -733,17 +747,17 @@ export default function PrivateConsultationsScreen({
                       setSelectedTime('');
                     }}
                   >
-                    <Text style={[styles.dateOptionWeek, active && styles.dateOptionTextActive]}>{weekdayShort(iso)}</Text>
-                    <Text style={[styles.dateOptionDay, active && styles.dateOptionTextActive]}>{parseIso(iso).getDate()}</Text>
-                    <Text style={[styles.dateOptionWeek, active && styles.dateOptionTextActive]}>{monthShort(iso).toLowerCase()}</Text>
+                    <Text style={[styles.dateOptionWeek, active && styles.dateOptionTextActive]}>{t(weekdayShort(iso))}</Text>
+                    <Text style={[styles.dateOptionDay, active && styles.dateOptionTextActive]}>{t(parseIso(iso).getDate())}</Text>
+                    <Text style={[styles.dateOptionWeek, active && styles.dateOptionTextActive]}>{t(monthShort(iso).toLowerCase())}</Text>
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
 
-            <Text style={styles.fieldLabel}>Horários</Text>
+            <Text style={styles.fieldLabel}>{t('Horários')}</Text>
             {!selectedDate ? (
-              <Text style={styles.stepSubtitle}>Escolha um dia para ver os horários.</Text>
+              <Text style={styles.stepSubtitle}>{t('Escolha um dia para ver os horários.')}</Text>
             ) : (
               <View style={styles.timeGrid}>
                 {TIME_OPTIONS.map((time) => {
@@ -756,8 +770,8 @@ export default function PrivateConsultationsScreen({
                       disabled={taken}
                       onPress={() => setSelectedTime(time)}
                     >
-                      <Text style={[styles.timeText, active && styles.dateOptionTextActive, taken && { color: '#A7B1C2' }]}>
-                        {time}
+                      <Text style={[styles.timeText, active && styles.dateOptionTextActive, taken && ajustarEstilo({ color: '#A7B1C2' })]}>
+                        {t(time)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -765,10 +779,10 @@ export default function PrivateConsultationsScreen({
               </View>
             )}
             {selectedDate && noProfessional && !checkingTimes ? (
-              <Text style={styles.availabilityNote}>Nenhum profissional disponível para este serviço no momento.</Text>
+              <Text style={styles.availabilityNote}>{t('Nenhum profissional disponível para este serviço no momento.')}</Text>
             ) : null}
             {selectedDate && !noProfessional && busyTimes.length > 0 && !checkingTimes ? (
-              <Text style={styles.availabilityNote}>Horários em cinza já estão ocupados.</Text>
+              <Text style={styles.availabilityNote}>{t('Horários em cinza já estão ocupados.')}</Text>
             ) : null}
 
             <TouchableOpacity
@@ -776,7 +790,7 @@ export default function PrivateConsultationsScreen({
               disabled={!selectedDate || !selectedTime}
               onPress={() => setMode('step3')}
             >
-              <Text style={styles.primaryButtonText}>Continuar</Text>
+              <Text style={styles.primaryButtonText}>{t('Continuar')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -785,29 +799,29 @@ export default function PrivateConsultationsScreen({
         {mode === 'step3' && (
           <>
             {!isRescheduling && renderStepHeader()}
-            <Text style={styles.stepTitle}>Confira antes de confirmar</Text>
-            <View style={[styles.card, { marginTop: 12 }]}>
+            <Text style={styles.stepTitle}>{t('Confira antes de confirmar')}</Text>
+            <View style={[styles.card, ajustarEstilo({ marginTop: 12 })]}>
               <View style={styles.summaryPet}>
                 <PetAvatar species={selectedPet?.species} avatar={selectedPet?.avatar} size={44} />
                 <View>
-                  <Text style={styles.summaryPetName}>{selectedPet?.name}</Text>
-                  <Text style={styles.summaryPetPlan}>{planId ? PLAN_NAMES[planId] : ''}</Text>
+                  <Text style={styles.summaryPetName}>{t(selectedPet?.name)}</Text>
+                  <Text style={styles.summaryPetPlan}>{t(planId ? PLAN_NAMES[planId] : '')}</Text>
                 </View>
               </View>
               <View style={styles.summary}>
-                <SummaryRow label="Serviço" value={serviceName(bookingService)} />
-                <SummaryRow label="Data" value={selectedDate ? longDate(selectedDate) : '—'} />
-                <SummaryRow label="Horário" value={selectedTime} />
-                <SummaryRow label="Profissional" value="Atribuído pela clínica" />
+                <SummaryRow label={t('Serviço')} value={serviceName(bookingService)} />
+                <SummaryRow label={t('Data')} value={selectedDate ? longDate(selectedDate) : '—'} />
+                <SummaryRow label={t('Horário')} value={selectedTime} />
+                <SummaryRow label={t('Profissional')} value={t('Atribuído pela clínica')} />
               </View>
             </View>
             <View style={styles.infoBox}>
-              <Feather name="mail" size={15} color={C.navy} />
-              <Text style={styles.infoText}>Você recebe o comprovante por e-mail. Dá para reagendar ou cancelar sem custo até 24h antes.</Text>
+              <Feather name="mail" size={15} color={cor(C.navy)} />
+              <Text style={styles.infoText}>{t('Você recebe o comprovante por e-mail. Dá para reagendar ou cancelar sem custo até 24h antes.')}</Text>
             </View>
             <TouchableOpacity style={styles.primaryButton} onPress={saveAppointment} activeOpacity={0.85}>
               <Text style={styles.primaryButtonText}>
-                {isRescheduling ? 'Confirmar nova data' : 'Confirmar agendamento'}
+                {t(isRescheduling ? 'Confirmar nova data' : 'Confirmar agendamento')}
               </Text>
             </TouchableOpacity>
           </>
@@ -817,36 +831,37 @@ export default function PrivateConsultationsScreen({
         {mode === 'success' && lastSaved && (
           <View style={styles.successWrap}>
             <SuccessCheck />
-            <Text style={styles.successTitle}>{isRescheduling ? 'Consulta reagendada!' : 'Consulta agendada!'}</Text>
+            <Text style={styles.successTitle}>{t(isRescheduling ? 'Consulta reagendada!' : 'Consulta agendada!')}</Text>
             <Text style={styles.successText}>
-              {isRescheduling
+              {t(isRescheduling
                 ? `A nova data de ${lastSaved.petName} já está salva.`
-                : `Tudo certo para ${lastSaved.petName}. Te esperamos na clínica!`}
+                : `Tudo certo para ${lastSaved.petName}. Te esperamos na clínica!`)}
             </Text>
 
             <View style={[styles.card, styles.successCard]}>
               <View style={styles.successCardTop}>
-                <Text style={styles.successCardTitle}>Resumo do agendamento</Text>
+                <Text style={styles.successCardTitle}>{t('Resumo do agendamento')}</Text>
                 <View style={styles.codeBadge}>
-                  <Text style={styles.codeBadgeText}>{lastSaved.code}</Text>
+                  <Text style={styles.codeBadgeText}>{t(lastSaved.code)}</Text>
                 </View>
               </View>
-              <IconRow icon="heart" label="Pet" value={lastSaved.petName} />
-              <IconRow icon="clipboard" label="Serviço" value={serviceName(lastSaved.serviceId)} />
-              <IconRow icon="calendar" label="Data" value={longDate(lastSaved.date)} />
-              <IconRow icon="clock" label="Horário" value={lastSaved.time} />
-              <IconRow icon="user" label="Profissional" value={lastSaved.professional ?? 'Atribuído pela clínica'} last />
+              <IconRow icon="heart" label={t('Pet')} value={lastSaved.petName} />
+              <IconRow icon="clipboard" label={t('Serviço')} value={serviceName(lastSaved.serviceId)} />
+              <IconRow icon="calendar" label={t('Data')} value={longDate(lastSaved.date)} />
+              <IconRow icon="clock" label={t('Horário')} value={lastSaved.time} />
+              <IconRow icon="user" label={t('Profissional')} value={lastSaved.professional ?? 'Atribuído pela clínica'} last />
             </View>
 
-            <View style={[styles.infoBox, { alignSelf: 'stretch' }]}>
-              <Feather name="mail" size={15} color={C.navy} />
+            <View style={[styles.infoBox, ajustarEstilo({ alignSelf: 'stretch' })]}>
+              <Feather name="mail" size={15} color={cor(C.navy)} />
               <Text style={styles.infoText}>
-                O comprovante vai para o seu e-mail. Dá para reagendar ou cancelar sem custo até 24h antes.
+                
+                {t('O comprovante vai para o seu e-mail. Dá para reagendar ou cancelar sem custo até 24h antes.')}
               </Text>
             </View>
 
             <TouchableOpacity
-              style={[styles.primaryButton, styles.rowButton, { alignSelf: 'stretch' }]}
+              style={[styles.primaryButton, styles.rowButton, ajustarEstilo({ alignSelf: 'stretch' })]}
               activeOpacity={0.85}
               onPress={() => {
                 resetBooking();
@@ -854,11 +869,11 @@ export default function PrivateConsultationsScreen({
                 setMode('list');
               }}
             >
-              <Feather name="calendar" size={16} color="#FFFFFF" />
-              <Text style={styles.primaryButtonText}>Meus agendamentos</Text>
+              <Feather name="calendar" size={16} color={cor('#FFFFFF')} />
+              <Text style={styles.primaryButtonText}>{t('Meus agendamentos')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.successLink} activeOpacity={0.7} onPress={onNavigateToHome}>
-              <Text style={styles.successLinkText}>Voltar para o início</Text>
+              <Text style={styles.successLinkText}>{t('Voltar para o início')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -906,8 +921,8 @@ function StatusBadge({ status }: { status: ConsultationAppointment['status'] }) 
         ? { label: 'Concluída', bg: C.primarySoft, color: C.primary }
         : { label: 'Cancelada', bg: '#FDECEC', color: C.danger };
   return (
-    <View style={[styles.statusBadge, { backgroundColor: config.bg }]}>
-      <Text style={[styles.statusText, { color: config.color }]}>{config.label}</Text>
+    <View style={[styles.statusBadge, ajustarEstilo({ backgroundColor: config.bg })]}>
+      <Text style={[styles.statusText, ajustarEstilo({ color: config.color })]}>{t(config.label)}</Text>
     </View>
   );
 }
@@ -917,10 +932,10 @@ function IconRow({ icon, label, value, last }: { icon: React.ComponentProps<type
   return (
     <View style={[styles.iconRow, !last && styles.rowDivider]}>
       <View style={styles.iconRowIcon}>
-        <Feather name={icon} size={15} color={C.primary} />
+        <Feather name={icon} size={15} color={cor(C.primary)} />
       </View>
-      <Text style={styles.iconRowLabel}>{label}</Text>
-      <Text style={styles.iconRowValue} numberOfLines={2}>{value}</Text>
+      <Text style={styles.iconRowLabel}>{t(label)}</Text>
+      <Text style={styles.iconRowValue} numberOfLines={2}>{t(value)}</Text>
     </View>
   );
 }
@@ -928,13 +943,13 @@ function IconRow({ icon, label, value, last }: { icon: React.ComponentProps<type
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.summaryRow}>
-      <Text style={styles.summaryLabel}>{label}</Text>
-      <Text style={styles.summaryValue}>{value}</Text>
+      <Text style={styles.summaryLabel}>{t(label)}</Text>
+      <Text style={styles.summaryValue}>{t(value)}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
 

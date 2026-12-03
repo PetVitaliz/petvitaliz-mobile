@@ -15,7 +15,9 @@ import PrivateHeader from '../../components/PrivateHeader';
 import BottomNavigation from '../../components/BottomNavigation';
 import { theme } from '../../theme/privateTheme';
 import { PLAN_ORDER, PLAN_NAMES, PLAN_FEATURES, type PlanId } from '../../data/planCoverage';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface BenefitsScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -53,28 +55,28 @@ export default function BenefitsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Benefícios" onBack={onBack ?? onNavigateToHome} />
+      <PrivateHeader title={t('Benefícios')} onBack={onBack ?? onNavigateToHome} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Regra A3 */}
         <View style={styles.hero}>
           <View style={styles.heroCircle} />
-          <Text style={styles.heroTitle}>Entre para ver seus benefícios</Text>
-          <Text style={styles.heroText}>Cotas do mês, serviços cobertos e agendamento do seu pet.</Text>
+          <Text style={styles.heroTitle}>{t('Entre para ver seus benefícios')}</Text>
+          <Text style={styles.heroText}>{t('Cotas do mês, serviços cobertos e agendamento do seu pet.')}</Text>
           <View style={styles.heroButtons}>
             <TouchableOpacity style={styles.yellowButton} onPress={onNavigateToLogin} activeOpacity={0.85}>
-              <Text style={styles.yellowText}>Entrar</Text>
+              <Text style={styles.yellowText}>{t('Entrar')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.outlineButton} onPress={onNavigateToRegister} activeOpacity={0.85}>
-              <Text style={styles.outlineText}>Cadastre-se</Text>
+              <Text style={styles.outlineText}>{t('Cadastre-se')}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Conheça os planos</Text>
+        <Text style={styles.sectionTitle}>{t('Conheça os planos')}</Text>
         <View style={styles.tabs}>
           {PLAN_ORDER.map((id) => (
             <TouchableOpacity key={id} style={[styles.tab, tab === id && styles.tabActive]} onPress={() => setTab(id)}>
-              <Text style={[styles.tabText, tab === id && styles.tabTextActive]}>{PLAN_NAMES[id].replace('Plano ', '')}</Text>
+              <Text style={[styles.tabText, tab === id && styles.tabTextActive]}>{t(PLAN_NAMES[id].replace('Plano ', ''))}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -86,15 +88,15 @@ export default function BenefitsScreen({
         <View style={styles.card}>
           {PLAN_FEATURES[tab].map((feature, index) => (
             <View key={feature.text} style={[styles.featureRow, index < PLAN_FEATURES[tab].length - 1 && styles.divider]}>
-              <Feather name="check-circle" size={16} color={C.success} />
-              <Text style={styles.featureText}>{feature.text}</Text>
-              <Text style={styles.featureCount}>{feature.count}</Text>
+              <Feather name="check-circle" size={16} color={cor(C.success)} />
+              <Text style={styles.featureText}>{t(feature.text)}</Text>
+              <Text style={styles.featureCount}>{t(feature.count)}</Text>
             </View>
           ))}
         </View>
 
         <TouchableOpacity style={styles.primaryButton} onPress={choose} activeOpacity={0.85}>
-          <Text style={styles.primaryText}>Escolher {PLAN_NAMES[tab].replace('Plano ', '')}</Text>
+          <Text style={styles.primaryText}>{t('Escolher')} {t(PLAN_NAMES[tab].replace('Plano ', ''))}</Text>
         </TouchableOpacity>
       </ScrollView>
       <BottomNavigation
@@ -108,7 +110,7 @@ export default function BenefitsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 130 },
   hero: { backgroundColor: C.primary, borderRadius: 20, padding: 16, overflow: 'hidden' },
@@ -134,4 +136,4 @@ const styles = StyleSheet.create({
   featureCount: { fontSize: 12, fontFamily: F.semibold, color: C.muted },
   primaryButton: { minHeight: 48, borderRadius: 12, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   primaryText: { color: '#FFFFFF', fontSize: 14, fontFamily: F.bold },
-});
+}, ['yellowText']);

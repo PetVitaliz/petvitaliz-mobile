@@ -39,12 +39,91 @@ export type Prontuario = {
   observacoes: string;
   veterinario: string;
   ocorrencias: OcorrenciaConsulta[];
+
+  // ---- Formato novo (SOAP), quando o veterinário usa o prontuário novo ----
+  /** 'rascunho' não aparece para o tutor; sem status = formato antigo */
+  status?: 'rascunho' | 'finalizado';
+  crmv: string;
+  finalizadoEm: string;
+  /** Seções S, O, A e P prontas para mostrar */
+  secoes: SecaoSoap[];
+  adendos: AdendoProntuario[];
+  retornoEm: string; // AAAA-MM-DD
+  vacinas: { vacina: string; lote: string; proximaDose: string }[];
 };
+
+export type SecaoSoap = {
+  letra: 'S' | 'O' | 'A' | 'P';
+  titulo: string;
+  itens: { rotulo: string; texto: string }[];
+};
+
+export type AdendoProntuario = { texto: string; motivo: string; em: string; por: string };
 
 const texto = (v: unknown): string => (v == null ? '' : String(v)).trim();
 
-/** Aceita os nomes em camelCase (como no site) ou snake_case (padrão da API). */
+const lista = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+
+/** Monta as seções S/O/A/P a partir do registro novo (mesmo formato do site). */
+function secoesSoap(o: any): SecaoSoap[] {
+  const s = o?.subjetivo || {};
+  const ob = o?.objetivo || {};
+  const sv = ob?.sinais || {};
+  const a = o?.avaliacao || {};
+  const pl = o?.plano || {};
+  const sinais = [
+    sv.pesoKg && `Peso ${sv.pesoKg} kg`,
+    sv.temperaturaC && `Temperatura ${sv.temperaturaC} °C`,
+    sv.frequenciaCardiaca && `FC ${sv.frequenciaCardiaca} bpm`,
+    sv.frequenciaRespiratoria && `FR ${sv.frequenciaRespiratoria} mpm`,
+    sv.tpcSegundos && `TPC ${sv.tpcSegundos} s`,
+    sv.mucosas && `Mucosas: ${sv.mucosas}`,
+    sv.escoreCorporal && `Escore corporal ${sv.escoreCorporal}/9`,
+  ].filter(Boolean).join(' · ');
+  const prescricoes = lista(pl.prescricoes)
+    .map((x) => [x.medicamento, x.dose, x.via, x.frequencia, x.duracao].map(texto).filter(Boolean).join(' · '))
+    .filter(Boolean)
+    .join('\n');
+  const vacinas = lista(pl.imunizacoes)
+    .map((x) => [texto(x.vacina), x.lote ? `lote ${texto(x.lote)}` : '', x.proximaDose ? `próxima dose ${dataBR(x.proximaDose)}` : ''].filter(Boolean).join(' · '))
+    .filter(Boolean)
+    .join('\n');
+  const procedimentos = lista(pl.procedimentos).map((x) => texto(x?.descricao ?? x)).filter(Boolean).join('\n');
+  const montar = (letra: SecaoSoap['letra'], titulo: string, itens: [string, unknown][]): SecaoSoap => ({
+    letra,
+    titulo,
+    itens: itens.map(([rotulo, t]) => ({ rotulo, texto: texto(t) })).filter((i) => !!i.texto),
+  });
+  return [
+    montar('S', 'Subjetivo', [['Queixa principal', s.queixaPrincipal], ['Histórico', s.historico], ['Medicamentos em uso', s.medicamentosEmUso]]),
+    montar('O', 'Objetivo', [['Sinais vitais', sinais || sv.motivoSemMedida], ['Exame físico', ob.exameFisico], ['Exames solicitados', lista(ob.examesSolicitados).map(texto).join(', ')], ['Resultados de exames', ob.resultadosExames]]),
+    montar('A', 'Avaliação', [['Diagnóstico presuntivo', a.diagnosticoPresuntivo], ['Diagnóstico conclusivo', a.diagnosticoConclusivo], ['Diagnósticos diferenciais', a.diferenciais]]),
+    montar('P', 'Plano', [['Procedimentos', procedimentos], ['Prescrição', prescricoes], ['Vacinas', vacinas], ['Orientações', pl.orientacoes], ['Retorno', pl.retornoEm ? dataBR(pl.retornoEm) : '']]),
+  ].filter((sec) => sec.itens.length > 0);
+}
+
+/** Registro antigo (sem SOAP): organiza os mesmos campos em S/O/A/P para mostrar igual. */
+function secoesDoFormatoAntigo(o: any): SecaoSoap[] {
+  const sinais = [o?.peso && `Peso ${texto(o.peso)} kg`, o?.temperatura && `Temperatura ${texto(o.temperatura)} °C`]
+    .filter(Boolean)
+    .join(' · ');
+  const montar = (letra: SecaoSoap['letra'], titulo: string, itens: [string, unknown][]): SecaoSoap => ({
+    letra,
+    titulo,
+    itens: itens.map(([rotulo, t]) => ({ rotulo, texto: texto(t) })).filter((i) => !!i.texto),
+  });
+  return [
+    montar('S', 'Subjetivo', [['Queixa principal', o?.queixa]]),
+    montar('O', 'Objetivo', [['Sinais vitais', sinais]]),
+    montar('A', 'Avaliação', [['Diagnóstico', o?.diagnostico]]),
+    montar('P', 'Plano', [['Procedimentos', o?.procedimentos], ['Prescrição', o?.prescricao], ['Orientações e retorno', o?.observacoes]]),
+  ].filter((sec) => sec.itens.length > 0);
+}
+
+/** Aceita os nomes em camelCase (como no site) ou snake_case (padrão da API), no formato antigo ou no SOAP. */
 function paraProntuario(o: any): Prontuario {
+  const soap = !!(o?.subjetivo || o?.objetivo || o?.avaliacao || o?.plano);
+  const pl = o?.plano || {};
   return {
     idConsulta: Number(o?.idConsulta ?? o?.id_consulta ?? 0),
     idPet: o?.idPet ?? o?.id_pet ?? null,
@@ -53,12 +132,19 @@ function paraProntuario(o: any): Prontuario {
     hora: texto(o?.hora ?? o?.hora_inicio).slice(0, 5),
     peso: texto(o?.peso),
     temperatura: texto(o?.temperatura),
-    queixa: texto(o?.queixa),
-    diagnostico: texto(o?.diagnostico),
-    procedimentos: texto(o?.procedimentos),
-    prescricao: texto(o?.prescricao),
-    observacoes: texto(o?.observacoes),
-    veterinario: texto(o?.veterinario?.nome ?? o?.veterinario),
+    queixa: texto(o?.queixa ?? o?.subjetivo?.queixaPrincipal),
+    diagnostico: texto(o?.diagnostico ?? (o?.avaliacao?.diagnosticoConclusivo || o?.avaliacao?.diagnosticoPresuntivo)),
+    procedimentos: texto(o?.procedimentos ?? lista(pl.procedimentos).map((x) => texto(x?.descricao ?? x)).join('\n')),
+    prescricao: texto(o?.prescricao ?? ''),
+    observacoes: texto(o?.observacoes ?? pl.orientacoes),
+    veterinario: texto(o?.responsavel?.nome ?? o?.veterinario?.nome ?? o?.veterinario),
+    status: o?.status === 'rascunho' || o?.status === 'finalizado' ? o.status : undefined,
+    crmv: texto(o?.responsavel?.crmv ?? o?.crmv),
+    finalizadoEm: texto(o?.finalizadoEm ?? o?.finalizado_em),
+    secoes: soap ? secoesSoap(o) : secoesDoFormatoAntigo(o),
+    adendos: lista(o?.adendos).map((x) => ({ texto: texto(x?.texto), motivo: texto(x?.motivo), em: texto(x?.em), por: texto(x?.por?.nome ?? x?.por) })),
+    retornoEm: texto(pl.retornoEm ?? o?.retorno_em).slice(0, 10),
+    vacinas: lista(pl.imunizacoes).map((x) => ({ vacina: texto(x?.vacina), lote: texto(x?.lote), proximaDose: texto(x?.proximaDose).slice(0, 10) })),
     ocorrencias: (Array.isArray(o?.ocorrencias) ? o.ocorrencias : []).map((x: any) => ({
       tipo: x?.tipo,
       motivo: texto(x?.motivo),
@@ -86,6 +172,9 @@ export async function listarProntuarios(): Promise<Prontuario[]> {
 
 /** Tem anotação clínica ou alguma ação (antecipada, reagendada, cancelada)? */
 export function temRegistro(p: Prontuario): boolean {
+  // Rascunho é só do veterinário: o tutor vê depois de assinado
+  if (p.status === 'rascunho') return p.ocorrencias.length > 0;
+  if (p.secoes.length > 0) return true;
   return (
     [p.queixa, p.diagnostico, p.procedimentos, p.prescricao, p.observacoes].some((t) => !!t) ||
     p.ocorrencias.length > 0
@@ -116,6 +205,50 @@ export function dataHoraBR(iso: string): string {
   if (isNaN(d.getTime())) return '';
   const dois = (n: number) => String(n).padStart(2, '0');
   return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()} às ${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
+
+// ---------- Avisos para o tutor (retorno e vacinas) ----------
+
+export type AvisoProntuario = {
+  tipo: 'retorno' | 'vacina';
+  data: string; // AAAA-MM-DD
+  idPet: number | null;
+  pet: string;
+  titulo: string;
+  texto: string;
+};
+
+function hojeISO(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function somarDias(iso: string, dias: number): string {
+  const [a, m, d] = iso.split('-').map(Number);
+  const x = new Date(a, m - 1, d + dias);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+}
+
+/** Retorno marcado pelo veterinário e próxima dose de vacina (até 30 dias), dos prontuários assinados. */
+export function avisosDoTutor(prontuarios: Prontuario[], opcoes = { vacinas: true }): AvisoProntuario[] {
+  const hoje = hojeISO();
+  const em30 = somarDias(hoje, 30);
+  const avisos: AvisoProntuario[] = [];
+  for (const p of prontuarios) {
+    if (p.status === 'rascunho') continue;
+    const vet = p.veterinario ? ` · pedido por ${p.veterinario}` : '';
+    if (p.retornoEm && p.retornoEm >= hoje) {
+      avisos.push({ tipo: 'retorno', data: p.retornoEm, idPet: p.idPet, pet: p.pet, titulo: `Retorno de ${p.pet}`, texto: `${dataBR(p.retornoEm)}${vet}` });
+    }
+    if (opcoes.vacinas) {
+      for (const v of p.vacinas) {
+        if (v.proximaDose && v.proximaDose >= hoje && v.proximaDose <= em30) {
+          avisos.push({ tipo: 'vacina', data: v.proximaDose, idPet: p.idPet, pet: p.pet, titulo: `Vacina de ${p.pet}: ${v.vacina || 'próxima dose'}`, texto: dataBR(v.proximaDose) });
+        }
+      }
+    }
+  }
+  return avisos.sort((a, b) => a.data.localeCompare(b.data));
 }
 
 // ---------- PDF ----------
@@ -151,7 +284,18 @@ function blocoConsulta(p: Prontuario): string {
       ${o.detalhe ? `<p>${esc(o.detalhe)}</p>` : ''}
       <p class="mot">Motivo: ${esc(o.motivo)}</p>
     </div>`).join('');
-  const corpo = campos
+  const soap = p.secoes
+    .map((sec) => `<div class="soap"><h4><b>${esc(sec.letra)}</b> ${esc(sec.titulo)}</h4>${sec.itens
+      .map((i) => `<p><em>${esc(i.rotulo)}:</em> ${esc(i.texto)}</p>`)
+      .join('')}</div>`)
+    .join('');
+  const assinatura = p.finalizadoEm
+    ? `<p class="assin">Assinado por ${esc(p.veterinario)}${p.crmv ? ' · CRMV ' + esc(p.crmv) : ''} em ${esc(dataHoraBR(p.finalizadoEm))}</p>`
+    : '';
+  const adendos = p.adendos
+    .map((a) => `<div class="oc"><strong>Adendo</strong><span>${esc(dataHoraBR(a.em))}${a.por ? ' · ' + esc(a.por) : ''}</span><p>${esc(a.texto)}</p><p class="mot">Motivo: ${esc(a.motivo)}</p></div>`)
+    .join('');
+  const corpo = soap ? soap + adendos + assinatura : campos
     .filter(([, t]) => !!t)
     .map(([r, t]) => `<div class="campo"><h4>${esc(r)}</h4><p>${esc(t)}</p></div>`)
     .join('');
@@ -202,6 +346,12 @@ function montarHtml(pet: DadosPdfPet, lista: Prontuario[]): string {
   .oc span { margin-left: 6px; color: #71809A; font-size: 11px; }
   .oc p { margin: 2px 0 0; }
   .mot { font-style: italic; }
+  .soap { margin-bottom: 8px; }
+  .soap h4 { margin: 0 0 2px; color: #183B72; font-size: 12px; }
+  .soap h4 b { display: inline-block; width: 18px; height: 18px; margin-right: 4px; border-radius: 4px; background: #183C98; color: #fff; text-align: center; line-height: 18px; }
+  .soap p { margin: 1px 0; white-space: pre-line; }
+  .soap em { color: #71809A; font-style: normal; }
+  .assin { margin: 8px 0 0; padding-top: 6px; border-top: 1px dashed #E1E6F0; color: #52627D; font-size: 11px; }
   .vazio { margin: 0; color: #71809A; }
   .rodape { margin-top: 18px; padding-top: 8px; border-top: 1px solid #E1E6F0; color: #98a0b6; font-size: 10px; text-align: center; }
 </style></head><body>

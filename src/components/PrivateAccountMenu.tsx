@@ -12,7 +12,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Icon } from './AppIcon';
-
+
+import { abrirPreferencias } from '../preferencias';
+import { abrirSite } from './PreferenciasModal';
+import { t } from '../i18n';
+import { criarEstilos, cor } from '../preferencias/tema';
 interface PrivateAccountMenuProps {
   visible: boolean;
   onClose: () => void;
@@ -69,15 +73,15 @@ export default function PrivateAccountMenu({
       onPress={() => navigate(action)}
     >
       <View style={styles.menuItemIcon}>
-        <Icon name={icon} size={20} color="#183C98" />
+        <Icon name={icon} size={20} color={cor('#183C98')} />
       </View>
 
-      <Text style={styles.menuItemText}>{title}</Text>
+      <Text style={styles.menuItemText}>{t(title)}</Text>
 
       <Icon
         name="chevron-forward"
         size={18}
-        color="#A0A9B8"
+        color={cor('#A0A9B8')}
       />
     </TouchableOpacity>
   );
@@ -102,14 +106,14 @@ export default function PrivateAccountMenu({
           <View style={styles.handle} />
 
           <View style={styles.header}>
-            <Text style={styles.headerTitle}>Minha conta</Text>
+            <Text style={styles.headerTitle}>{t('Minha conta')}</Text>
 
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeButton}
               activeOpacity={0.7}
             >
-              <Icon name="close" size={22} color="#475569" />
+              <Icon name="close" size={22} color={cor('#475569')} />
             </TouchableOpacity>
           </View>
 
@@ -130,25 +134,25 @@ export default function PrivateAccountMenu({
                 />
               ) : (
                 <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{initial}</Text>
+                  <Text style={styles.avatarText}>{t(initial)}</Text>
                 </View>
               )}
 
               <View style={styles.profileInfo}>
-                <Text style={styles.userName}>{userName}</Text>
-                <Text style={styles.userEmail}>{userEmail}</Text>
-                <Text style={styles.viewProfile}>Ver meu perfil</Text>
+                <Text style={styles.userName}>{t(userName)}</Text>
+                <Text style={styles.userEmail}>{t(userEmail)}</Text>
+                <Text style={styles.viewProfile}>{t('Ver meu perfil')}</Text>
               </View>
 
               <Icon
                 name="chevron-forward"
                 size={20}
-                color="#94A3B8"
+                color={cor('#94A3B8')}
               />
             </TouchableOpacity>
 
             {/* Atalhos */}
-            <Text style={styles.sectionTitle}>MEUS ATALHOS</Text>
+            <Text style={styles.sectionTitle}>{t('MEUS ATALHOS')}</Text>
 
             <View style={styles.shortcuts}>
               <TouchableOpacity
@@ -157,10 +161,10 @@ export default function PrivateAccountMenu({
                 onPress={() => navigate(onNavigateToPets)}
               >
                 <View style={styles.shortcutIcon}>
-                  <Icon name="paw-outline" size={23} color="#183C98" />
+                  <Icon name="paw-outline" size={23} color={cor('#183C98')} />
                 </View>
-                <Text style={styles.shortcutTitle}>Meus Pets</Text>
-                <Text style={styles.shortcutSubtitle}>Animais cadastrados</Text>
+                <Text style={styles.shortcutTitle}>{t('Meus Pets')}</Text>
+                <Text style={styles.shortcutSubtitle}>{t('Animais cadastrados')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -169,15 +173,15 @@ export default function PrivateAccountMenu({
                 onPress={() => navigate(onNavigateToConsultations)}
               >
                 <View style={styles.shortcutIcon}>
-                  <Icon name="calendar-outline" size={23} color="#183C98" />
+                  <Icon name="calendar-outline" size={23} color={cor('#183C98')} />
                 </View>
-                <Text style={styles.shortcutTitle}>Consultas</Text>
-                <Text style={styles.shortcutSubtitle}>Meus agendamentos</Text>
+                <Text style={styles.shortcutTitle}>{t('Consultas')}</Text>
+                <Text style={styles.shortcutSubtitle}>{t('Meus agendamentos')}</Text>
               </TouchableOpacity>
             </View>
 
             {/* Configurações */}
-            <Text style={styles.sectionTitle}>CONTA E PREFERÊNCIAS</Text>
+            <Text style={styles.sectionTitle}>{t('CONTA E PREFERÊNCIAS')}</Text>
 
             <View style={styles.menuGroup}>
               {renderItem(
@@ -203,16 +207,28 @@ export default function PrivateAccountMenu({
                 'Segurança',
                 onNavigateToSecurity,
               )}
+
+              {renderItem(
+                'options-outline',
+                'Acessibilidade',
+                abrirPreferencias,
+              )}
             </View>
 
             {/* Ajuda */}
-            <Text style={styles.sectionTitle}>PRECISA DE AJUDA?</Text>
+            <Text style={styles.sectionTitle}>{t('PRECISA DE AJUDA?')}</Text>
 
             <View style={styles.menuGroup}>
               {renderItem(
                 'headset-outline',
                 'Ajuda e suporte',
                 onNavigateToHelp,
+              )}
+
+              {renderItem(
+                'globe-outline',
+                'Abrir o site PetVitaliz',
+                abrirSite,
               )}
             </View>
 
@@ -225,13 +241,14 @@ export default function PrivateAccountMenu({
               <Icon
                 name="log-out-outline"
                 size={20}
-                color="#DC2626"
+                color={cor('#DC2626')}
               />
-              <Text style={styles.logoutText}>Sair da conta</Text>
+              <Text style={styles.logoutText}>{t('Sair da conta')}</Text>
             </TouchableOpacity>
 
             <Text style={styles.version}>
-              PetVitaliz · Sua saúde, nosso cuidado.
+              
+              {t('PetVitaliz · Sua saúde, nosso cuidado.')}
             </Text>
           </ScrollView>
         </View>
@@ -240,7 +257,7 @@ export default function PrivateAccountMenu({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   modalContainer: {
     flex: 1,
     justifyContent: 'flex-end',

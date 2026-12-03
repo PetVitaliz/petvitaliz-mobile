@@ -12,7 +12,9 @@ import { Feather } from '@expo/vector-icons';
 import PrivateHeader from '../../components/PrivateHeader';
 import PrivateBottomNav from '../../components/PrivateBottomNav';
 import { theme } from '../../theme/privateTheme';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 // Termos de uso e Política de privacidade em uma tela com duas abas.
 // ATENÇÃO: o texto abaixo é um modelo baseado nas regras do app.
 // Antes de publicar, ele precisa ser revisado por um advogado.
@@ -106,7 +108,7 @@ export default function PrivateTermsScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Termos e privacidade" onBack={onBack} />
+      <PrivateHeader title={t('Termos e privacidade')} onBack={onBack} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.tabs}>
@@ -120,13 +122,13 @@ export default function PrivateTermsScreen({
               }}
             >
               <Text style={[styles.tabText, tab === option && styles.tabTextActive]}>
-                {option === 'termos' ? 'Termos de uso' : 'Privacidade'}
+                {t(option === 'termos' ? 'Termos de uso' : 'Privacidade')}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        <Text style={styles.updated}>Atualizado em {UPDATED_AT}</Text>
+        <Text style={styles.updated}>{t('Atualizado em')} {t(UPDATED_AT)}</Text>
 
         <View style={styles.card}>
           {CONTENT[tab].map((section, index) => {
@@ -139,10 +141,10 @@ export default function PrivateTermsScreen({
                 activeOpacity={0.75}
               >
                 <View style={styles.sectionRow}>
-                  <Text style={styles.sectionTitle}>{section.title}</Text>
-                  <Feather name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={C.muted} />
+                  <Text style={styles.sectionTitle}>{t(section.title)}</Text>
+                  <Feather name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={cor(C.muted)} />
                 </View>
-                {isOpen && <Text style={styles.sectionBody}>{section.body}</Text>}
+                {isOpen && <Text style={styles.sectionBody}>{t(section.body)}</Text>}
               </TouchableOpacity>
             );
           })}
@@ -151,7 +153,8 @@ export default function PrivateTermsScreen({
         {onNavigateToHelp && (
           <TouchableOpacity style={styles.helpRow} onPress={onNavigateToHelp}>
             <Text style={styles.helpText}>
-              Dúvidas? <Text style={styles.helpLink}>Fale com a gente</Text>
+              
+              {t('Dúvidas?')} <Text style={styles.helpLink}>{t('Fale com a gente')}</Text>
             </Text>
           </TouchableOpacity>
         )}
@@ -170,7 +173,7 @@ export default function PrivateTermsScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 130 },
   tabs: { flexDirection: 'row', backgroundColor: C.divider, borderRadius: 12, padding: 4 },

@@ -35,7 +35,10 @@ import {
 import { usePlanCatalog } from '../../data/planCatalog';
 import type { ConsultationAppointment } from './PrivateConsultationsScreen';
 import { Icon, IconMC } from '../../components/AppIcon';
-
+
+import { t, locale } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 // Dados de cobrança do plano contratado (para mostrar a renovação).
 type HomeSubscription = {
   petId: string;
@@ -308,15 +311,15 @@ export default function PrivateHomeScreen({
       onPress={() => handleMenuNavigation(action)}
     >
       <View style={styles.menuItemIcon}>
-        <Icon name={icon} size={20} color={PRIMARY} />
+        <Icon name={icon} size={20} color={cor(PRIMARY)} />
       </View>
 
-      <Text style={styles.menuItemText}>{title}</Text>
+      <Text style={styles.menuItemText}>{t(title)}</Text>
 
       <Icon
         name="chevron-forward"
         size={18}
-        color="#A0A9B8"
+        color={cor('#A0A9B8')}
       />
     </TouchableOpacity>
   );
@@ -324,7 +327,7 @@ export default function PrivateHomeScreen({
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar
-        barStyle="dark-content"
+        barStyle={temaEscuro() ? 'light-content' : 'dark-content'}
         backgroundColor={BACKGROUND}
       />
 
@@ -342,14 +345,14 @@ export default function PrivateHomeScreen({
             />
           ) : (
             <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{initial}</Text>
+              <Text style={styles.avatarText}>{t(initial)}</Text>
             </View>
           )}
         </TouchableOpacity>
 
         {searchVisible ? (
           <View style={styles.searchInputContainer}>
-            <Icon name="search-outline" size={19} color="#64748B" />
+            <Icon name="search-outline" size={19} color={cor('#64748B')} />
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
@@ -358,8 +361,8 @@ export default function PrivateHomeScreen({
                 setServiceIndex(0);
                 servicesRef.current?.scrollTo({ x: 0, animated: false });
               }}
-              placeholder="Buscar páginas e serviços..."
-              placeholderTextColor="#94A3B8"
+              placeholder={t('Buscar páginas e serviços...')}
+              placeholderTextColor={cor('#94A3B8')}
               autoFocus
               returnKeyType="search"
               onSubmitEditing={() => openSearchResult(searchSuggestions[0])}
@@ -374,7 +377,7 @@ export default function PrivateHomeScreen({
                 }}
                 hitSlop={8}
               >
-                <Icon name="close-circle" size={18} color="#94A3B8" />
+                <Icon name="close-circle" size={18} color={cor('#94A3B8')} />
               </TouchableOpacity>
             )}
             <TouchableOpacity
@@ -382,18 +385,20 @@ export default function PrivateHomeScreen({
               hitSlop={8}
               style={styles.closeSearchButton}
             >
-              <Icon name="close" size={19} color="#475569" />
+              <Icon name="close" size={19} color={cor('#475569')} />
             </TouchableOpacity>
           </View>
         ) : (
           <>
             <View style={styles.headerTextContainer}>
               <Text style={styles.greetingText}>
-                Olá, {firstName}!
+                
+                {t('Olá,')} {t(firstName)}!
               </Text>
 
               <Text style={styles.headerTitle}>
-                O que você procura hoje?
+                
+                {t('O que você procura hoje?')}
               </Text>
             </View>
 
@@ -402,7 +407,7 @@ export default function PrivateHomeScreen({
               activeOpacity={0.7}
               onPress={() => setSearchVisible(true)}
             >
-              <Icon name="search-outline" size={21} color="#0F172A" />
+              <Icon name="search-outline" size={21} color={cor('#0F172A')} />
             </TouchableOpacity>
           </>
         )}
@@ -415,7 +420,7 @@ export default function PrivateHomeScreen({
           <Icon
             name="notifications-outline"
             size={22}
-            color="#0F172A"
+            color={cor('#0F172A')}
           />
           <View style={styles.notificationBadge} />
         </TouchableOpacity>
@@ -434,9 +439,9 @@ export default function PrivateHomeScreen({
                   onPress={() => openSearchResult(item)}
                 >
                   <View style={styles.searchSuggestionTextContainer}>
-                    <Text style={styles.searchSuggestionTitle}>{item.title}</Text>
+                    <Text style={styles.searchSuggestionTitle}>{t(item.title)}</Text>
                     <Text style={styles.searchSuggestionDescription} numberOfLines={1}>
-                      {item.description}
+                      {t(item.description)}
                     </Text>
                   </View>
                   <Icon name="chevron-forward" size={16} color="#94A3B8" />
@@ -444,7 +449,7 @@ export default function PrivateHomeScreen({
               ))
             ) : (
               <View style={styles.noSuggestions}>
-                <Text style={styles.noSuggestionsText}>Nada encontrado. Tente "consulta", "pet" ou "plano".</Text>
+                <Text style={styles.noSuggestionsText}>{t('Nada encontrado. Tente "consulta", "pet" ou "plano".')}</Text>
               </View>
             )}
           </View>
@@ -463,10 +468,10 @@ export default function PrivateHomeScreen({
 
         {/* MEU PLANO */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Meu plano</Text>
+          <Text style={styles.sectionTitle}>{t('Meu plano')}</Text>
           {pets.length > 0 && (
             <TouchableOpacity onPress={onNavigateToMyPlan ?? onNavigateToPlans} activeOpacity={0.7}>
-              <Text style={styles.seeMoreLink}>Ver tudo</Text>
+              <Text style={styles.seeMoreLink}>{t('Ver tudo')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -478,12 +483,12 @@ export default function PrivateHomeScreen({
             <View style={styles.mpHeroCircle} />
             <Image source={require('../../assets/pets-abraco.png')} style={styles.mpHeroImage} resizeMode="contain" />
             <View style={styles.mpHeroText}>
-              <Text style={styles.mpHeroEyebrow}>Primeiro passo</Text>
-              <Text style={styles.mpHeroTitle}>Cadastre seu pet e escolha um plano</Text>
-              <Text style={styles.mpHeroSubtitle}>Consultas, vacinas e banho.</Text>
+              <Text style={styles.mpHeroEyebrow}>{t('Primeiro passo')}</Text>
+              <Text style={styles.mpHeroTitle}>{t('Cadastre seu pet e escolha um plano')}</Text>
+              <Text style={styles.mpHeroSubtitle}>{t('Consultas, vacinas e banho.')}</Text>
               <View style={styles.mpHeroButton}>
-                <Feather name="plus" size={15} color={T.navy} />
-                <Text style={styles.mpHeroButtonText}>Adicionar pet</Text>
+                <Feather name="plus" size={15} color="#183B72" />
+                <Text style={styles.mpHeroButtonText}>{t('Adicionar pet')}</Text>
               </View>
             </View>
           </TouchableOpacity>
@@ -501,7 +506,7 @@ export default function PrivateHomeScreen({
                 if (details.billingCycle === 'yearly') date.setFullYear(date.getFullYear() + 1);
                 else date.setMonth(date.getMonth() + 1);
                 renewal = date
-                  .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+                  .toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' })
                   .replace(/\./g, '')
                   .replace(/ de /g, ' ');
               }
@@ -545,13 +550,13 @@ export default function PrivateHomeScreen({
                 >
                   <View style={styles.mpTop}>
                     <PetAvatar species={pet.species} avatar={pet.avatar} size={44} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.mpPetName} numberOfLines={1}>{pet.name}</Text>
-                      <Text style={styles.mpPetDetails} numberOfLines={1}>{petDetails || pet.species}</Text>
+                    <View style={ajustarEstilo({ flex: 1 })}>
+                      <Text style={styles.mpPetName} numberOfLines={1}>{t(pet.name)}</Text>
+                      <Text style={styles.mpPetDetails} numberOfLines={1}>{t(petDetails || pet.species)}</Text>
                     </View>
                     <View style={[styles.mpBadge, !planId && styles.mpBadgeNoPlan]}>
-                      <Text style={[styles.mpBadgeText, !planId && { color: T.warning }]}>
-                        {planId ? (details?.status === 'pending' ? 'Pendente' : 'Ativo') : 'Sem plano'}
+                      <Text style={[styles.mpBadgeText, !planId && ajustarEstilo({ color: T.warning })]}>
+                        {t(planId ? (details?.status === 'pending' ? 'Pendente' : 'Ativo') : 'Sem plano')}
                       </Text>
                     </View>
                   </View>
@@ -559,39 +564,39 @@ export default function PrivateHomeScreen({
                   {planId ? (
                     <>
                       <View style={styles.mpPlanRow}>
-                        <IconMC name="crown-outline" size={19} color={T.warning} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.mpPlanName}>{PLAN_NAMES[planId]}</Text>
-                          <Text style={styles.mpPlanNote}>{renewal ? `Renova em ${renewal}` : 'Plano ativo'}</Text>
+                        <IconMC name="crown-outline" size={19} color={cor(T.warning)} />
+                        <View style={ajustarEstilo({ flex: 1 })}>
+                          <Text style={styles.mpPlanName}>{t(PLAN_NAMES[planId])}</Text>
+                          <Text style={styles.mpPlanNote}>{t(renewal ? `Renova em ${renewal}` : 'Plano ativo')}</Text>
                         </View>
                       </View>
                       {usageInfo ? (
-                        <View style={{ marginTop: 10 }}>
+                        <View style={ajustarEstilo({ marginTop: 10 })}>
                           <View style={styles.mpUsageRow}>
-                            <Text style={styles.mpUsageText}>{usageInfo.name} no mês</Text>
+                            <Text style={styles.mpUsageText}>{t(usageInfo.name)} {t('no mês')}</Text>
                             <Text style={styles.mpUsageText}>
-                              {Math.min(usageInfo.used, usageInfo.quota)} de {usageInfo.quota}
+                              {t(Math.min(usageInfo.used, usageInfo.quota))} {t('de')} {t(usageInfo.quota)}
                             </Text>
                           </View>
                           <View style={styles.mpBarTrack}>
                             <View
                               style={[
                                 styles.mpBarFill,
-                                {
+                                ajustarEstilo({
                                   width: `${Math.max(Math.min(usageInfo.used / usageInfo.quota, 1) * 100, 4)}%` as `${number}%`,
                                   backgroundColor: usageInfo.used >= usageInfo.quota ? T.warning : T.primary,
-                                },
+                                }),
                               ]}
                             />
                           </View>
                         </View>
                       ) : (
-                        <Text style={[styles.mpUsageText, { marginTop: 10 }]}>Serviços ilimitados no mês</Text>
+                        <Text style={[styles.mpUsageText, ajustarEstilo({ marginTop: 10 })]}>{t('Serviços ilimitados no mês')}</Text>
                       )}
                     </>
                   ) : (
                     <View style={styles.mpChooseButton}>
-                      <Text style={styles.mpChooseText}>Escolher um plano</Text>
+                      <Text style={styles.mpChooseText}>{t('Escolher um plano')}</Text>
                     </View>
                   )}
                 </TouchableOpacity>
@@ -602,13 +607,13 @@ export default function PrivateHomeScreen({
 
         {/* SERVIÇOS */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Serviços</Text>
+          <Text style={styles.sectionTitle}>{t('Serviços')}</Text>
 
           <TouchableOpacity
             onPress={onNavigateToServices}
             activeOpacity={0.7}
           >
-            <Text style={styles.seeMoreLink}>Ver mais</Text>
+            <Text style={styles.seeMoreLink}>{t('Ver mais')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -643,21 +648,21 @@ export default function PrivateHomeScreen({
                         <Icon
                           name={item.icon}
                           size={56}
-                          color={item.color}
+                          color={cor(item.color)}
                         />
                       </View>
                     )}
 
                     <View style={styles.serviceOverlay}>
                       <Text style={styles.serviceTitle}>
-                        {item.name}
+                        {t(item.name)}
                       </Text>
 
                       <Text
                         style={styles.serviceDescription}
                         numberOfLines={2}
                       >
-                        {item.description}
+                        {t(item.description)}
                       </Text>
                     </View>
                   </>
@@ -675,7 +680,7 @@ export default function PrivateHomeScreen({
                   <View
                     style={[
                       styles.serviceSlide,
-                      { backgroundColor: item.bg },
+                      ajustarEstilo({ backgroundColor: item.bg }),
                     ]}
                   >
                     {content}
@@ -688,7 +693,8 @@ export default function PrivateHomeScreen({
 
         {filteredServices.length === 0 && (
           <Text style={styles.noSearchResults}>
-            Nenhum serviço encontrado para “{searchQuery}”.
+            
+            {t('Nenhum serviço encontrado para “')}{t(searchQuery)}”.
           </Text>
         )}
 
@@ -718,24 +724,26 @@ export default function PrivateHomeScreen({
             <Icon
               name="headset-outline"
               size={20}
-              color={T.primary}
+              color="#183C98"
             />
           </View>
 
           <View style={styles.supportText}>
             <Text style={styles.supportTitle}>
-              Falar com nossa equipe
+              
+              {t('Falar com nossa equipe')}
             </Text>
 
             <Text style={styles.supportSubtitle}>
-              Atendimento por chat ou WhatsApp
+              
+              {t('Atendimento por chat ou WhatsApp')}
             </Text>
           </View>
 
           <Icon
             name="chevron-forward"
             size={18}
-            color="#FFFFFF"
+            color={cor('#FFFFFF')}
           />
         </TouchableOpacity>
 
@@ -749,17 +757,19 @@ export default function PrivateHomeScreen({
             <Icon
               name="star-outline"
               size={20}
-              color="#E5A800"
+              color={cor('#E5A800')}
             />
           </View>
 
           <View style={styles.ratingText}>
             <Text style={styles.ratingTitle}>
-              Como está sua experiência?
+              
+              {t('Como está sua experiência?')}
             </Text>
 
             <Text style={styles.ratingSubtitle}>
-              Sua opinião nos ajuda a melhorar sempre.
+              
+              {t('Sua opinião nos ajuda a melhorar sempre.')}
             </Text>
           </View>
 
@@ -769,7 +779,7 @@ export default function PrivateHomeScreen({
                 key={star}
                 name="star-outline"
                 size={15}
-                color="#E5A800"
+                color={cor('#E5A800')}
               />
             ))}
           </View>
@@ -777,7 +787,7 @@ export default function PrivateHomeScreen({
           <Icon
             name="chevron-forward"
             size={17}
-            color="#94A3B8"
+            color={cor('#94A3B8')}
           />
         </TouchableOpacity>
       </ScrollView>
@@ -806,9 +816,9 @@ export default function PrivateHomeScreen({
             <View style={styles.accHandle} />
 
             <View style={styles.accHeader}>
-              <Text style={styles.accTitle}>Minha conta</Text>
+              <Text style={styles.accTitle}>{t('Minha conta')}</Text>
               <TouchableOpacity style={styles.accClose} onPress={() => setAccountMenuVisible(false)}>
-                <Feather name="x" size={18} color={T.navy} />
+                <Feather name="x" size={18} color={cor(T.navy)} />
               </TouchableOpacity>
             </View>
 
@@ -819,15 +829,15 @@ export default function PrivateHomeScreen({
                   <Image source={{ uri: profileImage }} style={styles.accAvatar} />
                 ) : (
                   <View style={styles.accAvatar}>
-                    <Text style={styles.accAvatarText}>{initial}</Text>
+                    <Text style={styles.accAvatarText}>{t(initial)}</Text>
                   </View>
                 )}
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.accName} numberOfLines={1}>{userName}</Text>
-                  <Text style={styles.accEmail} numberOfLines={1}>{userEmail || 'E-mail não informado'}</Text>
+                <View style={ajustarEstilo({ flex: 1 })}>
+                  <Text style={styles.accName} numberOfLines={1}>{t(userName)}</Text>
+                  <Text style={styles.accEmail} numberOfLines={1}>{t(userEmail || 'E-mail não informado')}</Text>
                 </View>
                 <TouchableOpacity onPress={() => handleMenuNavigation(onNavigateToPersonalData)}>
-                  <Text style={styles.accLink}>Editar</Text>
+                  <Text style={styles.accLink}>{t('Editar')}</Text>
                 </TouchableOpacity>
               </View>
 
@@ -868,16 +878,16 @@ export default function PrivateHomeScreen({
                     onPress={() => handleMenuNavigation(item.onPress)}
                   >
                     <View style={styles.accShortcutIcon}>
-                      <IconMC name={item.icon} size={19} color={T.primary} />
+                      <IconMC name={item.icon} size={19} color={cor(T.primary)} />
                     </View>
-                    <Text style={styles.accShortcutTitle}>{item.title}</Text>
-                    <Text style={styles.accShortcutNote}>{item.note}</Text>
+                    <Text style={styles.accShortcutTitle}>{t(item.title)}</Text>
+                    <Text style={styles.accShortcutNote}>{t(item.note)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
               {/* Conta e preferências */}
-              <Text style={styles.accSection}>Conta e preferências</Text>
+              <Text style={styles.accSection}>{t('Conta e preferências')}</Text>
               <View style={[styles.accCard, styles.accList]}>
                 {[
                   { icon: 'user' as const, title: 'Dados pessoais', onPress: onNavigateToPersonalData },
@@ -891,15 +901,15 @@ export default function PrivateHomeScreen({
                     activeOpacity={0.75}
                     onPress={() => handleMenuNavigation(item.onPress)}
                   >
-                    <Feather name={item.icon} size={18} color={T.primary} />
-                    <Text style={styles.accRowText}>{item.title}</Text>
-                    <Feather name="chevron-right" size={18} color="#9AA6B8" />
+                    <Feather name={item.icon} size={18} color={cor(T.primary)} />
+                    <Text style={styles.accRowText}>{t(item.title)}</Text>
+                    <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
                   </TouchableOpacity>
                 ))}
               </View>
 
               {/* Ajuda */}
-              <Text style={styles.accSection}>Ajuda</Text>
+              <Text style={styles.accSection}>{t('Ajuda')}</Text>
               <View style={[styles.accCard, styles.accList]}>
                 {[
                   { icon: 'headphones' as const, title: 'Ajuda e suporte', onPress: onNavigateToSupport },
@@ -911,17 +921,17 @@ export default function PrivateHomeScreen({
                     activeOpacity={0.75}
                     onPress={() => handleMenuNavigation(item.onPress)}
                   >
-                    <Feather name={item.icon} size={18} color={T.primary} />
-                    <Text style={styles.accRowText}>{item.title}</Text>
-                    <Feather name="chevron-right" size={18} color="#9AA6B8" />
+                    <Feather name={item.icon} size={18} color={cor(T.primary)} />
+                    <Text style={styles.accRowText}>{t(item.title)}</Text>
+                    <Feather name="chevron-right" size={18} color={cor('#9AA6B8')} />
                   </TouchableOpacity>
                 ))}
               </View>
 
               {/* Sair */}
               <TouchableOpacity style={styles.accLogout} activeOpacity={0.7} onPress={() => handleMenuNavigation(onLogout)}>
-                <Feather name="log-out" size={17} color={T.danger} />
-                <Text style={styles.accLogoutText}>Sair da conta</Text>
+                <Feather name="log-out" size={17} color={cor(T.danger)} />
+                <Text style={styles.accLogoutText}>{t('Sair da conta')}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -934,7 +944,7 @@ export default function PrivateHomeScreen({
 const T = theme.colors;
 const TF = theme.fonts;
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   // ---- Meu plano (Home) ----
   mpHero: {
     marginHorizontal: 20,
@@ -1752,4 +1762,4 @@ const styles = StyleSheet.create({
     color: '#A0A9B8',
     marginTop: 18,
   },
-});
+}, ['mpHeroButtonText']);

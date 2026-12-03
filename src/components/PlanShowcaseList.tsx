@@ -14,7 +14,9 @@ import {
 } from '../data/planCoverage';
 import { usePlanCatalog } from '../data/planCatalog';
 import { IconMC } from './AppIcon';
-
+
+import { t, locale } from '../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../preferencias/tema';
 // Vitrine de planos (mesmo visual da área logada): coroa com fundo da cor
 // do nível, um card aberto por vez e botão com o valor.
 export const PLAN_TIER: Record<PlanId, { color: string }> = {
@@ -27,7 +29,7 @@ export const PLAN_TIER: Record<PlanId, { color: string }> = {
 const C = theme.colors;
 const F = theme.fonts;
 
-const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = (value: number) => value.toLocaleString(locale(), { style: 'currency', currency: 'BRL' });
 
 interface Props {
   onChoose: (planId: PlanId, cycle: BillingCycle) => void;
@@ -52,11 +54,11 @@ export default function PlanShowcaseList({ onChoose, initialPlanId = 'ouro' }: P
               onPress={() => setCycle(option)}
             >
               <Text style={[styles.toggleText, active && styles.toggleTextActive]}>
-                {option === 'monthly' ? 'Mensal' : 'Anual'}
+                {t(option === 'monthly' ? 'Mensal' : 'Anual')}
               </Text>
               {option === 'yearly' && (
                 <View style={styles.saveBadge}>
-                  <Text style={styles.saveText}>até 18% off</Text>
+                  <Text style={styles.saveText}>{t('até 18% off')}</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -73,7 +75,7 @@ export default function PlanShowcaseList({ onChoose, initialPlanId = 'ouro' }: P
           <View key={id} style={[styles.card, open && styles.cardOpen]}>
             {id === 'ouro' && (
               <View style={styles.ribbon}>
-                <Text style={styles.ribbonText}>Mais escolhido</Text>
+                <Text style={styles.ribbonText}>{t('Mais escolhido')}</Text>
               </View>
             )}
             <TouchableOpacity
@@ -84,16 +86,16 @@ export default function PlanShowcaseList({ onChoose, initialPlanId = 'ouro' }: P
               }}
               activeOpacity={0.8}
             >
-              <View style={[styles.crown, { backgroundColor: PLAN_TIER[id].color }]}>
-                <IconMC name="crown" size={19} color="#FFFFFF" />
+              <View style={[styles.crown, ajustarEstilo({ backgroundColor: PLAN_TIER[id].color })]}>
+                <IconMC name="crown" size={19} color={cor('#FFFFFF')} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{name}</Text>
-                <Text style={styles.summary} numberOfLines={2}>{PLAN_SUMMARIES[id]}</Text>
+              <View style={ajustarEstilo({ flex: 1 })}>
+                <Text style={styles.name}>{t(name)}</Text>
+                <Text style={styles.summary} numberOfLines={2}>{t(PLAN_SUMMARIES[id])}</Text>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={styles.price}>{money(getMonthlyPrice(id, cycle))}</Text>
-                <Text style={styles.unit}>/mês</Text>
+              <View style={ajustarEstilo({ alignItems: 'flex-end' })}>
+                <Text style={styles.price}>{t(money(getMonthlyPrice(id, cycle)))}</Text>
+                <Text style={styles.unit}>{t('/mês')}</Text>
               </View>
             </TouchableOpacity>
 
@@ -102,23 +104,24 @@ export default function PlanShowcaseList({ onChoose, initialPlanId = 'ouro' }: P
                 <View style={styles.features}>
                   {visible.map((feature) => (
                     <View key={feature.text} style={styles.featureRow}>
-                      <Feather name="check-circle" size={14} color={C.success} />
-                      <Text style={styles.featureText}>{feature.text}</Text>
-                      <Text style={styles.featureCount}>{feature.count}</Text>
+                      <Feather name="check-circle" size={14} color={cor(C.success)} />
+                      <Text style={styles.featureText}>{t(feature.text)}</Text>
+                      <Text style={styles.featureCount}>{t(feature.count)}</Text>
                     </View>
                   ))}
                   {features.length > 3 && (
                     <TouchableOpacity onPress={() => setShowAll((v) => !v)}>
                       <Text style={styles.seeAll}>
-                        {showAll ? 'Ver menos' : `Ver tudo (${features.length} itens)`}
+                        {t(showAll ? 'Ver menos' : `Ver tudo (${features.length} itens)`)}
                       </Text>
                     </TouchableOpacity>
                   )}
                 </View>
                 <TouchableOpacity style={styles.button} onPress={() => onChoose(id, cycle)} activeOpacity={0.85}>
                   <Text style={styles.buttonText}>
-                    Escolher {name} ·{' '}
-                    {cycle === 'yearly' ? `${money(getCyclePrice(id, 'yearly'))}/ano` : `${money(getMonthlyPrice(id, 'monthly'))}/mês`}
+                    
+                    {t('Escolher')} {t(name)} ·{t(' ')}
+                    {t(cycle === 'yearly' ? `${money(getCyclePrice(id, 'yearly'))}/ano` : `${money(getMonthlyPrice(id, 'monthly'))}/mês`)}
                   </Text>
                 </TouchableOpacity>
               </>
@@ -130,7 +133,7 @@ export default function PlanShowcaseList({ onChoose, initialPlanId = 'ouro' }: P
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   toggle: { flexDirection: 'row', backgroundColor: C.divider, borderRadius: 12, padding: 4, marginBottom: 16 },
   toggleOption: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 9, borderRadius: 9 },
   toggleActive: { backgroundColor: C.card },
@@ -165,4 +168,4 @@ const styles = StyleSheet.create({
   seeAll: { fontSize: 12, fontFamily: F.bold, color: C.primary, paddingTop: 6 },
   button: { minHeight: 46, borderRadius: 12, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
   buttonText: { fontSize: 13, fontFamily: F.bold, color: '#FFFFFF' },
-});
+}, ['ribbonText']);

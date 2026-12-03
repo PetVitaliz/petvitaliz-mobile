@@ -5,7 +5,9 @@ import BottomNavigation from '../../components/BottomNavigation';
 import PlanShowcaseList from '../../components/PlanShowcaseList';
 import { theme } from '../../theme/privateTheme';
 import type { PlanId } from '../../data/planCoverage';
-
+
+import { t } from '../../i18n';
+import { criarEstilos } from '../../preferencias/tema';
 interface PlansScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -30,9 +32,9 @@ export default function PlansScreen({
 }: PlansScreenProps) {
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Planos" onBack={onBack ?? onNavigateToHome} />
+      <PrivateHeader title={t('Planos')} onBack={onBack ?? onNavigateToHome} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.intro}>Escolha o plano ideal. Você entra ou cria sua conta e segue para o pagamento.</Text>
+        <Text style={styles.intro}>{t('Escolha o plano ideal. Você entra ou cria sua conta e segue para o pagamento.')}</Text>
         <PlanShowcaseList initialPlanId={initialPlanId} onChoose={(planId) => (onChoosePlan ? onChoosePlan(planId) : onNavigateToLogin?.())} />
       </ScrollView>
       <BottomNavigation
@@ -46,7 +48,7 @@ export default function PlansScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: theme.colors.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 130 },
   intro: { fontSize: 13, fontFamily: theme.fonts.regular, color: theme.colors.muted, marginBottom: 14, lineHeight: 19 },

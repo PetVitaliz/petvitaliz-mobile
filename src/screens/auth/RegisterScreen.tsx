@@ -18,7 +18,9 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { errorMessage } from '../../utils/notify';
 import { cpfError } from '../../utils/cpf';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface RegisterScreenProps {
   onRegisterSuccess?: () => void;
   onNavigateToLogin?: () => void;
@@ -208,11 +210,11 @@ export default function RegisterScreen({
       navigateToNextScreen();
     } else {
       Alert.alert(
-        'Sucesso',
-        'Conta criada com sucesso!',
+        t('Sucesso'),
+        t('Conta criada com sucesso!'),
         [
           {
-            text: 'OK',
+            text: t('OK'),
             onPress: navigateToNextScreen,
           },
         ],
@@ -233,7 +235,7 @@ export default function RegisterScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Icon name="chevron-back" size={26} color="#FFFFFF" />
+          <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
@@ -244,11 +246,11 @@ export default function RegisterScreen({
           />
         </View>
 
-        <Text style={styles.title}>Cadastre-se</Text>
+        <Text style={styles.title}>{t('Cadastre-se')}</Text>
         <View style={styles.subtitleRow}>
-          <Text style={styles.subtitle}>Já tem uma conta? </Text>
+          <Text style={styles.subtitle}>{t('Já tem uma conta?')} </Text>
           <TouchableOpacity onPress={onNavigateToLogin} activeOpacity={0.7}>
-            <Text style={styles.loginLink}>Login</Text>
+            <Text style={styles.loginLink}>{t('Login')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -262,18 +264,18 @@ export default function RegisterScreen({
         >
           {generalError ? (
             <View style={styles.errorBox}>
-              <Icon name="alert-circle-outline" size={18} color="#DC2626" />
-              <Text style={styles.errorBoxText}>{generalError}</Text>
+              <Icon name="alert-circle-outline" size={18} color={cor('#DC2626')} />
+              <Text style={styles.errorBoxText}>{t(generalError)}</Text>
             </View>
           ) : null}
 
           {/* Nome completo */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Nome completo</Text>
+            <Text style={styles.label}>{t('Nome completo')}</Text>
             <TextInput
               style={styles.input}
-              placeholder="Como podemos chamar você?"
-              placeholderTextColor="#AAB1BF"
+              placeholder={t('Como podemos chamar você?')}
+              placeholderTextColor={cor('#AAB1BF')}
               value={nome}
               onChangeText={setNome}
             />
@@ -281,26 +283,26 @@ export default function RegisterScreen({
 
           {/* E-mail */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>E-mail</Text>
+            <Text style={styles.label}>{t('E-mail')}</Text>
             <TextInput
               style={[styles.input, emailError ? styles.inputError : null]}
-              placeholder="voce@email.com"
-              placeholderTextColor="#AAB1BF"
+              placeholder={t('voce@email.com')}
+              placeholderTextColor={cor('#AAB1BF')}
               value={email}
               onChangeText={handleEmailChange}
               keyboardType="email-address"
               autoCapitalize="none"
             />
-            {!!emailError && <Text style={styles.errorText}>{emailError}</Text>}
+            {!!emailError && <Text style={styles.errorText}>{t(emailError)}</Text>}
           </View>
 
           {/* CPF */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>CPF</Text>
+            <Text style={styles.label}>{t('CPF')}</Text>
             <TextInput
               style={[styles.input, cpf.length === 14 && cpfError(cpf) ? styles.inputError : null]}
               placeholder="000.000.000-00"
-              placeholderTextColor="#AAB1BF"
+              placeholderTextColor={cor('#AAB1BF')}
               value={cpf}
               onChangeText={formatCpf}
               keyboardType="number-pad"
@@ -311,18 +313,18 @@ export default function RegisterScreen({
 
           {/* Data de nascimento */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Data de nascimento</Text>
+            <Text style={styles.label}>{t('Data de nascimento')}</Text>
             <TouchableOpacity
               style={styles.iconInputContainer}
               onPress={() => setShowDatePicker(true)}
               activeOpacity={0.8}
             >
               <Text style={dataNascimento ? styles.dateText : styles.placeholderText}>
-                {dataNascimento
+                {t(dataNascimento
                   ? dataNascimento.toLocaleDateString('pt-BR')
-                  : 'DD/MM/AAAA'}
+                  : 'DD/MM/AAAA')}
               </Text>
-              <Icon name="calendar-outline" size={20} color="#7B8497" />
+              <Icon name="calendar-outline" size={20} color={cor('#7B8497')} />
             </TouchableOpacity>
           </View>
 
@@ -341,20 +343,20 @@ export default function RegisterScreen({
 
           {/* Celular com Seletor de País */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Celular</Text>
+            <Text style={styles.label}>{t('Celular')}</Text>
             <View style={styles.phoneInputContainer}>
               <TouchableOpacity
                 style={styles.countryPicker}
                 onPress={() => setShowCountryModal(true)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.flagEmoji}>{selectedCountry.flag}</Text>
-                <Icon name="chevron-down" size={14} color="#7B8497" />
+                <Text style={styles.flagEmoji}>{t(selectedCountry.flag)}</Text>
+                <Icon name="chevron-down" size={14} color={cor('#7B8497')} />
               </TouchableOpacity>
               <TextInput
                 style={styles.phoneInput}
-                placeholder={selectedCountry.mask}
-                placeholderTextColor="#AAB1BF"
+                placeholder={t(selectedCountry.mask)}
+                placeholderTextColor={cor('#AAB1BF')}
                 value={celular}
                 onChangeText={formatPhone}
                 keyboardType="phone-pad"
@@ -365,12 +367,12 @@ export default function RegisterScreen({
 
           {/* Senha */}
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Senha</Text>
+            <Text style={styles.label}>{t('Senha')}</Text>
             <View style={styles.iconInputContainer}>
               <TextInput
                 style={styles.iconInput}
-                placeholder="Crie uma senha segura"
-                placeholderTextColor="#AAB1BF"
+                placeholder={t('Crie uma senha segura')}
+                placeholderTextColor={cor('#AAB1BF')}
                 value={senha}
                 onChangeText={setSenha}
                 secureTextEntry={!showPassword}
@@ -383,7 +385,7 @@ export default function RegisterScreen({
                 <Icon
                   name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                   size={20}
-                  color="#7B8497"
+                  color={cor('#7B8497')}
                 />
               </TouchableOpacity>
             </View>
@@ -392,16 +394,20 @@ export default function RegisterScreen({
             {senha.length > 0 && (
               <View style={styles.requirementsContainer}>
                 <Text style={[styles.reqText, isMinMaxValid ? styles.reqValid : styles.reqInvalid]}>
-                  • Entre 8 e 20 caracteres
+                  
+                  {t('• Entre 8 e 20 caracteres')}
                 </Text>
                 <Text style={[styles.reqText, hasUpper ? styles.reqValid : styles.reqInvalid]}>
-                  • Pelo menos 1 letra maiúscula
+                  
+                  {t('• Pelo menos 1 letra maiúscula')}
                 </Text>
                 <Text style={[styles.reqText, hasLower ? styles.reqValid : styles.reqInvalid]}>
-                  • Pelo menos 1 letra minúscula
+                  
+                  {t('• Pelo menos 1 letra minúscula')}
                 </Text>
                 <Text style={[styles.reqText, hasNumber ? styles.reqValid : styles.reqInvalid]}>
-                  • Pelo menos 1 número
+                  
+                  {t('• Pelo menos 1 número')}
                 </Text>
               </View>
             )}
@@ -417,13 +423,13 @@ export default function RegisterScreen({
             disabled={loading}
             activeOpacity={0.85}
           >
-            <Text style={styles.primaryButtonText}>Criar conta</Text>
+            <Text style={styles.primaryButtonText}>{t('Criar conta')}</Text>
           </TouchableOpacity>
 
           {/* Divisor */}
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>ou continue com</Text>
+            <Text style={styles.dividerText}>{t('ou continue com')}</Text>
             <View style={styles.dividerLine} />
           </View>
 
@@ -434,18 +440,22 @@ export default function RegisterScreen({
               style={styles.googleIcon}
               resizeMode="contain"
             />
-            <Text style={styles.googleButtonText}>Continuar com Google</Text>
+            <Text style={styles.googleButtonText}>{t('Continuar com Google')}</Text>
           </TouchableOpacity>
 
           {/* Termos Legais */}
           <Text style={styles.legalNotice}>
-            Ao continuar, você concorda com os{' '}
+            
+            {t('Ao continuar, você concorda com os')}{t(' ')}
             <Text style={styles.legalLink} onPress={onNavigateToTerms}>
-              Termos de Uso
-            </Text>{' '}
-            e a{' '}
+              
+              {t('Termos de Uso')}
+            </Text>{t(' ')}
+            
+            {t('e a')}{t(' ')}
             <Text style={styles.legalLink} onPress={onNavigateToPrivacy}>
-              Política de Privacidade
+              
+              {t('Política de Privacidade')}
             </Text>
             .
           </Text>
@@ -457,9 +467,9 @@ export default function RegisterScreen({
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Selecione o País</Text>
+              <Text style={styles.modalTitle}>{t('Selecione o País')}</Text>
               <TouchableOpacity onPress={() => setShowCountryModal(false)}>
-                <Icon name="close" size={24} color="#2A3342" />
+                <Icon name="close" size={24} color={cor('#2A3342')} />
               </TouchableOpacity>
             </View>
             <FlatList
@@ -474,9 +484,9 @@ export default function RegisterScreen({
                     setShowCountryModal(false);
                   }}
                 >
-                  <Text style={styles.countryFlag}>{item.flag}</Text>
-                  <Text style={styles.countryName}>{item.name}</Text>
-                  <Text style={styles.countryDial}>{item.dialCode}</Text>
+                  <Text style={styles.countryFlag}>{t(item.flag)}</Text>
+                  <Text style={styles.countryName}>{t(item.name)}</Text>
+                  <Text style={styles.countryDial}>{t(item.dialCode)}</Text>
                 </TouchableOpacity>
               )}
             />
@@ -487,7 +497,7 @@ export default function RegisterScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#21479B' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 12 : 24,

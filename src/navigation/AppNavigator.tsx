@@ -69,7 +69,14 @@ import {
   toPetPayload,
 } from '../services/mappers';
 import { errorMessage, notify } from '../utils/notify';
-
+
+import { t } from '../i18n';
+import PreferenciasModal from '../components/PreferenciasModal';
+import Vitalino from '../components/Vitalino';
+import { registrarAtalho } from './atalhos';
+import { carregarPreferencias, usePreferencias } from '../preferencias';
+import { liberarTema } from '../preferencias/tema';
+import { criarEstilos } from '../preferencias/tema';
 // Rotas
 type Screen =
   | 'Splash'
@@ -141,8 +148,17 @@ type Invoice = {
   status: 'Paga' | 'Pendente';
 };
 
+// Telas sem o botão do Vitalino (abertura e login/cadastro)
+const SEM_VITALINO: string[] = ['Splash', 'Login', 'Register', 'ForgotPassword', 'EmailSent', 'VerifyCode', 'ResetPassword'];
+
 export default function AppNavigator() {
+  liberarTema();
   usePlanCatalog();
+  // Idioma, tema e tamanho de texto: redesenha a tela atual quando mudam
+  const versaoPrefs = usePreferencias();
+  useEffect(() => {
+    void carregarPreferencias();
+  }, []);
   const [stack, setStack] = useState<Screen[]>(['Splash']);
 
   useEffect(() => {
@@ -396,10 +412,10 @@ export default function AppNavigator() {
           api.logout().catch(() => undefined);
           clearAccountData();
           setStack(['Home', 'Login']);
-          notify('Sessão expirada', 'Entre novamente para continuar.');
+          notify(t('Sessão expirada'), t('Entre novamente para continuar.'));
           return;
         }
-        notify(failureTitle, errorMessage(error, 'Tente novamente em instantes.'));
+        notify(t(failureTitle), t(errorMessage(error, 'Tente novamente em instantes.')));
         await loadAccountData().catch(() => undefined);
       } finally {
         setBusyMessage('');
@@ -429,7 +445,7 @@ export default function AppNavigator() {
     // Não entra direto: leva para o login, com o e-mail já preenchido
     setLoginEmail(data.email);
     goTo('Login');
-    notify('Conta criada!', 'Agora entre com seu e-mail e senha.');
+    notify(t('Conta criada!'), t('Agora entre com seu e-mail e senha.'));
   };
 
   const signOut = () => {
@@ -519,10 +535,10 @@ export default function AppNavigator() {
     if (!targetPetId) {
       return;
     }
-    Alert.alert('Cancelar plano', 'Tem certeza de que deseja cancelar o plano?', [
-      { text: 'Voltar', style: 'cancel' },
+    Alert.alert(t('Cancelar plano'), t('Tem certeza de que deseja cancelar o plano?'), [
+      { text: t('Voltar'), style: 'cancel' },
       {
-        text: 'Cancelar plano',
+        text: t('Cancelar plano'),
         style: 'destructive',
         onPress: () => {
           void runWithServer('Cancelando o plano...', 'Não foi possível cancelar o plano', async () => {
@@ -562,6 +578,18 @@ export default function AppNavigator() {
     onNavigateToBenefits: () => reset('PrivateBenefits'),
     onNavigateToProfile: () => reset('PrivateProfile'),
   };
+
+  // Barra inferior e abas de "Meus pets"
+  registrarAtalho('pets', () => reset('PrivatePetsFlow'));
+  registrarAtalho('beneficios', () => reset('PrivateBenefits'));
+  // Atalhos usados pelo Vitalino (assistente)
+  const logado = String(currentScreen).startsWith('Private');
+  registrarAtalho('consultas', () => openConsultations(null));
+  registrarAtalho('planos', () => (logado ? privateTabs.onNavigateToPlans() : push('Plans')));
+  registrarAtalho('servicos', () => push(logado ? 'PrivateServices' : 'Services'));
+  registrarAtalho('entrar', () => push('Login'));
+  registrarAtalho('cadastro', () => push('Register'));
+  registrarAtalho('senha', () => push('ForgotPassword'));
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -928,7 +956,7 @@ export default function AppNavigator() {
                   scheduledChange: null,
                 });
                 back();
-                Alert.alert('Plano alterado', `${pet.name} agora tem o ${planName}.`);
+                Alert.alert(t('Plano alterado'), t(`${pet.name} agora tem o ${planName}.`));
               } else {
                 // Plano menor ou troca de ciclo: vale na próxima renovação.
                 setPlanSubscription({
@@ -942,8 +970,8 @@ export default function AppNavigator() {
                 });
                 back();
                 Alert.alert(
-                  'Mudança agendada',
-                  `${pet.name} passa para o ${planName} em ${new Date(result.effectiveDate).toLocaleDateString('pt-BR')}.`,
+                  t('Mudança agendada'),
+                  t(`${pet.name} passa para o ${planName} em ${new Date(result.effectiveDate).toLocaleDateString('pt-BR')}.`),
                 );
               }
             }}
@@ -974,14 +1002,14 @@ export default function AppNavigator() {
             invoices={invoices}
             onPayInvoice={(invoice) => {
               Alert.alert(
-                'Pagamento de fatura',
-                `Fatura: ${invoice.description}\nValor: ${invoice.amount.toLocaleString(
+                t('Pagamento de fatura'),
+                t(`Fatura: ${invoice.description}\nValor: ${invoice.amount.toLocaleString(
                   'pt-BR',
                   {
                     style: 'currency',
                     currency: 'BRL',
                   },
-                )}\n\nO pagamento desta fatura ainda precisa ser conectado ao checkout.`,
+                )}\n\nO pagamento desta fatura ainda precisa ser conectado ao checkout.`),
               );
             }}
           />
@@ -1104,8 +1132,8 @@ export default function AppNavigator() {
             onDeleteAccount={() => {
               signOut();
               Alert.alert(
-                'Sessão encerrada',
-                'A exclusão definitiva da conta ainda não está disponível no servidor. Fale com o suporte para concluir.',
+                t('Sessão encerrada'),
+                t('A exclusão definitiva da conta ainda não está disponível no servidor. Fale com o suporte para concluir.'),
               );
             }}
           />
@@ -1156,8 +1184,10 @@ export default function AppNavigator() {
 
   return (
     <View style={styles.container}>
-      {renderScreen()}
-      <LoadingOverlay visible={!!busyMessage} message={busyMessage} />
+      <React.Fragment key={versaoPrefs}>{renderScreen()}</React.Fragment>
+      <LoadingOverlay visible={!!busyMessage} message={t(busyMessage)} />
+      <PreferenciasModal />
+      {!SEM_VITALINO.includes(currentScreen) && <Vitalino logado={logado} />}
     </View>
   );
 }
@@ -1172,7 +1202,7 @@ function formatBirthDate(isoDate: string): string {
   return year && month && day ? `${day}/${month}/${year}` : '';
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',

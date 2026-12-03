@@ -18,7 +18,9 @@ import * as ImagePicker from 'expo-image-picker';
 import PrivateHeader from '../../components/PrivateHeader';
 import Toast from '../../components/Toast';
 import { theme } from '../../theme/privateTheme';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface PrivatePersonalDataScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -112,7 +114,7 @@ export default function PrivatePersonalDataScreen({
   const handlePickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Permissão negada', 'Precisamos de acesso à galeria para trocar a foto.');
+      Alert.alert(t('Permissão negada'), t('Precisamos de acesso à galeria para trocar a foto.'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -129,19 +131,19 @@ export default function PrivatePersonalDataScreen({
 
   const handleSave = () => {
     if (!name.trim()) {
-      Alert.alert('Nome obrigatório', 'Informe seu nome completo.');
+      Alert.alert(t('Nome obrigatório'), t('Informe seu nome completo.'));
       return;
     }
     if (birthDate && !isValidDate(birthDate)) {
-      Alert.alert('Data inválida', 'Confira a data de nascimento (dd/mm/aaaa).');
+      Alert.alert(t('Data inválida'), t('Confira a data de nascimento (dd/mm/aaaa).'));
       return;
     }
     if (phone && phone.replace(/\D/g, '').length < 10) {
-      Alert.alert('Telefone incompleto', 'Informe o telefone com DDD.');
+      Alert.alert(t('Telefone incompleto'), t('Informe o telefone com DDD.'));
       return;
     }
     if (!cpfLocked && cpf && cpf.replace(/\D/g, '').length !== 11) {
-      Alert.alert('CPF incompleto', 'O CPF precisa ter 11 números.');
+      Alert.alert(t('CPF incompleto'), t('O CPF precisa ter 11 números.'));
       return;
     }
     setUserName(name.trim());
@@ -154,7 +156,7 @@ export default function PrivatePersonalDataScreen({
   const requestEmailChange = () => {
     const email = newEmail.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email) || email === userEmail) {
-      Alert.alert('E-mail inválido', 'Digite um novo e-mail válido.');
+      Alert.alert(t('E-mail inválido'), t('Digite um novo e-mail válido.'));
       return;
     }
     setEmailStep('verify');
@@ -162,7 +164,7 @@ export default function PrivatePersonalDataScreen({
 
   const confirmEmailChange = () => {
     if (code.replace(/\D/g, '').length !== 6) {
-      Alert.alert('Código incompleto', 'Digite o código de 6 números.');
+      Alert.alert(t('Código incompleto'), t('Digite o código de 6 números.'));
       return;
     }
     setUserEmail(newEmail.trim().toLowerCase());
@@ -181,9 +183,9 @@ export default function PrivatePersonalDataScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <PrivateHeader title="Dados pessoais" onBack={onBack || onNavigateToProfile} />
+      <PrivateHeader title={t('Dados pessoais')} onBack={onBack || onNavigateToProfile} />
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={ajustarEstilo({ flex: 1 })} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           {/* Foto */}
           <TouchableOpacity style={styles.avatarWrap} onPress={handlePickImage} activeOpacity={0.85}>
@@ -191,73 +193,73 @@ export default function PrivatePersonalDataScreen({
               <Image source={{ uri: profileImage }} style={styles.avatar} />
             ) : (
               <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{initial}</Text>
+                <Text style={styles.avatarText}>{t(initial)}</Text>
               </View>
             )}
             <View style={styles.cameraBadge}>
-              <Feather name="camera" size={13} color="#FFFFFF" />
+              <Feather name="camera" size={13} color={cor('#FFFFFF')} />
             </View>
           </TouchableOpacity>
-          <Text style={styles.photoHint}>Toque para trocar a foto</Text>
+          <Text style={styles.photoHint}>{t('Toque para trocar a foto')}</Text>
 
           <View style={styles.card}>
-            <Text style={styles.label}>Nome completo</Text>
-            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Seu nome" placeholderTextColor="#9AA6B8" />
+            <Text style={styles.label}>{t('Nome completo')}</Text>
+            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder={t('Seu nome')} placeholderTextColor={cor('#9AA6B8')} />
 
-            <Text style={styles.label}>E-mail</Text>
+            <Text style={styles.label}>{t('E-mail')}</Text>
             <View style={[styles.input, styles.inputRow]}>
-              <Text style={styles.inputText} numberOfLines={1}>{userEmail}</Text>
+              <Text style={styles.inputText} numberOfLines={1}>{t(userEmail)}</Text>
               <TouchableOpacity onPress={() => setEmailModal(true)}>
-                <Text style={styles.link}>Alterar</Text>
+                <Text style={styles.link}>{t('Alterar')}</Text>
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.label}>Data de nascimento</Text>
+            <Text style={styles.label}>{t('Data de nascimento')}</Text>
             <TextInput
               style={styles.input}
               value={birthDate}
               onChangeText={(text) => setBirthDate(maskDate(text))}
-              placeholder="dd/mm/aaaa"
-              placeholderTextColor="#9AA6B8"
+              placeholder={t('dd/mm/aaaa')}
+              placeholderTextColor={cor('#9AA6B8')}
               keyboardType="number-pad"
               maxLength={10}
             />
 
-            <Text style={styles.label}>Telefone</Text>
+            <Text style={styles.label}>{t('Telefone')}</Text>
             <TextInput
               style={styles.input}
               value={phone}
               onChangeText={(text) => setPhone(maskPhone(text))}
               placeholder="(11) 98765-4321"
-              placeholderTextColor="#9AA6B8"
+              placeholderTextColor={cor('#9AA6B8')}
               keyboardType="phone-pad"
               maxLength={15}
             />
 
-            <Text style={styles.label}>CPF</Text>
+            <Text style={styles.label}>{t('CPF')}</Text>
             {cpfLocked ? (
               <View style={[styles.input, styles.inputRow, styles.inputLocked]}>
-                <Text style={styles.inputText}>{userCpf}</Text>
-                <Feather name="lock" size={15} color={C.muted} />
+                <Text style={styles.inputText}>{t(userCpf)}</Text>
+                <Feather name="lock" size={15} color={cor(C.muted)} />
               </View>
             ) : (
               <TextInput
-                style={[styles.input, { marginBottom: 0 }]}
+                style={[styles.input, ajustarEstilo({ marginBottom: 0 })]}
                 value={cpf}
                 onChangeText={(text) => setCpf(maskCpf(text))}
                 placeholder="000.000.000-00"
-                placeholderTextColor="#9AA6B8"
+                placeholderTextColor={cor('#9AA6B8')}
                 keyboardType="number-pad"
                 maxLength={14}
               />
             )}
             <Text style={styles.hint}>
-              {cpfLocked ? 'Para mudar o CPF, fale com o suporte.' : 'Depois de salvo, o CPF não pode ser alterado.'}
+              {t(cpfLocked ? 'Para mudar o CPF, fale com o suporte.' : 'Depois de salvo, o CPF não pode ser alterado.')}
             </Text>
           </View>
 
           <TouchableOpacity style={styles.primaryButton} onPress={handleSave} activeOpacity={0.85}>
-            <Text style={styles.primaryButtonText}>Salvar alterações</Text>
+            <Text style={styles.primaryButtonText}>{t('Salvar alterações')}</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -267,53 +269,53 @@ export default function PrivatePersonalDataScreen({
         <View style={styles.sheetOverlay}>
           <View style={styles.sheet}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Alterar e-mail</Text>
+            <Text style={styles.sheetTitle}>{t('Alterar e-mail')}</Text>
             {emailStep === 'request' ? (
               <>
-                <Text style={styles.sheetText}>Vamos enviar um código para {userEmail} para confirmar a troca.</Text>
+                <Text style={styles.sheetText}>{t('Vamos enviar um código para')} {t(userEmail)} {t('para confirmar a troca.')}</Text>
                 <TextInput
                   style={styles.input}
                   value={newEmail}
                   onChangeText={setNewEmail}
-                  placeholder="novo@email.com"
-                  placeholderTextColor="#9AA6B8"
+                  placeholder={t('novo@email.com')}
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
                 <TouchableOpacity style={styles.primaryButton} onPress={requestEmailChange}>
-                  <Text style={styles.primaryButtonText}>Enviar código</Text>
+                  <Text style={styles.primaryButtonText}>{t('Enviar código')}</Text>
                 </TouchableOpacity>
               </>
             ) : (
               <>
-                <Text style={styles.sheetText}>Digite o código de 6 números enviado para {userEmail}.</Text>
+                <Text style={styles.sheetText}>{t('Digite o código de 6 números enviado para')} {t(userEmail)}.</Text>
                 <TextInput
                   style={[styles.input, styles.codeInput]}
                   value={code}
                   onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 6))}
                   placeholder="000000"
-                  placeholderTextColor="#9AA6B8"
+                  placeholderTextColor={cor('#9AA6B8')}
                   keyboardType="number-pad"
                   maxLength={6}
                 />
                 <TouchableOpacity style={styles.primaryButton} onPress={confirmEmailChange}>
-                  <Text style={styles.primaryButtonText}>Confirmar</Text>
+                  <Text style={styles.primaryButtonText}>{t('Confirmar')}</Text>
                 </TouchableOpacity>
               </>
             )}
             <TouchableOpacity style={styles.textButton} onPress={closeEmailModal}>
-              <Text style={styles.link}>Cancelar</Text>
+              <Text style={styles.link}>{t('Cancelar')}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      <Toast message={toast} onHide={() => setToast('')} />
+      <Toast message={t(toast)} onHide={() => setToast('')} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: C.background },
   scrollContent: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 60 },
 
@@ -379,4 +381,4 @@ const styles = StyleSheet.create({
   sheetTitle: { fontSize: 17, fontFamily: F.bold, color: C.navy },
   sheetText: { fontSize: 13, fontFamily: F.regular, color: C.textSecondary, marginTop: 6, marginBottom: 14, lineHeight: 19 },
   codeInput: { textAlign: 'center', fontSize: 20, letterSpacing: 6 },
-});
+}, ['avatarText']);

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Image, Easing, Dimensions, StatusBar } from 'react-native';
 import { IconMC } from '../../components/AppIcon';
+import { t } from '../../i18n';
 
 interface SplashScreenProps {
   onFinish?: () => void;
@@ -116,7 +117,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
 
 
         <Animated.Text style={[styles.tagline, { opacity: tagOpacity }]}>
-          Cuidado completo para o seu pet
+          {t('Cuidado completo para o seu pet')}
         </Animated.Text>
       </View>
     </Animated.View>

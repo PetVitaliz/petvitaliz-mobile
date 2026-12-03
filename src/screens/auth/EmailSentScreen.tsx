@@ -10,7 +10,9 @@ import {
   Image,
 } from 'react-native';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { criarEstilos, cor } from '../../preferencias/tema';
 interface EmailSentScreenProps {
   email?: string;
   onNavigateToVerifyCode?: () => void;
@@ -44,7 +46,7 @@ export default function EmailSentScreen({
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Icon name="chevron-back" size={26} color="#FFFFFF" />
+          <Icon name="chevron-back" size={26} color={cor('#FFFFFF')} />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
@@ -55,9 +57,10 @@ export default function EmailSentScreen({
           />
         </View>
 
-        <Text style={styles.title}>E-mail enviado!</Text>
+        <Text style={styles.title}>{t('E-mail enviado!')}</Text>
         <Text style={styles.subtitle}>
-          Enviamos um código de recuperação para o seu e-mail.
+          
+          {t('Enviamos um código de recuperação para o seu e-mail.')}
         </Text>
       </View>
 
@@ -65,11 +68,12 @@ export default function EmailSentScreen({
       <View style={styles.card}>
         <View style={styles.centerIconContainer}>
           <View style={styles.checkCircle}>
-            <Icon name="checkmark" size={36} color="#FFFFFF" />
+            <Icon name="checkmark" size={36} color={cor('#FFFFFF')} />
           </View>
-          <Text style={styles.innerTitle}>E-mail enviado!</Text>
+          <Text style={styles.innerTitle}>{t('E-mail enviado!')}</Text>
           <Text style={styles.innerSubtitle}>
-            Confira sua caixa de entrada para continuar.
+            
+            {t('Confira sua caixa de entrada para continuar.')}
           </Text>
         </View>
 
@@ -78,32 +82,34 @@ export default function EmailSentScreen({
           onPress={onNavigateToVerifyCode}
           activeOpacity={0.85}
         >
-          <Text style={styles.primaryButtonText}>Digitar código</Text>
+          <Text style={styles.primaryButtonText}>{t('Digitar código')}</Text>
         </TouchableOpacity>
 
         <Text style={styles.timerText}>
-          Você poderá reenviar um novo código em{' '}
+          
+          {t('Você poderá reenviar um novo código em')}{t(' ')}
           <Text style={styles.timerHighlight}>
-            00:{timer < 10 ? `0${timer}` : timer}
+            00:{t(timer < 10 ? `0${timer}` : timer)}
           </Text>
         </Text>
 
         <View style={styles.infoCard}>
           <View style={styles.infoIconBadge}>
-            <Icon name="mail-outline" size={22} color="#21479B" />
+            <Icon name="mail-outline" size={22} color={cor('#21479B')} />
           </View>
           <Text style={styles.infoText}>
-            Não encontrou o e-mail? Verifique também a caixa de spam.
+            
+            {t('Não encontrou o e-mail? Verifique também a caixa de spam.')}
           </Text>
         </View>
 
         <View style={styles.footerLinks}>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Termos de Uso</Text>
+            <Text style={styles.legalLink}>{t('Termos de Uso')}</Text>
           </TouchableOpacity>
           <Text style={styles.legalBullet}> • </Text>
           <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.legalLink}>Política de Privacidade</Text>
+            <Text style={styles.legalLink}>{t('Política de Privacidade')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -111,7 +117,7 @@ export default function EmailSentScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#21479B' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 12 : 24,

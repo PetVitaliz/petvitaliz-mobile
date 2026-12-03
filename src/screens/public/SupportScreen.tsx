@@ -12,7 +12,10 @@ import {
 } from 'react-native';
 import BottomNavigation from '../../components/BottomNavigation';
 import { Icon } from '../../components/AppIcon';
-
+
+import { t } from '../../i18n';
+import { temaEscuro } from '../../preferencias';
+import { criarEstilos, cor, ajustarEstilo } from '../../preferencias/tema';
 interface SupportScreenProps {
   onBack?: () => void;
   onNavigateToHome?: () => void;
@@ -39,7 +42,7 @@ export default function SupportScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={temaEscuro() ? 'light-content' : 'dark-content'} />
 
       {/* Topo / Header */}
       <View style={styles.header}>
@@ -48,10 +51,10 @@ export default function SupportScreen({
           onPress={onBack || onNavigateToProfile}
           activeOpacity={0.7}
         >
-          <Icon name="chevron-back" size={24} color="#21479B" />
+          <Icon name="chevron-back" size={24} color={cor('#21479B')} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ajuda e Suporte</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>{t('Ajuda e Suporte')}</Text>
+        <View style={ajustarEstilo({ width: 24 })} />
       </View>
 
       <ScrollView
@@ -59,52 +62,53 @@ export default function SupportScreen({
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.heroCard}>
-          <Icon name="headset-outline" size={36} color="#FFFFFF" />
-          <Text style={styles.heroTitle}>Como podemos ajudar?</Text>
+          <Icon name="headset-outline" size={36} color={cor('#FFFFFF')} />
+          <Text style={styles.heroTitle}>{t('Como podemos ajudar?')}</Text>
           <Text style={styles.heroSubtitle}>
-            Nossa equipe está pronta para tirar suas dúvidas e resolver qualquer questão sobre o PetVitaliz.
+            
+            {t('Nossa equipe está pronta para tirar suas dúvidas e resolver qualquer questão sobre o PetVitaliz.')}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Canais de Atendimento</Text>
+          <Text style={styles.sectionTitle}>{t('Canais de Atendimento')}</Text>
           
           <TouchableOpacity style={styles.contactItem} activeOpacity={0.7}>
             <View style={styles.contactIconBadge}>
-              <Icon name="chatbubbles-outline" size={22} color="#21479B" />
+              <Icon name="chatbubbles-outline" size={22} color={cor('#21479B')} />
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Chat ao Vivo</Text>
-              <Text style={styles.contactDesc}>Atendimento rápido via chat no app</Text>
+              <Text style={styles.contactTitle}>{t('Chat ao Vivo')}</Text>
+              <Text style={styles.contactDesc}>{t('Atendimento rápido via chat no app')}</Text>
             </View>
-            <Icon name="chevron-forward" size={18} color="#94A3B8" />
+            <Icon name="chevron-forward" size={18} color={cor('#94A3B8')} />
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.contactItem} activeOpacity={0.7}>
             <View style={styles.contactIconBadge}>
-              <Icon name="mail-outline" size={22} color="#21479B" />
+              <Icon name="mail-outline" size={22} color={cor('#21479B')} />
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>E-mail de Suporte</Text>
-              <Text style={styles.contactDesc}>suporte@petvitaliz.com</Text>
+              <Text style={styles.contactTitle}>{t('E-mail de Suporte')}</Text>
+              <Text style={styles.contactDesc}>{t('suporte@petvitaliz.com')}</Text>
             </View>
-            <Icon name="chevron-forward" size={18} color="#94A3B8" />
+            <Icon name="chevron-forward" size={18} color={cor('#94A3B8')} />
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Envie uma mensagem</Text>
+          <Text style={styles.sectionTitle}>{t('Envie uma mensagem')}</Text>
           <TextInput
             style={styles.textInput}
-            placeholder="Descreva o seu problema ou dúvida..."
-            placeholderTextColor="#94A3B8"
+            placeholder={t('Descreva o seu problema ou dúvida...')}
+            placeholderTextColor={cor('#94A3B8')}
             multiline
             numberOfLines={4}
             value={message}
             onChangeText={setMessage}
           />
           <TouchableOpacity style={styles.sendButton} onPress={handleSend} activeOpacity={0.85}>
-            <Text style={styles.sendButtonText}>Enviar Mensagem</Text>
+            <Text style={styles.sendButtonText}>{t('Enviar Mensagem')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -122,7 +126,7 @@ export default function SupportScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 8 : 12,
@@ -134,7 +138,7 @@ const styles = StyleSheet.create({
   },
   backButton: { padding: 4 },
   headerTitle: { fontSize: 18, fontWeight: '800', color: '#21479B' },
-  scrollContent: { paddingHorizontal: 20, paddingBottom: 24 },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 130 },
   heroCard: {
     backgroundColor: '#1B4298',
     borderRadius: 20,
